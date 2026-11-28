@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-11-27T18:46:54.093Z",
-  "group": "B",
+  "generatedAt": "2026-11-28T17:26:47.539Z",
+  "group": "C",
   "own": {
     "linkedin": {
       "followers": 2882,
       "employees": "11-50",
       "posts30d": 1,
-      "lastSynced": "2026-11-27T18:46:24.627Z",
+      "lastSynced": "2026-11-28T17:26:34.619Z",
       "syncStatus": "ok",
       "syncError": null
     },
@@ -489,7 +489,7 @@
         "CPG",
         "Analytics"
       ],
-      "lastSynced": "2026-11-25T19:03:48.317Z",
+      "lastSynced": "2026-11-28T17:26:44.191Z",
       "syncStatus": "ok",
       "syncError": null
     },
