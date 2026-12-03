@@ -263,6 +263,88 @@ function computeMatchHistory() {
   return history;
 }
 
+/* ---------- Dino Cup Wrapped (resumen estilo Spotify Wrapped) ----------
+   Oro/plata/bronce/podios salen directo de computeStandings().medals
+   (ya se calculan ahí para el podio público). Racha y promedio de puesto
+   reutilizan computeMatchHistory(), que ya trae effectiveRank en wins Y
+   en losses — no hace falta tocar esa función para esto. */
+function topByMedal(key) {
+  const { totals } = computeStandings();
+  const ranked = [...totals.values()].filter(p => p.medals[key] > 0).sort((a, b) => b.medals[key] - a.medals[key]);
+  const top = ranked[0];
+  return top ? { name: top.name, count: top.medals[key] } : null;
+}
+function topByPodiums() {
+  const { totals } = computeStandings();
+  const ranked = [...totals.values()]
+    .map(p => ({ name: p.name, podiums: p.medals.gold + p.medals.silver + p.medals.bronze }))
+    .filter(p => p.podiums > 0)
+    .sort((a, b) => b.podiums - a.podiums);
+  return ranked[0] || null;
+}
+function computeLongestPodiumStreak() {
+  const history = computeMatchHistory();
+  const { totals } = computeStandings();
+  let best = null;
+  history.forEach((entry, playerId) => {
+    const player = totals.get(playerId);
+    if (!player) return;
+    const timeline = [...entry.wins.map(row => ({ ...row, podium: true })), ...entry.losses.map(row => ({ ...row, podium: false }))]
+      .sort((a, b) => new Date(a.sessionDate) - new Date(b.sessionDate));
+    let current = 0;
+    let longest = 0;
+    timeline.forEach(row => {
+      current = row.podium ? current + 1 : 0;
+      longest = Math.max(longest, current);
+    });
+    if (longest > 1 && (!best || longest > best.streak)) best = { name: player.name, streak: longest };
+  });
+  return best;
+}
+function computeBestAverageRank() {
+  const history = computeMatchHistory();
+  const { totals } = computeStandings();
+  let best = null;
+  history.forEach((entry, playerId) => {
+    const player = totals.get(playerId);
+    if (!player) return;
+    const played = [...entry.wins, ...entry.losses];
+    if (played.length < 2) return;
+    const avg = played.reduce((sum, row) => sum + row.effectiveRank, 0) / played.length;
+    if (!best || avg < best.avg) best = { name: player.name, avg, gamesPlayed: played.length };
+  });
+  return best;
+}
+function renderWrappedModal() {
+  const grid = $('#wrappedGrid');
+  if (!grid) return;
+  const gold = topByMedal('gold');
+  const silver = topByMedal('silver');
+  const bronze = topByMedal('bronze');
+  const podiums = topByPodiums();
+  const streak = computeLongestPodiumStreak();
+  const avgRank = computeBestAverageRank();
+
+  const cards = [
+    gold && { emoji: '🥇', label: 'El que más ganó', name: gold.name, value: `${gold.count} ${vezVeces(gold.count)}` },
+    podiums && { emoji: '🏆', label: 'Más podios en total', name: podiums.name, value: `${podiums.podiums} ${vezVeces(podiums.podiums)}` },
+    silver && { emoji: '🥈', label: 'El rey de los segundos puestos', name: silver.name, value: `${silver.count} ${vezVeces(silver.count)}` },
+    bronze && { emoji: '🥉', label: 'El rey de los terceros puestos', name: bronze.name, value: `${bronze.count} ${vezVeces(bronze.count)}` },
+    streak && { emoji: '🔥', label: 'Racha más larga de podios seguidos', name: streak.name, value: `${streak.streak} fechas seguidas` },
+    avgRank && { emoji: '📊', label: 'Mejor promedio de puesto', name: avgRank.name, value: `${avgRank.avg.toFixed(1)}° en promedio` }
+  ].filter(Boolean);
+
+  grid.innerHTML = cards.length
+    ? cards.map(card => `
+      <article class="wrapped-card">
+        <span class="wrapped-card__emoji" aria-hidden="true">${card.emoji}</span>
+        <span class="wrapped-card__label">${card.label}</span>
+        <strong class="wrapped-card__name">${card.name}</strong>
+        <span class="wrapped-card__value">${card.value}</span>
+      </article>`).join('')
+    : '<p class="admin-empty">Todavía no hay suficientes informes cargados para armar el resumen.</p>';
+}
+
 /* Busca qué jugador del roster se menciona en el mensaje, probando
    todos sus alias (incluye nombre completo) — se queda con el alias
    más largo que matchee para evitar falsos positivos cortos. */
@@ -507,6 +589,101 @@ function rexAsk(question) {
 }
 function esc(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
+/* ---------- Festejo de cierre de temporada ---------- */
+/* admin.js marca el informe de la última fecha con isSeasonFinale — acá
+   solo hace falta buscarlo, calcular el podio real con standingsPlayers()
+   (ya ordena por puntos/oro/plata/nombre) y mostrarlo una vez por
+   navegador. La key de localStorage incluye el id del match para que una
+   temporada futura, con otro cierre, vuelva a festejarse. */
+function findSeasonFinaleMatch() {
+  const finales = matches.filter(match => match.status === 'APPLIED' && match.isSeasonFinale && match.sessionDate);
+  if (!finales.length) return null;
+  return finales.sort((a, b) => new Date(b.sessionDate) - new Date(a.sessionDate))[0];
+}
+function hasSeenSeasonFinale(matchId) {
+  try { return window.localStorage.getItem(`dinocup_seen_finale_${matchId}`) === '1'; }
+  catch (error) { return false; }
+}
+function markSeasonFinaleSeen(matchId) {
+  try { window.localStorage.setItem(`dinocup_seen_finale_${matchId}`, '1'); }
+  catch (error) { /* localStorage bloqueado (modo privado, etc.) — no es crítico, solo se vuelve a mostrar */ }
+}
+function renderSeasonFinalePodium(top3) {
+  const list = $('#seasonFinalePodium');
+  if (!list) return;
+  const medals = ['🥇', '🥈', '🥉'];
+  list.innerHTML = top3.map((item, index) => `
+    <li class="season-finale-row season-finale-row--${index + 1}">
+      <span class="season-finale-medal" aria-hidden="true">${medals[index]}</span>
+      <span class="season-finale-name">${item.name}</span>
+      <span class="season-finale-points">${fmtPoints(item.points)}</span>
+    </li>`).join('');
+}
+/* Confetti liviano en canvas, sin librería — partículas con la paleta
+   del sitio, caída simple + fade final. Se salta la animación (no el
+   pop-up) si el visitante prefiere menos movimiento. */
+function launchConfetti() {
+  const canvas = $('#seasonFinaleConfetti');
+  if (!canvas) return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  canvas.width = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+  const colors = ['#15d9ff', '#ff35c7', '#8347ff', '#b8ff3d', '#ffcf44'];
+  const particles = Array.from({ length: 140 }, () => ({
+    x: Math.random() * canvas.width,
+    y: -20 - Math.random() * canvas.height * 0.6,
+    size: 4 + Math.random() * 5,
+    speedY: 2 + Math.random() * 3,
+    speedX: (Math.random() - 0.5) * 2.4,
+    rotation: Math.random() * 360,
+    rotationSpeed: (Math.random() - 0.5) * 12,
+    color: colors[Math.floor(Math.random() * colors.length)]
+  }));
+  const totalFrames = 220;
+  let frame = 0;
+  function tick() {
+    frame += 1;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const fadeStart = totalFrames - 40;
+    const alpha = frame > fadeStart ? Math.max(0, (totalFrames - frame) / 40) : 1;
+    particles.forEach(particle => {
+      particle.x += particle.speedX;
+      particle.y += particle.speedY;
+      particle.rotation += particle.rotationSpeed;
+      ctx.save();
+      ctx.translate(particle.x, particle.y);
+      ctx.rotate((particle.rotation * Math.PI) / 180);
+      ctx.fillStyle = particle.color;
+      ctx.globalAlpha = alpha;
+      ctx.fillRect(-particle.size / 2, -particle.size / 2, particle.size, particle.size * 0.6);
+      ctx.restore();
+    });
+    if (frame < totalFrames) window.requestAnimationFrame(tick);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  window.requestAnimationFrame(tick);
+}
+function maybeShowSeasonFinale() {
+  const finalMatch = findSeasonFinaleMatch();
+  if (!finalMatch || hasSeenSeasonFinale(finalMatch.id)) return;
+  // El match y sus movimientos se escriben en el mismo batch de Firestore,
+  // pero llegan acá por dos listeners independientes — si el de matches
+  // llega primero, standingsPlayers() todavía no tiene los puntos de esta
+  // fecha. Esperar a que estén para no festejar (y marcar como visto) un
+  // podio "a medio cargar". El propio listener de movimientos reintenta
+  // esto solo cuando lleguen.
+  const hasResultsForFinale = movements.some(movement => movement.type === 'REPORT_RESULT' && movement.sessionDate === finalMatch.sessionDate);
+  if (!hasResultsForFinale) return;
+  const top3 = standingsPlayers().slice(0, 3);
+  if (!top3.length) return;
+  renderSeasonFinalePodium(top3);
+  toggleModal(seasonFinaleModal, true);
+  window.setTimeout(launchConfetti, 180);
+  markSeasonFinaleSeen(finalMatch.id);
+}
+
 function render() {
   if (!players.length) return;
   const rows = standingsPlayers();
@@ -533,6 +710,7 @@ function revealRanking() {
   $('#ranking')?.classList.remove('is-loading');
   render();
   renderNextModerator();
+  maybeShowSeasonFinale();
 }
 function markLiveDataLoaded(key) {
   liveDataFlags[key] = true;
@@ -544,8 +722,8 @@ function initLiveData() {
   // Un jugador desactivado (isActive: false) sale del ranking público pero
   // conserva su historial real — admin.js es el único lugar que lo togglea.
   fb.players.subscribe(data => { players = data.filter(p => p.isActive !== false); markLiveDataLoaded('players'); if (rankingRevealed) render(); });
-  fb.movements.subscribeApplied(data => { movements = data; markLiveDataLoaded('movements'); if (rankingRevealed) render(); });
-  fb.matches.subscribe(data => { matches = data; markLiveDataLoaded('matches'); if (rankingRevealed) renderNextModerator(); });
+  fb.movements.subscribeApplied(data => { movements = data; markLiveDataLoaded('movements'); if (rankingRevealed) { render(); maybeShowSeasonFinale(); } });
+  fb.matches.subscribe(data => { matches = data; markLiveDataLoaded('matches'); if (rankingRevealed) { renderNextModerator(); maybeShowSeasonFinale(); } });
   window.setTimeout(revealRanking, 6000);
 }
 
@@ -569,6 +747,13 @@ const closeResultsButtons = $$('[data-close-results]');
 const dnaChatModal = $('#dnaChatModal');
 const openDnaChatButtons = $$('[data-open-dna-chat]');
 const closeDnaChatButtons = $$('[data-close-dna-chat]');
+
+const seasonFinaleModal = $('#seasonFinaleModal');
+const closeSeasonFinaleButtons = $$('[data-close-season-finale]');
+
+const wrappedModal = $('#wrappedModal');
+const openWrappedButtons = $$('[data-open-wrapped]');
+const closeWrappedButtons = $$('[data-close-wrapped]');
 
 /* ---------- modals ---------- */
 function toggleModal(modal, open, focusTarget) {
@@ -600,6 +785,13 @@ function openDnaChatModal() {
 }
 function closeDnaChatModal() { toggleModal(dnaChatModal, false, $('[data-open-dna-chat]')); }
 
+function closeSeasonFinaleModal() { toggleModal(seasonFinaleModal, false, $('[data-open-wrapped]') || document.body); }
+function openWrappedModal() {
+  renderWrappedModal();
+  toggleModal(wrappedModal, true);
+}
+function closeWrappedModal() { toggleModal(wrappedModal, false, $('[data-open-wrapped]')); }
+
 /* ---------- bindings ---------- */
 function bind() {
   menuToggle.addEventListener('click', () => {
@@ -615,11 +807,14 @@ function bind() {
   openRulesButtons.forEach(button => button.addEventListener('click', openRulesModal));
   openResultsButtons.forEach(button => button.addEventListener('click', () => openResultsModal(button.hasAttribute('data-ranking-only'))));
   openDnaChatButtons.forEach(button => button.addEventListener('click', openDnaChatModal));
+  openWrappedButtons.forEach(button => button.addEventListener('click', openWrappedModal));
 
   closeLegendsButtons.forEach(button => button.addEventListener('click', closeLegendsModal));
   closeRulesButtons.forEach(button => button.addEventListener('click', closeRulesModal));
   closeResultsButtons.forEach(button => button.addEventListener('click', closeResultsModal));
   closeDnaChatButtons.forEach(button => button.addEventListener('click', closeDnaChatModal));
+  closeSeasonFinaleButtons.forEach(button => button.addEventListener('click', closeSeasonFinaleModal));
+  closeWrappedButtons.forEach(button => button.addEventListener('click', closeWrappedModal));
 
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
@@ -627,6 +822,8 @@ function bind() {
     if (rulesModal.classList.contains('is-open')) closeRulesModal();
     if (resultsModal.classList.contains('is-open')) closeResultsModal();
     if (dnaChatModal.classList.contains('is-open')) closeDnaChatModal();
+    if (seasonFinaleModal.classList.contains('is-open')) closeSeasonFinaleModal();
+    if (wrappedModal.classList.contains('is-open')) closeWrappedModal();
   });
 
   const dnaChatForm = $('#dnaChatForm');

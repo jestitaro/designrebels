@@ -173,11 +173,11 @@ const TYPE_LABEL = { REPORT_RESULT: 'Resultado de informe', ABSENCE_PENALTY: 'Me
    CARGAR RESULTADOS (wizard + historial)
    ============================================================ */
 const uploadWizard = {
-  step: 1, moderatorId: '', moderatorAutoDetected: false, sessionDate: '',
+  step: 1, moderatorId: '', moderatorAutoDetected: false, sessionDate: '', isSeasonFinale: false,
   file: null, parsed: null, parsingFile: false, absences: [], duplicate: null, busy: false
 };
 function resetWizard() {
-  uploadWizard.step = 1; uploadWizard.moderatorId = ''; uploadWizard.moderatorAutoDetected = false; uploadWizard.sessionDate = '';
+  uploadWizard.step = 1; uploadWizard.moderatorId = ''; uploadWizard.moderatorAutoDetected = false; uploadWizard.sessionDate = ''; uploadWizard.isSeasonFinale = false;
   uploadWizard.file = null; uploadWizard.parsed = null; uploadWizard.parsingFile = false;
   uploadWizard.absences = []; uploadWizard.duplicate = null; uploadWizard.busy = false;
 }
@@ -284,6 +284,11 @@ function wizardStep1Html() {
           ` : `<select id="wizardModerator" required>${personOptionsHtml(uploadWizard.moderatorId)}</select>`}
         </div>
       </div>
+
+      <label class="wizard-finale-field">
+        <input type="checkbox" id="wizardIsSeasonFinale" ${uploadWizard.isSeasonFinale ? 'checked' : ''} />
+        <span>¿Es la última fecha de la temporada? Al aplicarla se muestra el festejo de cierre en la landing pública.</span>
+      </label>
       ` : ''}
 
       <p class="admin-form-error" id="wizardStep1Error" hidden></p>
@@ -367,7 +372,7 @@ function wizardStep3Html() {
 
   return `
     <div class="admin-preview">
-      <p class="admin-preview__meta"><strong>${esc(uploadWizard.parsed?.detectedTitle || 'Informe sin título')}</strong> · ${shortDate(uploadWizard.sessionDate)} · Moderador: ${esc(moderator?.name || '—')} · Archivo: ${esc(uploadWizard.file?.name || '—')}</p>
+      <p class="admin-preview__meta"><strong>${esc(uploadWizard.parsed?.detectedTitle || 'Informe sin título')}</strong> · ${shortDate(uploadWizard.sessionDate)} · Moderador: ${esc(moderator?.name || '—')} · Archivo: ${esc(uploadWizard.file?.name || '—')}${uploadWizard.isSeasonFinale ? ' · <strong>🏆 Última fecha de la temporada</strong>' : ''}</p>
 
       <h4>Resultados detectados</h4>
       ${top3.length ? `<ol class="admin-result-list">${top3.map(row => `<li>${row.effectiveRank}. ${esc(row.playerName)} · +${fmtCoins(award(row.effectiveRank).delta)}</li>`).join('')}</ol>` : '<p class="admin-empty">No se detectaron posiciones válidas.</p>'}
@@ -469,6 +474,7 @@ function bindWizardStep() {
       const errorEl = $('#wizardStep1Error');
       if (!uploadWizard.moderatorAutoDetected) uploadWizard.moderatorId = $('#wizardModerator')?.value || '';
       uploadWizard.sessionDate = $('#wizardSessionDate')?.value || uploadWizard.sessionDate;
+      uploadWizard.isSeasonFinale = Boolean($('#wizardIsSeasonFinale')?.checked);
       if (!uploadWizard.file || !uploadWizard.parsed || !uploadWizard.moderatorId || !uploadWizard.sessionDate) {
         errorEl.textContent = 'Completá el moderador y la fecha antes de continuar.';
         errorEl.hidden = false;
@@ -571,6 +577,7 @@ async function confirmWizardApply(confirmBtn) {
       sessionDate: uploadWizard.sessionDate,
       moderatorId: uploadWizard.moderatorId,
       moderatorName: moderator?.name || '',
+      isSeasonFinale: uploadWizard.isSeasonFinale,
       originalFileName: uploadWizard.file.name,
       originalFileUrl,
       fileHash: uploadWizard.parsed.fileHash,
