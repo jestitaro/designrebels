@@ -15,7 +15,7 @@
     rel="stylesheet"
   >
 
-  <link rel="stylesheet" href="assets/styles.css?v=3" />
+  <link rel="stylesheet" href="assets/styles.css?v=4" />
 </head>
 
 <body>
@@ -260,6 +260,25 @@
                 <strong id="nextModeratorBackup" class="next-moderator__name next-moderator__name--backup">—</strong>
               </div>
             </div>
+
+            <div class="feature-stars" aria-hidden="true"><span></span><span></span><span></span></div>
+          </article>
+
+          <article class="feature-card feature-card--yellow reveal">
+            <i class="feature-icon" data-lucide="sparkles" aria-hidden="true"></i>
+            <h3>Dino Cup Wrapped</h3>
+            <p>
+              Oro, podios, rachas y promedios: el resumen de la temporada.
+            </p>
+
+            <button
+              class="feature-cta feature-cta--yellow"
+              type="button"
+              data-open-wrapped
+            >
+              <i data-lucide="party-popper" aria-hidden="true"></i>
+              Ver resumen
+            </button>
 
             <div class="feature-stars" aria-hidden="true"><span></span><span></span><span></span></div>
           </article>
@@ -746,6 +765,55 @@
     </section>
   </div>
 
+  <div class="modal season-finale-modal" id="seasonFinaleModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close-season-finale></div>
+    <section
+      class="modal-panel season-finale-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="seasonFinaleTitle"
+    >
+      <canvas class="season-finale-confetti" id="seasonFinaleConfetti" aria-hidden="true"></canvas>
+      <div class="modal-sticky-header">
+        <span class="section-kicker">Temporada cerrada</span>
+        <h2 id="seasonFinaleTitle">🏆 ¡Felicitaciones, campeones!</h2>
+        <button
+          class="modal-close"
+          type="button"
+          data-close-season-finale
+          aria-label="Cerrar festejo de cierre de temporada"
+        >
+          ×
+        </button>
+      </div>
+      <ol class="season-finale-podium" id="seasonFinalePodium" aria-label="Podio final de la temporada"></ol>
+    </section>
+  </div>
+
+  <div class="modal wrapped-modal" id="wrappedModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close-wrapped></div>
+    <section
+      class="modal-panel wrapped-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="wrappedTitle"
+    >
+      <div class="modal-sticky-header">
+        <span class="section-kicker">Resumen de la temporada</span>
+        <h2 id="wrappedTitle">Dino Cup Wrapped</h2>
+        <button
+          class="modal-close"
+          type="button"
+          data-close-wrapped
+          aria-label="Cerrar resumen de la temporada"
+        >
+          ×
+        </button>
+      </div>
+      <div class="wrapped-grid" id="wrappedGrid" aria-live="polite"></div>
+    </section>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite">
     Resultados cargados correctamente.
   </div>
@@ -760,7 +828,7 @@
   <script src="assets/roster.js"></script>
   <script src="assets/trivia.js"></script>
   <script src="assets/kahoot-parser.js"></script>
-  <script src="assets/app.js?v=11"></script>
-  <script src="assets/admin.js?v=2"></script>
+  <script src="assets/app.js?v=12"></script>
+  <script src="assets/admin.js?v=3"></script>
 </body>
 </html>
