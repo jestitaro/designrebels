@@ -19,6 +19,7 @@ Hub de productos, prototipos y herramientas internas creadas por Design Rebels p
 | **QuartzSales Calendar** | App / PWA | [Abrir app](https://designrebels.pages.dev/projects/quartzsales-calendar/) | [Ver proyecto](./projects/quartzsales-calendar/) |
 | **ESC** (juegos de pausa) | MVP | [Abrir ESC](https://jestitaro.github.io/designrebels/projects/esc/) | [Ver proyecto](./projects/esc/) |
 | **Corte, cámara, Claude** (Video Lab) | Landing | [Abrir Video Lab](https://jestitaro.github.io/designrebels/projects/video-lab/) | [Ver proyecto](./projects/video-lab/) |
+| **Trivia Edición Vinos** | Prototipo interactivo | [Abrir trivia](https://jestitaro.github.io/designrebels/projects/trivia-vinos/) | [Ver proyecto](./projects/trivia-vinos/) |
 
 ## Estructura
 
@@ -36,6 +37,7 @@ designrebels/
 │   ├── quartzsales-challenge/
 │   ├── the-rebel-run/
 │   ├── talent-lab/
+│   ├── trivia-vinos/
 │   └── video-lab/
 ├── assets/
 └── index.html
