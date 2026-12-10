@@ -1,19 +1,23 @@
-# Trivia QuartzSales · Edición Vinos
+# Quiz de Vinos · QuartzSales
 
-Juego de trivia mobile-first para 3 jugadores con ruleta de categorías (estética póster: damero violeta, tipografía condensada, ruleta pastel). 5 preguntas, puntaje por respuesta correcta + bonus por velocidad. El ranking final define el orden en que cada jugador elige su vino.
+Trivia multijugador en tiempo real: cada jugador participa desde su celular, todos al mismo tiempo. 5 preguntas, ruleta de categorías, puntaje por respuesta correcta + bonus por velocidad. El ranking final define el orden en que cada uno elige su vino.
 
 ## Cómo se juega
 
-1. Cargar nombres de los 3 jugadores y los 3 vinos (editables en pantalla).
-2. La ruleta gira y cae en la categoría de la pregunta.
-3. Responden por turnos (pantalla de "pasá el turno" entre jugador y jugador). El que arranca rota en cada pregunta.
-4. Puntaje: 100 por correcta + hasta 50 de bonus según el tiempo que sobró (15 s por respuesta).
-5. Podio: el 1.º elige vino, después el 2.º, y el 3.º se lleva el que queda. Empate: gana quien usó menos tiempo total.
+1. Quien organiza abre la página y toca **Crear sala** (ideal: notebook o una pantalla que quede abierta).
+2. Comparte el link con los 3 jugadores. Cada uno entra desde su celu y pone su nombre.
+3. El organizador toca **Empezar**. Desde ahí la partida avanza sola: ruleta → pregunta (15 s) → respuesta correcta → siguiente.
+4. Puntaje: 100 por correcta + hasta 50 según la velocidad. Empate: gana quien usó menos tiempo total.
+5. Podio: el 1.º elige vino desde su celu, después el 2.º, y el 3.º se lleva el que queda.
+
+La pantalla del organizador es la que mueve la partida: tiene que quedar abierta y sin bloquearse.
+
+## Técnica
+
+- Página estática (GitHub Pages). La sincronización usa [ntfy.sh](https://ntfy.sh) como relay público (sin cuentas): cada sala es un topic aleatorio.
+- El estado se reconstruye a partir del log de eventos: si alguien recarga la página, vuelve a donde estaba.
+- Modo prueba sin red: agregar `?relay=local` y abrir varias pestañas del mismo navegador.
 
 ## Editar contenido
 
-Preguntas, categorías, vinos por defecto, tiempo y puntos están en el bloque `CONFIGURACIÓN` al inicio del `<script>` en `index.html`.
-
-## Estado
-
-Prototipo listo para usar · GitHub Pages: `/projects/trivia-vinos/`
+Preguntas, categorías, vinos, tiempos y puntos están en el bloque `CONFIGURACIÓN` al inicio del `<script>` en `index.html`.
