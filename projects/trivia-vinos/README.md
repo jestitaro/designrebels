@@ -1,6 +1,6 @@
 # Trivia QuartzSales · Edición Vinos
 
-Juego de trivia para 3 jugadores con ruleta de categorías. 5 preguntas, puntaje por respuesta correcta + bonus por velocidad. El ranking final define el orden en que cada jugador elige su vino.
+Juego de trivia mobile-first para 3 jugadores con ruleta de categorías (estética póster: damero violeta, tipografía condensada, ruleta pastel). 5 preguntas, puntaje por respuesta correcta + bonus por velocidad. El ranking final define el orden en que cada jugador elige su vino.
 
 ## Cómo se juega
 
