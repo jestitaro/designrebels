@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>¿Quién cantó mejor? · e·Saurio Day</title>
+<meta name="description" content="Votación anónima del karaoke del e·Saurio Day · Fin de año 2026.">
+<meta name="theme-color" content="#15113A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#15113A; --navy-2:#221C55; --navy-3:#2E2770;
+    --violet:#7B2FFF; --cyan:#00C2FF; --green:#16E08A; --orange:#FF7A1A; --lilac:#C7B6FF; --white:#fff;
+    --r:22px; --safe-b:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--navy);-webkit-text-size-adjust:100%}
+  body{font-family:Nunito,system-ui,sans-serif;color:#fff;min-height:100dvh;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+  button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit;touch-action:manipulation}
+  :focus-visible{outline:3px solid #fff;outline-offset:3px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* Header */
+  .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:calc(22px + env(safe-area-inset-top)) 20px 10px;max-width:640px;margin:0 auto}
+  .brand-title{font-weight:900;font-size:30px;line-height:1;letter-spacing:-.02em}
+  .brand-title i{font-style:normal;color:var(--cyan)}
+  .eyebrow{white-space:nowrap;font-weight:800;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.75);margin-top:8px}
+  .sparkle{width:34px;height:34px;flex:none}
+
+  main{max-width:640px;margin:0 auto;padding:10px 20px calc(118px + var(--safe-b))}
+  .rise{animation:rise .4s cubic-bezier(.2,1.1,.3,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .stack{display:grid;gap:20px}
+
+  h1{font-weight:900;font-size:clamp(44px,12.5vw,68px);line-height:.95;letter-spacing:-.03em}
+  h1 .c{color:var(--cyan)} h1 .g{color:var(--green)} h1 .o{color:var(--orange)}
+  .lead{font-size:16px;line-height:1.5;color:rgba(255,255,255,.78);font-weight:600}
+  .label{font-weight:800;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.65)}
+
+  /* Bento */
+  .bento{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .tile{border-radius:var(--r);display:grid;place-items:center;aspect-ratio:1;position:relative;overflow:hidden}
+  .tile .big{font-weight:900;font-size:44px;line-height:.9;letter-spacing:-.04em}
+  .tile .cap{font-weight:800;font-size:10px;letter-spacing:.12em;text-transform:uppercase;margin-top:6px}
+  .tile .in{display:grid;justify-items:center;text-align:center}
+  .tile svg,.tile img{width:52%;height:auto}
+  .t-violet{background:var(--violet)} .t-cyan{background:var(--cyan);color:var(--navy)} .t-green{background:var(--green);color:var(--navy)}
+  .t-orange{background:var(--orange);color:var(--navy)} .t-white{background:#fff;color:var(--navy)} .t-lilac{background:var(--lilac);color:var(--navy)}
+  /* ecualizador dentro del tile */
+  .eq{display:flex;align-items:flex-end;gap:5px;height:46%}
+  .eq i{width:9px;border-radius:5px;background:var(--navy);height:35%;animation:eq 1s ease-in-out infinite alternate}
+  .eq i:nth-child(1){animation-duration:.8s}.eq i:nth-child(2){animation-duration:.55s;animation-delay:-.3s}
+  .eq i:nth-child(3){animation-duration:1s;animation-delay:-.5s}.eq i:nth-child(4){animation-duration:.65s;animation-delay:-.2s}
+  @keyframes eq{to{height:100%}}
+
+  /* Lista de cantantes */
+  .search{width:100%;height:56px;border:0;border-radius:16px;padding:0 18px;font:800 17px Nunito,sans-serif;color:var(--navy);background:#fff;-webkit-appearance:none}
+  .search::placeholder{color:#9a96b8;font-weight:700}
+  .search:focus{outline:3px solid var(--cyan);outline-offset:2px}
+  .list{display:grid;gap:10px;border:0;min-width:0}
+  .opt{position:relative;display:flex;align-items:center;gap:14px;padding:12px 14px 12px 12px;min-height:72px;background:var(--navy-2);border-radius:18px;cursor:pointer;transition:transform .1s,background .15s,color .15s}
+  .opt:active{transform:scale(.98)}
+  .opt input{position:absolute;opacity:0;pointer-events:none}
+  .av{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:19px;overflow:hidden}
+  .av img{width:100%;height:100%;object-fit:cover}
+  .a0{background:var(--violet);color:#fff} .a1{background:var(--cyan);color:var(--navy)} .a2{background:var(--green);color:var(--navy)} .a3{background:var(--orange);color:var(--navy)}
+  .who{min-width:0;flex:1}
+  .who b{display:block;font-size:19px;font-weight:900;line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+  .who small{display:block;margin-top:2px;font-size:14px;font-weight:700;color:var(--lilac);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .radio{flex:none;width:30px;height:30px;border-radius:50%;border:3px solid var(--navy-3);display:grid;place-items:center;transition:.15s}
+  .radio svg{width:16px;height:16px;opacity:0}
+  .opt:has(input:checked){background:#fff;color:var(--navy)}
+  .opt:has(input:checked) .who small{color:#5b5690}
+  .opt:has(input:checked) .radio{background:var(--green);border-color:var(--green)}
+  .opt:has(input:checked) .radio svg{opacity:1}
+  .opt:has(input:focus-visible){outline:3px solid var(--cyan);outline-offset:3px}
+
+  /* Botón fijo */
+  .bar{position:fixed;inset:auto 0 0 0;padding:14px 20px calc(16px + var(--safe-b));background:linear-gradient(to top,var(--navy) 70%,rgba(21,17,58,0));z-index:5}
+  .bar .inner{max-width:600px;margin:0 auto}
+  .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border-radius:18px;padding:14px 24px;background:var(--green);color:var(--navy);font-weight:900;font-size:18px;letter-spacing:.01em;transition:transform .1s,filter .15s}
+  .btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .btn:hover{filter:brightness(1.08)}
+  .btn:active{transform:scale(.97)}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  .btn.ghost{background:var(--navy-3);color:#fff}
+  .spin{width:20px;height:20px;border-radius:50%;border:3px solid rgba(21,17,58,.25);border-top-color:var(--navy);animation:spin .7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* Resultados */
+  .banner{border-radius:var(--r);padding:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--green);color:var(--navy)}
+  .banner b{display:block;font-weight:900;font-size:28px;line-height:1;letter-spacing:-.02em}
+  .banner span{display:block;margin-top:6px;font-weight:700;font-size:14px}
+  .banner .seal{flex:none;width:56px;height:56px;border-radius:16px;background:var(--navy);display:grid;place-items:center}
+  .banner .seal svg{width:28px;height:28px}
+  .stats{display:grid;grid-template-columns:1fr 1.5fr;gap:12px}
+  .stat{border-radius:var(--r);padding:16px;min-width:0}
+  .stat small{display:block;font-weight:800;font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+  .stat b{display:block;margin-top:6px;font-weight:900;font-size:44px;line-height:.9;letter-spacing:-.04em}
+  .stat.mine b{font-size:22px;line-height:1.1;letter-spacing:-.01em;overflow-wrap:anywhere}
+  .res{list-style:none;display:grid;gap:10px}
+  .row{background:var(--navy-2);border-radius:18px;padding:12px 14px 14px 12px}
+  .row .line{display:flex;align-items:center;gap:12px}
+  .row .av{width:44px;height:44px;font-size:17px}
+  .row .pct{flex:none;text-align:right;font-weight:900;font-size:24px;line-height:1;letter-spacing:-.02em}
+  .row .pct small{display:block;margin-top:3px;font-size:12px;font-weight:800;color:var(--lilac);letter-spacing:0}
+  .track{height:12px;margin:12px 0 0 56px;border-radius:999px;background:var(--navy-3);overflow:hidden}
+  .track i{display:block;height:100%;border-radius:999px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+  .f0{background:var(--violet)} .f1{background:var(--cyan)} .f2{background:var(--green)} .f3{background:var(--orange)}
+  .row.lead{background:#fff;color:var(--navy)}
+  .row.lead .who small,.row.lead .pct small{color:#5b5690}
+  .row.lead .track{background:#ECE8FF}
+  .chip{display:inline-block;margin-top:6px;padding:3px 9px;border-radius:8px;background:var(--orange);color:var(--navy);font-weight:900;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+  .note{text-align:center;font-weight:700;font-size:13px;color:rgba(255,255,255,.55)}
+
+  /* Estados */
+  .empty{background:var(--navy-2);border-radius:var(--r);padding:26px 20px;text-align:center}
+  .empty b{display:block;font-weight:900;font-size:20px;margin-bottom:6px}
+  .empty p{font-weight:600;line-height:1.5;color:rgba(255,255,255,.7)}
+  .toast{position:fixed;left:50%;bottom:calc(100px + var(--safe-b));transform:translateX(-50%);z-index:9;width:max-content;max-width:calc(100% - 40px);padding:12px 18px;border-radius:14px;background:#fff;color:var(--navy);font-weight:800;font-size:15px;box-shadow:0 14px 30px -12px rgba(0,0,0,.6)}
+  .demo{padding:10px 14px;border-radius:14px;background:var(--navy-3);color:var(--lilac);font-weight:800;font-size:13px}
+
+  @media (max-width:420px){.eyebrow{font-size:9.5px;letter-spacing:.12em}.brand-title{font-size:26px}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <div class="brand-title">Karaoke<i>·</i>Votos</div>
+    <div class="eyebrow">e·Saurio Day · Fin de año 2026</div>
+  </div>
+  <svg class="sparkle" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0c1.6 10.6 4.6 15.8 20 20-15.4 4.2-18.4 9.4-20 20-1.6-10.6-4.6-15.8-20-20C15.4 15.8 18.4 10.6 20 0z" fill="#fff"/></svg>
+</header>
+
+<main id="app" aria-live="polite"></main>
+<div class="bar" id="bar" hidden><div class="inner" id="barInner"></div></div>
+
+<script src="config.js"></script>
+<script>
+(() => {
+  const C = window.VOTO_CONFIG;
+  const DEMO = !C.scriptUrl;
+  const KEY = 'esaurio-karaoke-2026';
+  const app = document.getElementById('app');
+  const bar = document.getElementById('bar');
+  const barInner = document.getElementById('barInner');
+
+  const state = { personas: [], counts: {}, total: 0, abierta: true, elegido: null, filtro: '', enviando: false };
+  const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); // { voto, device }
+  const device = saved?.device || (crypto.randomUUID?.() || String(Math.random()).slice(2) + Date.now());
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const iniciales = n => n.trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
+  const avatar = (p, i) => `<span class="av a${i % 4}" aria-hidden="true">${p.foto ? `<img src="${esc(p.foto)}" alt="">` : esc(iniciales(p.nombre))}</span>`;
+  const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#15113A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  // Titular: la primera palabra en blanco y el resto en cian, verde y naranja.
+  const titulo = t => esc(t).split(' ').map((w, i) => i === 0 ? w : `<span class="${'cgo'[(i - 1) % 3]}">${w}</span>`).join(' ');
+
+  function toast(msg) {
+    document.querySelector('.toast')?.remove();
+    const t = Object.assign(document.createElement('div'), { className: 'toast', role: 'status', textContent: msg });
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 3200);
+  }
+
+  // ── Datos ──────────────────────────────────────────────
+  const demoStore = () => JSON.parse(localStorage.getItem(KEY + '-demo') || '{}');
+  function aplicar(d) {
+    if (d.personas) state.personas = d.personas;
+    state.counts = d.counts || {};
+    state.total = d.total || 0;
+    if (typeof d.abierta === 'boolean') state.abierta = d.abierta;
+  }
+
+  async function cargar() {
+    if (DEMO) {
+      const counts = demoStore();
+      return aplicar({ personas: C.demo, counts, total: Object.values(counts).reduce((a, b) => a + b, 0) });
+    }
+    const r = await fetch(C.scriptUrl + '?t=' + Date.now());
+    aplicar(await r.json());
+  }
+
+  async function votar(nombre) {
+    if (DEMO) {
+      const counts = demoStore(); counts[nombre] = (counts[nombre] || 0) + 1;
+      localStorage.setItem(KEY + '-demo', JSON.stringify(counts));
+      await new Promise(r => setTimeout(r, 500));
+      return { ok: true };
+    }
+    const r = await fetch(C.scriptUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // evita el preflight CORS de Apps Script
+      body: JSON.stringify({ voto: nombre, device })
+    });
+    const d = await r.json();
+    aplicar(d);
+    return d;
+  }
+
+  // ── Vista: votar ───────────────────────────────────────
+  function vistaVoto() {
+    const lista = state.personas;
+    const f = state.filtro.toLowerCase();
+    const visibles = lista.map((p, i) => [p, i]).filter(([p]) => !f || (p.nombre + ' ' + (p.detalle || '')).toLowerCase().includes(f));
+
+    app.innerHTML = `<div class="stack rise">
+      ${DEMO ? '<p class="demo">Modo demo: falta conectar la Google Sheet en config.js.</p>' : ''}
+      <h1>${titulo(C.pregunta)}</h1>
+      <p class="lead">${esc(C.bajada)}</p>
+      <div class="bento" aria-hidden="true">
+        <div class="tile t-violet"><div class="in"><span class="big">${String(lista.length).padStart(2, '0')}</span><span class="cap">${lista.length === 1 ? 'Cantante' : 'Cantantes'}</span></div></div>
+        <div class="tile t-orange"><div class="eq"><i></i><i></i><i></i><i></i></div></div>
+        <div class="tile t-cyan"><div class="in"><span class="big">1</span><span class="cap">Voto</span></div></div>
+      </div>
+      ${lista.length === 0 ? `
+        <div class="empty"><b>Micrófono libre</b><p>Nadie se animó todavía. Cuando alguien se anote, aparece acá solo.</p></div>
+      ` : `
+        <div class="label">Elegí a tu cantante</div>
+        ${lista.length > 8 ? `<label class="sr" for="q">Buscar cantante</label><input id="q" class="search" type="search" placeholder="Buscar por nombre o tema" value="${esc(state.filtro)}" autocomplete="off">` : ''}
+        <fieldset class="list"><legend class="sr">${esc(C.pregunta)}</legend>
+          ${visibles.map(([p, i]) => `
+            <label class="opt">
+              <input type="radio" name="voto" value="${esc(p.nombre)}" ${state.elegido === p.nombre ? 'checked' : ''}>
+              ${avatar(p, i)}
+              <span class="who"><b>${esc(p.nombre)}</b>${p.detalle ? `<small>♪ ${esc(p.detalle)}</small>` : ''}</span>
+              <span class="radio" aria-hidden="true">${ICON_CHECK}</span>
+            </label>`).join('')}
+        </fieldset>
+        ${visibles.length === 0 ? '<div class="empty"><b>Sin resultados</b><p>Nadie con ese nombre. ¿Seguro que cantó?</p></div>' : ''}
+      `}
+    </div>`;
+
+    app.querySelectorAll('input[name="voto"]').forEach(r => r.addEventListener('change', () => { state.elegido = r.value; barraVoto(); }));
+    const q = document.getElementById('q');
+    if (q) q.addEventListener('input', () => {
+      state.filtro = q.value; const pos = q.selectionStart; vistaVoto();
+      const n = document.getElementById('q'); n.focus(); n.setSelectionRange(pos, pos);
+    });
+    barraVoto();
+  }
+
+  function barraVoto() {
+    if (!state.personas.length) { bar.hidden = true; return; }
+    bar.hidden = false;
+    const label = state.enviando ? '<i class="spin" aria-hidden="true"></i><span>Enviando…</span>'
+      : state.elegido ? `<span>Votar a ${esc(state.elegido)}</span>` : '<span>Elegí a quién votar</span>';
+    barInner.innerHTML = `<button class="btn" id="go" ${!state.elegido || state.enviando ? 'disabled' : ''}>${label}</button>`;
+    document.getElementById('go').addEventListener('click', enviar);
+  }
+
+  async function enviar() {
+    if (!state.elegido || state.enviando) return;
+    state.enviando = true; barraVoto();
+    try {
+      const d = await votar(state.elegido);
+      if (d.ok || d.error === 'ya_voto') {
+        localStorage.setItem(KEY, JSON.stringify({ voto: d.ok ? state.elegido : (saved?.voto || null), device }));
+        if (d.error === 'ya_voto') toast('Este celular ya votó. Buen intento.');
+        if (DEMO) await cargar();
+        vistaResultados(true);
+      } else if (d.error === 'cerrada') {
+        state.abierta = false; vistaResultados(false);
+        toast('La votación ya cerró.');
+      } else throw new Error(d.error);
+    } catch (e) {
+      toast('No se pudo enviar el voto. Probá de nuevo.');
+    } finally {
+      state.enviando = false;
+      if (!bar.hidden && document.getElementById('go')) barraVoto();
+    }
+  }
+
+  // ── Vista: resultados ──────────────────────────────────
+  function vistaResultados(animar) {
+    const mio = JSON.parse(localStorage.getItem(KEY) || 'null')?.voto;
+    // Unión: cantantes cargados + cualquier nombre con votos (por si se renombró o borró de la lista).
+    const nombres = [...new Set([...state.personas.map(p => p.nombre), ...Object.keys(state.counts)])];
+    const idx = Object.fromEntries(state.personas.map((p, i) => [p.nombre, i]));
+    const filas = nombres.map(n => ({ p: state.personas[idx[n]] || { nombre: n }, i: idx[n] ?? 0, v: state.counts[n] || 0 }))
+      .sort((a, b) => b.v - a.v || a.p.nombre.localeCompare(b.p.nombre));
+    const max = filas[0]?.v || 0;
+
+    app.innerHTML = `<div class="stack ${animar ? 'rise' : ''}">
+      ${DEMO ? '<p class="demo">Modo demo: los votos solo existen en este navegador.</p>' : ''}
+      <div class="banner">
+        <div><b>${state.abierta ? '¡Voto adentro!' : 'Votación cerrada'}</b><span>${state.abierta ? 'Secreto de sumario. Nadie sabe qué votaste.' : 'Ya no se aceptan votos. Estos son los números finales.'}</span></div>
+        <span class="seal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#16E08A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+      </div>
+      <div class="stats">
+        <div class="stat t-violet"><small>Votos</small><b>${state.total}</b></div>
+        <div class="stat t-lilac mine"><small>Tu voto</small><b>${mio ? esc(mio) : '—'}</b></div>
+      </div>
+      <h1 style="font-size:clamp(34px,9vw,46px)">Así va <span class="c">el</span> <span class="o">ranking</span></h1>
+      ${filas.length ? `<ol class="res">
+        ${filas.map(({ p, i, v }) => {
+          const pct = state.total ? Math.round(v / state.total * 100) : 0;
+          const lider = max > 0 && v === max;
+          return `<li class="row ${lider ? 'lead' : ''}">
+            <div class="line">
+              ${avatar(p, i)}
+              <span class="who"><b>${esc(p.nombre)}</b>${p.detalle ? `<small>♪ ${esc(p.detalle)}</small>` : ''}${lider ? '<span class="chip">Puntero</span>' : ''}</span>
+              <span class="pct">${pct}%<small>${v} ${v === 1 ? 'voto' : 'votos'}</small></span>
+            </div>
+            <div class="track" aria-hidden="true"><i class="f${i % 4}" style="width:${animar ? 0 : pct}%" data-w="${pct}"></i></div>
+          </li>`;
+        }).join('')}
+      </ol>` : '<div class="empty"><b>Sin votos</b><p>El jurado está deliberando.</p></div>'}
+      <p class="note">Se actualiza solo cada ${C.refrescoSegundos} segundos.</p>
+    </div>`;
+
+    if (animar) requestAnimationFrame(() => requestAnimationFrame(() =>
+      app.querySelectorAll('.track i').forEach(f => f.style.width = f.dataset.w + '%')));
+
+    bar.hidden = false;
+    barInner.innerHTML = '<button class="btn ghost" id="share"><span>Compartir el link</span></button>';
+    document.getElementById('share').addEventListener('click', async () => {
+      const data = { title: 'e·Saurio Day · Karaoke', text: C.pregunta + ' Votá acá:', url: location.href.split('#')[0] };
+      if (navigator.share) { try { await navigator.share(data); } catch {} }
+      else { await navigator.clipboard?.writeText(data.url); toast('Link copiado.'); }
+    });
+  }
+
+  // ── Arranque y refresco ───────────────────────────────
+  const yaVoto = () => !!JSON.parse(localStorage.getItem(KEY) || 'null')?.voto;
+  const render = animar => (yaVoto() || !state.abierta) ? vistaResultados(animar) : vistaVoto();
+
+  app.innerHTML = '<p class="note" style="margin-top:40px">Cargando…</p>';
+  cargar().then(() => render(true)).catch(() => {
+    app.innerHTML = '<div class="empty"><b>Sin señal</b><p>No pudimos cargar la votación. Revisá la conexión y recargá.</p></div>';
+  });
+
+  setInterval(async () => {
+    if (document.hidden || state.enviando) return;
+    const antes = JSON.stringify([state.personas, state.counts, state.abierta]);
+    try { await cargar(); } catch { return; }
+    if (JSON.stringify([state.personas, state.counts, state.abierta]) === antes) return;
+    if (yaVoto() || !state.abierta) return vistaResultados(false);
+    // En la vista de voto re-renderizamos sin perder la selección; no interrumpimos a quien está buscando.
+    if (document.activeElement?.id !== 'q') vistaVoto();
+  }, (C.refrescoSegundos || 15) * 1000);
+})();
+</script>
+</body>
+</html>

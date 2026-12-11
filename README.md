@@ -20,6 +20,7 @@ Hub de productos, prototipos y herramientas internas creadas por Design Rebels p
 | **ESC** (juegos de pausa) | MVP | [Abrir ESC](https://jestitaro.github.io/designrebels/projects/esc/) | [Ver proyecto](./projects/esc/) |
 | **Corte, cámara, Claude** (Video Lab) | Landing | [Abrir Video Lab](https://jestitaro.github.io/designrebels/projects/video-lab/) | [Ver proyecto](./projects/video-lab/) |
 | **Quiz de Vinos** | Multijugador en vivo | [Abrir trivia](https://jestitaro.github.io/designrebels/projects/trivia-vinos/) | [Ver proyecto](./projects/trivia-vinos/) |
+| **e·Saurio Day · Karaoke** | Live · Evento | [Votar](https://jestitaro.github.io/designrebels/projects/esaurio-day-vote/) | [Ver proyecto](./projects/esaurio-day-vote/) |
 
 ## Estructura
 
@@ -32,6 +33,7 @@ designrebels/
 │   ├── ia-pdv-demo/
 │   ├── quartzsales-marketing-dashboard/
 │   ├── qs-league/
+│   ├── esaurio-day-vote/
 │   ├── esc/
 │   ├── quartzsales-calendar/
 │   ├── quartzsales-challenge/
