@@ -4,7 +4,7 @@
 window.VOTO_CONFIG = {
   // URL del Apps Script publicado como aplicación web (termina en /exec).
   // Vacío = modo demo: usa la lista de abajo y guarda los votos solo en este navegador.
-  scriptUrl: '',
+  scriptUrl: 'https://script.google.com/macros/s/AKfycbzE8Gk3dkf2cbWqEo4R_LpaW_ZtiQWAS7tqSEhLp5amGwhpCykQTsqt8vefN7IdtH1PZg/exec',
 
   pregunta: '¿Quién cantó mejor?',
   bajada: 'Un voto por celular. Es anónimo: podés ser honesto sin arruinar ninguna amistad.',
