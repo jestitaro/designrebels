@@ -24,6 +24,26 @@ Prototipo en HTML del módulo **Resumen del año** de PSMob. Más adelante pasa 
 
 Para Muro, PDV, POP y Chat se muestra el percentil en 7 franjas, con los textos de la definición funcional. Para Objetivos hay 3 rangos: más de 80%, entre 60% y 80%, y menos de 60%.
 
+## Transiciones (v2)
+
+Cada historia define cómo pasa a la siguiente (`exit`):
+
+- `zoom`: un elemento crece hasta ser el fondo de la próxima. Pasa del blob a Formularios, de la columna amarilla a Quiebres, de la lata de arriba a Otros, de la polaroid a PDV, de la fachada violeta a POP, de tu burbuja a Objetivos y del hexágono al Cierre.
+- `push`: la cámara camina por el pasillo, de Quiebres a Precios y a Exhibición.
+- `iris`: obturador de cámara, de Otros al Muro.
+- `dolly`: zoom que atraviesa la pantalla, de POP a Chat.
+- `rise`: la siguiente sube desde abajo, de Objetivos a Personaje.
+
+Dentro de cada historia también hay movimientos de cámara:
+
+- Zoom al quiebre.
+- Paneo por los precios.
+- Zoom-out desde la punta de góndola.
+- El anillo de objetivos entra girando.
+- La card del personaje entra con un flip.
+
+Estilo: envases sin contorno, bordes redondeados y sombra flat. Sin emojis. El percentil se muestra resumido y el texto completo de la definición queda en el `aria-label`.
+
 ## Interacción
 
 - Tocar a la derecha avanza y tocar a la izquierda vuelve.
