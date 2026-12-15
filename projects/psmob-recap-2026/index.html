@@ -75,39 +75,27 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 @keyframes closeS{to{opacity:0;transform:translateY(40px) scale(.95)}}
 .story.is-paused *,.story.is-paused *::before,.story.is-paused *::after{animation-play-state:paused!important}
 
-/* ---------- el pasillo en 3D: solo se mueve UN transform (el mundo) ---------- */
-.scene{position:absolute;inset:0;perspective:640px;perspective-origin:50% 44%;overflow:hidden}
-.world{position:absolute;left:50%;top:44%;width:0;height:0;transform-style:preserve-3d;transform:translate3d(0,0,var(--walk,0px));transition:transform 1.35s cubic-bezier(.62,0,.32,1);will-change:transform}
-.world.instant{transition:none}
-.world > *{position:absolute;left:0;top:0;transform-origin:0 0;backface-visibility:visible}
-.wall{height:560px;width:var(--L);background:url(assets/bay.webp) repeat-x 0 0/auto 100%}
-.wall.l{transform:translate3d(calc(var(--hw) * -1),-300px,500px) rotateY(90deg)}
-.wall.r{transform-origin:100% 0;transform:translate3d(calc(var(--hw) - var(--L)),-300px,500px) rotateY(-90deg)}
-.floor{width:calc(var(--hw) * 2);height:var(--L);transform:translate3d(calc(var(--hw) * -1),260px,500px) rotateX(-90deg);
-  background:linear-gradient(90deg,rgba(255,255,255,.0) 0 46%,rgba(255,255,255,.55) 46% 54%,rgba(255,255,255,0) 54%),
-  repeating-linear-gradient(180deg,#C8B6FA 0 150px,#D8C9FC 150px 300px)}
-.ceil{width:calc(var(--hw) * 2);height:var(--L);transform:translate3d(calc(var(--hw) * -1),-300px,500px) rotateX(-90deg);
-  background:repeating-linear-gradient(180deg,#A58FF5 0 230px,#FFF3E2 230px 262px,#A58FF5 262px 520px)}
-.end{width:calc(var(--hw) * 2);height:560px;transform:translate3d(calc(var(--hw) * -1),-300px,calc(500px - var(--L)));
-  background:radial-gradient(60% 55% at 50% 55%,#FFF1C9 0%,#FFC9A3 45%,#F2A8D2 100%);display:flex;align-items:center;justify-content:center}
-.end b{font-size:120px;font-weight:900;color:#fff;letter-spacing:-.04em;text-shadow:0 6px 30px rgba(255,150,120,.6)}
-.sign{width:440px;height:160px;transform:translate3d(-220px,-235px,-760px);border-radius:36px;
-  background:linear-gradient(160deg,#FFFFFF 0%,#FBE3F1 100%);box-shadow:0 18px 40px rgba(90,60,180,.35),inset 0 -6px 0 rgba(124,92,252,.18);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;color:#3B2FA8;text-align:center}
-.sign small{font-size:20px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#7C5CFC}
-.sign b{font-size:56px;font-weight:900;letter-spacing:-.04em;line-height:1}
-.sign{transition:opacity .5s ease}
-.story.started .sign{opacity:0}
-.sign::before{content:"";position:absolute;left:30%;right:30%;top:-120px;height:120px;border-left:3px solid rgba(255,255,255,.7);border-right:3px solid rgba(255,255,255,.7)}
+/* ---------- el pasillo: imagen 2D + zoom hacia el fondo (solo transform/opacity) ---------- */
+.scene{position:absolute;inset:0;overflow:hidden;background:#9C85F2}
+.scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 48%;transform-origin:50% 48.4%;will-change:transform,opacity;backface-visibility:hidden}
+.sign{position:absolute;z-index:2;left:50%;top:112px;width:62cqw;margin-left:-31cqw;padding:14px 10px 12px;border-radius:24px;text-align:center;color:#3B2FA8;
+  background:linear-gradient(160deg,#FFFFFF,#FBE3F1);box-shadow:0 16px 34px -12px rgba(70,40,170,.55);transform-origin:50% -40px;animation:swingIn 1.4s cubic-bezier(.3,1.5,.5,1) .3s both;transition:opacity .4s ease,transform .5s ease}
+.sign::before,.sign::after{content:"";position:absolute;top:-34px;width:2px;height:34px;background:rgba(255,255,255,.8)}
+.sign::before{left:26%}.sign::after{right:26%}
+.sign small{display:block;font-size:3.4cqw;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#7C5CFC}
+.sign b{display:block;font-size:9cqw;font-weight:900;letter-spacing:-.04em;line-height:1}
+@keyframes swingIn{0%{opacity:0;transform:translate3d(0,-60px,0) rotate(-8deg)}40%{opacity:1}65%{transform:rotate(4deg)}85%{transform:rotate(-1.5deg)}100%{opacity:1;transform:none}}
+.story.started .sign{animation:signOut .45s cubic-bezier(.55,0,.75,.2) both}
+@keyframes signOut{from{opacity:1;transform:none}to{opacity:0;transform:translate3d(0,-40px,0) scale(1.25)}}
 
-/* canasto en primera persona */
-.basket{position:absolute;z-index:3;left:50%;bottom:-7cqh;width:62cqw;margin-left:-31cqw;pointer-events:none;transition:transform .6s cubic-bezier(.22,1,.36,1)}
-.basket .bob{animation:bob 2.4s ease-in-out infinite alternate}
-.story.walking .basket .bob{animation:walkbob .38s ease-in-out infinite alternate}
-@keyframes bob{to{transform:translate3d(0,-5px,0)}}
-@keyframes walkbob{from{transform:translate3d(-4px,0,0) rotate(-1.5deg)}to{transform:translate3d(4px,-10px,0) rotate(1.5deg)}}
-.basket img{width:100%}
-.story.end-mode .basket{transform:translate3d(0,40cqh,0)}
+/* celular en primera persona: el merchandiser trabaja con el teléfono, no compra */
+.hand{position:absolute;z-index:3;right:6cqw;bottom:-15cqh;width:44cqw;pointer-events:none;transition:transform .6s cubic-bezier(.22,1,.36,1)}
+.hand .bob{animation:bob 2.4s ease-in-out infinite alternate}
+.story.walking .hand .bob{animation:walkbob .36s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translate3d(0,-6px,0)}}
+@keyframes walkbob{from{transform:translate3d(-3px,0,0) rotate(-1.2deg)}to{transform:translate3d(3px,-9px,0) rotate(1.2deg)}}
+.hand img{width:100%}
+.story.end-mode .hand{transform:translate3d(0,40cqh,0)}
 
 /* header legible sobre la escena */
 .scrim{position:absolute;z-index:8;left:0;right:0;top:0;height:92px;background:linear-gradient(180deg,rgba(40,25,110,.55),rgba(40,25,110,0));pointer-events:none}
@@ -142,7 +130,7 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 .card h2{font-size:9cqw;font-weight:900;line-height:.95;letter-spacing:-.04em}
 .pic{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center}
 .pic .fl{height:100%;display:flex;align-items:center;justify-content:center;animation:float 3s ease-in-out 1.6s infinite alternate}
-.pic img{max-height:100%;max-width:78%;animation:pop .8s cubic-bezier(.3,1.5,.5,1) .55s both}
+.pic img{max-height:100%;max-width:78%;animation:pop .8s cubic-bezier(.3,1.5,.5,1) .3s both}
 @keyframes pop{from{opacity:0;transform:scale(.45) rotate(-12deg)}to{opacity:1;transform:none}}
 @keyframes float{to{transform:translate3d(0,-7px,0) rotate(2deg)}}
 .card p{font-size:4.6cqw;line-height:1.3}
@@ -243,14 +231,11 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 
     <div class="story" id="story" hidden role="dialog" aria-modal="true" aria-label="Recap del año">
       <div class="scene" aria-hidden="true">
-        <div class="world instant" id="world">
-          <div class="ceil"></div><div class="floor"></div>
-          <div class="wall l"></div><div class="wall r"></div>
-          <div class="end"><b>2027</b></div>
-          <div class="sign"><small>Pasillo</small><b>Tu año 2026</b></div>
-        </div>
+        <img class="l1" src="assets/pasillo.webp" alt="" decoding="async">
+        <img class="l2" style="opacity:0" src="assets/pasillo.webp" alt="" decoding="async">
       </div>
-      <div class="basket" aria-hidden="true"><div class="bob"><img src="assets/3d/basket.webp" alt=""></div></div>
+      <div class="sign" aria-hidden="true"><small>Pasillo</small><b>Tu año 2026</b></div>
+      <div class="hand" aria-hidden="true"><div class="bob"><img src="assets/3d/phone.webp" alt=""></div></div>
       <div class="scrim"></div>
       <div class="stage" id="stage"></div>
       <div class="bars" id="bars"></div>
@@ -315,15 +300,15 @@ const fmt=n=>Math.round(n).toLocaleString('es-AR');
 const count=(to,at,dur,extra='')=>`<span data-to="${to}" data-at="${at}" data-dur="${dur}" ${extra}>0</span>`;
 function tierBlock(p, verb){
   const t=tierOf(p,verb), slot=Math.min(9,Math.floor(p/10));
-  return `<div class="tier a" style="--d:1.15s" role="note" aria-label="${t.full}">
+  return `<div class="tier a" style="--d:.55s" role="note" aria-label="${t.full}">
     <div class="dots" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i class="${i===slot?'on':''}"></i>`).join('')}</div>
     <b aria-hidden="true">${t.head}</b><span aria-hidden="true">${t.txt}</span></div>`;
 }
 function card(o){
   return `<div class="card" style="--grad:${o.grad};--tilt:${o.tilt}deg">
-    <h2 class="a" style="--d:.45s">${o.title}</h2>
+    <h2 class="a" style="--d:.25s">${o.title}</h2>
     <div class="pic">${o.pic}</div>
-    <p class="a" style="--d:.8s">${o.line}</p>${o.extra||''}</div>`;
+    <p class="a" style="--d:.4s">${o.line}</p>${o.extra||''}</div>`;
 }
 const pic=(n,alt='')=>`<div class="fl"><img src="${IMG(n)}" alt="${alt}"></div>`;
 
@@ -333,12 +318,12 @@ const pic=(n,alt='')=>`<div class="fl"><img src="${IMG(n)}" alt="${alt}"></div>`
 function buildSlides(D){
   const F=D.forms, nx=YEAR+1, S=[];
   S.push({dur:4200, intro:true, html:`
-    <p class="a" style="--d:.5s">Hola, ${USER.name}. Agarra el canasto,<br>vamos a recorrer tu año.</p>
+    <p class="a" style="--d:.5s">Hola, ${USER.name}. Vamos a recorrer<br>tu año en la góndola.</p>
     <span class="hint a" style="--d:1s">Toca para avanzar <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span>`});
 
   S.push({dur:6000, html:card({grad:'linear-gradient(155deg,#7C5CFC,#4F46E5)', tilt:-2.5, title:'Formularios<br>a full', pic:pic('checklist','Formularios'),
     line:`Cargaste <b>${count(D.total,.9,1.3)} formularios</b> este año.`,
-    extra:`<div class="mini a" style="--d:1.1s">${[['Quiebres',F.quiebres],['Precios',F.precios],['Exhib.',F.exhibicion],['Otros',F.otros]].map(([l,v])=>`<div><b>${fmt(v)}</b><small>${l}</small></div>`).join('')}</div>`})});
+    extra:`<div class="mini a" style="--d:.55s">${[['Quiebres',F.quiebres],['Precios',F.precios],['Exhib.',F.exhibicion],['Otros',F.otros]].map(([l,v])=>`<div><b>${fmt(v)}</b><small>${l}</small></div>`).join('')}</div>`})});
 
   S.push({dur:6000, html:card({grad:'linear-gradient(155deg,#EC4899,#FF8A1F)', tilt:2.5, title:'Ojo de<br>fotógrafo', pic:pic('phone','Muro'),
     line:`Subiste <b>${count(D.muro.n,.9,1.2)} fotos</b> al Muro.`, extra:tierBlock(D.muro.p,'imágenes cargó')})});
@@ -357,7 +342,7 @@ function buildSlides(D){
     pic:`<div class="ring a" style="--d:.5s"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="12"/>
       <circle cx="60" cy="60" r="50" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" style="stroke-dashoffset:${circ.toFixed(1)}" data-ring="${v}" data-at=".8" data-dur="1.4" data-circ="${circ}"/></svg>
       <div class="val">${count(v,.8,1.4,'data-suffix="%"')}</div></div>`,
-    line:`De tus objetivos mensuales, aprobados.`, extra:`<div class="tier a" style="--d:1.2s"><b>${g.head}</b><span>${g.txt}</span></div>`})});
+    line:`De tus objetivos mensuales, aprobados.`, extra:`<div class="tier a" style="--d:.6s"><b>${g.head}</b><span>${g.txt}</span></div>`})});
 
   const best=['muro','pdv','pop','chat'].map(k=>({k,p:D[k].p})).sort((a,b)=>b.p-a.p)[0];
   const ch=best.p>=30?CHARACTERS[best.k]:CHARACTERS.none;
@@ -378,23 +363,28 @@ function buildSlides(D){
    MOTOR: el mundo se mueve con un único transform; las cards entran después de caminar
    ========================================================= */
 const $=s=>document.querySelector(s);
-const story=$('#story'), stage=$('#stage'), barsEl=$('#bars'), world=$('#world');
+const story=$('#story'), stage=$('#stage'), barsEl=$('#bars');
+let layA=document.querySelector('.scene .l1'), layB=document.querySelector('.scene .l2');
 let slides=[], idx=0, elapsed=0, paused=false, hold=false, last=0, raf=0, profile='alto', timers=[];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const STEP=560, WALK=1350;
+const WALK=1300;
 
-function layout(){
-  const w=story.offsetWidth||360;
-  world.style.setProperty('--hw', Math.round(w*.66)+'px');
-  world.style.setProperty('--L', (STEP*9+1400)+'px');
+/* Caminar: la imagen actual hace zoom hacia el fondo y se funde con una copia que llega desde más atrás.
+   Al terminar, las capas quedan igual que al principio, así que se puede caminar sin fin. */
+function walk(dir){
+  const D=WALK, ease='cubic-bezier(.55,0,.35,1)', fwd=dir>0;
+  layA.getAnimations().forEach(a=>a.cancel()); layB.getAnimations().forEach(a=>a.cancel());
+  layA.animate([{transform:'scale(1)',opacity:1},{transform:`scale(${fwd?1.32:.86})`,opacity:1,offset:.5},{transform:`scale(${fwd?1.55:.8})`,opacity:0}],{duration:D,easing:ease,fill:'forwards'});
+  layB.animate([{transform:`scale(${fwd?.86:1.3})`,opacity:0},{transform:`scale(${fwd?.93:1.15})`,opacity:0,offset:.42},{transform:'scale(1)',opacity:1}],{duration:D,easing:ease,fill:'forwards'})
+    .finished.then(()=>{ const t=layA; layA=layB; layB=t; layB.getAnimations().forEach(a=>a.cancel()); layB.style.opacity=0; layA.getAnimations().forEach(a=>a.cancel()); layA.style.opacity=1; layA.style.transform='none'; }).catch(()=>{});
 }
-function preload(){ return Promise.all(['bay','3d/basket','3d/checklist','3d/phone','3d/ketchup','3d/mayo','3d/people'].map(n=>{const i=new Image();i.src=`assets/${n}.webp`;return i.decode?i.decode().catch(()=>{}):0;})); }
+function preload(){ return Promise.all(['pasillo','3d/phone','3d/checklist','3d/phone','3d/ketchup','3d/mayo','3d/people'].map(n=>{const i=new Image();i.src=`assets/${n}.webp`;return i.decode?i.decode().catch(()=>{}):0;})); }
 function openStory(year){
   YEAR=year; slides=buildSlides(dataFor(profile,year));
   $('#storyTitle').textContent=`Recap ${year}`;
   barsEl.innerHTML=slides.map(()=>'<i><b></b></i>').join('');
   story.hidden=false; story.classList.remove('closing','end-mode','walking'); stage.innerHTML='';
-  layout(); show(0,0); setPaused(false);
+  show(0,0); setPaused(false);
   last=performance.now(); cancelAnimationFrame(raf); raf=requestAnimationFrame(tick);
 }
 function closeStory(){
@@ -425,8 +415,7 @@ function show(i, dir){
 
   // caminar hasta la parada
   const walking = dir!==0 && !reduced && from!==i;
-  world.classList.toggle('instant', !walking);
-  world.style.setProperty('--walk', (i*STEP)+'px');
+  if (walking) walk(dir);
   if (walking){
     el.classList.add('wait', side==='l'?'from-l':'from-r'); hold=true;
     story.classList.add('walking');
@@ -489,7 +478,6 @@ document.addEventListener('keydown',e=>{
   else if (e.key===' '){ e.preventDefault(); setPaused(!paused); } else if (e.key==='Escape') closeStory();
 });
 document.addEventListener('visibilitychange',()=>{ if(document.hidden&&!story.hidden) setPaused(true); });
-window.addEventListener('resize',()=>{ if(!story.hidden) layout(); });
 async function share(text){
   setPaused(true);
   try{ if(navigator.share) await navigator.share({title:`PSMob · Recap ${YEAR}`,text}); else { await navigator.clipboard.writeText(text); toast('Texto copiado para compartir'); } }catch(_){}

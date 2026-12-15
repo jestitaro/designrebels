@@ -7,8 +7,9 @@
 
 ### Cómo está hecha la v3
 
-- **Pasillo:** usa CSS 3D (perspective). Paredes, piso y techo son planos. La textura de la góndola sale de `assets/bay.webp`, que se genera con los productos 3D.
-- **Caminar:** es mover un solo transform (`translateZ` del mundo), así que lo resuelve la GPU.
+- **Pasillo:** es una imagen 2D (`assets/pasillo.webp`). No usa CSS 3D, porque Chrome en Android lo renderiza mal.
+- **Caminar:** son dos copias de la imagen. La actual hace zoom hacia el fondo del pasillo y se funde con la otra, que llega desde atrás. Solo se animan transform y opacity.
+- **Celular:** en primera persona, en lugar de un canasto, porque el merchandiser no compra: ordena y releva la góndola.
 - **Cards:** primero se camina y después la card sale de la estantería, alternando lado izquierdo y derecho. Al irse, vuelve a su estante. No hay capas semitransparentes encima del contenido.
 - **Imágenes:** se precargan y se decodifican antes de abrir.
 - **Mensajes de percentil:** son los de la definición resumidos. El texto completo queda en el `aria-label`.
