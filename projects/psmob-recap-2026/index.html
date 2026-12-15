@@ -97,17 +97,21 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 @keyframes bob{to{transform:translate3d(0,-3px,0)}}
 @keyframes walkbob{from{transform:translate3d(-1px,0,0) rotate(-.3deg)}to{transform:translate3d(1px,-3px,0) rotate(.3deg)}}
 .hand img{position:relative;display:block;width:100%}
+.lock{position:absolute;left:10%;right:10%;top:10.5%;text-align:center;color:#fff;text-shadow:0 2px 12px rgba(60,30,160,.35)}
+.lock small{display:block;font-size:4cqw;font-weight:800;letter-spacing:.01em;opacity:.95}
+.lock b{display:block;font-size:15cqw;font-weight:800;letter-spacing:-.04em;line-height:.95;margin-top:2px}
+.lock span{display:block;font-size:3cqw;font-weight:600;opacity:.9;margin-top:3px}
 
 
 /* señal del celular, cartelito de góndola, producto que se cae y el 2027 del fondo */
 .ping{position:absolute;left:50%;top:5%;width:0;height:0}
-.ping i{position:absolute;left:-22cqw;top:-22cqw;width:44cqw;height:44cqw;border-radius:50%;border:3px solid rgba(255,255,255,.95);opacity:0}
+.ping i{position:absolute;left:-22cqw;top:-22cqw;width:44cqw;height:44cqw;border-radius:50%;border:2px solid rgba(225,212,255,.85);opacity:0}
 .story.pinging .ping i{animation:ping 1.2s cubic-bezier(.2,.7,.3,1) both}
 .story.pinging .ping i:nth-child(2){animation-delay:.2s}
 .story.pinging .ping i:nth-child(3){animation-delay:.4s}
 @keyframes ping{0%{opacity:.95;transform:scale(.15)}100%{opacity:0;transform:scale(1.7)}}
 /* notificación del celu: el dato llega como push; al tocarla se abre la card */
-.notif{position:absolute;z-index:2;left:-14%;right:-14%;top:8%;display:flex;gap:8px;align-items:center;padding:11px 12px;border:0;border-radius:18px;text-align:left;
+.notif{position:absolute;z-index:2;left:-14%;right:-14%;top:31%;display:flex;gap:8px;align-items:center;padding:11px 12px;border:0;border-radius:18px;text-align:left;
   background:rgba(255,255,255,.96);color:#2A1F7A;font:inherit;cursor:pointer;pointer-events:auto;box-shadow:0 10px 24px -10px rgba(50,20,140,.6);
   animation:nIn .65s cubic-bezier(.3,1.4,.5,1) both}
 .notif .ic{flex:none;display:grid;place-items:center;width:9cqw;height:9cqw;border-radius:9px;background:linear-gradient(150deg,#7C5CFC,#4F46E5);color:#fff}
@@ -219,14 +223,6 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 </head>
 <body>
 <div class="desk">
-  <aside class="desk-note">
-    <small>Design Rebels · Prototipo</small>
-    <h1>PSMob<br>Recap 2026</h1>
-    <p>El año se recorre como un pasillo de supermercado: la persona camina entre góndolas y en cada parada sale de la estantería una card con un logro.</p>
-    <p>Toca a la derecha para avanzar y a la izquierda para volver. Mantén apretado para pausar y desliza hacia abajo para cerrar.</p>
-    <p>En la Home puedes cambiar el perfil de demo para ver todos los mensajes.</p>
-    <p>Versión anterior: <a href="v2/">v2</a></p>
-  </aside>
 
   <main class="phone" id="phone">
     <section class="app screen" id="home">
@@ -242,7 +238,6 @@ img{display:block;-webkit-user-drag:none;user-select:none}
           <button class="widget hl" type="button" id="openYears"><span class="badge" id="newBadge">Nuevo</span><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></span><b>Resumen del año</b><span>Tu Recap 2026 ya está listo</span></button>
         </div>
         <div class="demo">
-          <p><b>Demo del prototipo.</b> Elige un perfil para ver los distintos mensajes.</p>
           <div class="seg" role="group" aria-label="Perfil de demo">
             <button type="button" data-profile="alto" aria-pressed="true">Destacado</button>
             <button type="button" data-profile="medio" aria-pressed="false">Promedio</button>
@@ -268,7 +263,7 @@ img{display:block;-webkit-user-drag:none;user-select:none}
       </div>
       <div class="sign" aria-hidden="true"><small>Pasillo</small><b>Tu año 2026</b></div>
       <b class="y27" aria-hidden="true">2027</b>
-      <div class="hand"><div class="bob" id="bob"><div class="ping" aria-hidden="true"><i></i><i></i><i></i></div><img src="assets/3d/phone-front.webp" alt=""></div></div>
+      <div class="hand"><div class="bob" id="bob"><div class="ping" aria-hidden="true"><i></i><i></i><i></i></div><img src="assets/3d/phone-front.webp" alt=""><div class="lock" aria-hidden="true"><small>PSMob</small><b>2026</b><span>Resumen del año</span></div></div></div>
       <div class="scrim"></div>
       <div class="stage" id="stage"></div>
       <div class="bars" id="bars"></div>
@@ -443,7 +438,7 @@ function openPending(){
   if(!pending) return; const {el,n}=pending; pending=null;
   n.classList.add('go'); setTimeout(()=>n.remove(),420);
   story.classList.remove('raised');
-  el.classList.remove('wait'); hold=false; elapsed=0;
+  stage.appendChild(el); hold=false; elapsed=0; updateCounters();
 }
 function openStory(year){
   YEAR=year; slides=buildSlides(dataFor(profile,year));
@@ -487,14 +482,14 @@ function show(i, dir){
   if (walking){
     hold=true; story.classList.add('walking');
     if (!s.end) story.classList.add('raised');
-    el.classList.add('wait', s.label?'from-n':(side==='l'?'from-l':'from-r'));
-    stage.appendChild(el);
+    const anim = s.label?'from-n':(side==='l'?'from-l':'from-r');
     walkTo(tgt).then(ok=>{
       if (tok!==walkTok || !ok) return;
       story.classList.remove('walking');
-      if (s.end){ story.classList.add('at-end'); timers.push(setTimeout(()=>{ el.classList.remove('wait'); hold=false; elapsed=0; },900)); }
+      el.classList.add(anim);
+      if (s.end){ story.classList.add('at-end'); timers.push(setTimeout(()=>{ stage.appendChild(el); hold=false; elapsed=0; },900)); }
       else if (s.label){ ping(); timers.push(setTimeout(()=>showNotif(s,el),380)); }
-      else { story.classList.remove('raised'); el.classList.remove('wait'); hold=false; elapsed=0; }
+      else { story.classList.remove('raised'); stage.appendChild(el); hold=false; elapsed=0; }
     });
   } else {
     seek(tgt);
