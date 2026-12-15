@@ -2,19 +2,21 @@
 
 ## Versiones
 
-- `./`: Clásica. Es la v2: flat, 13 historias, transiciones encadenadas.
-- `recorrido/`: estilo Mercado Pago. Un personaje recorre un paisaje con parallax y en cada parada se abre una card con un objeto 3D. Tiene 8 historias.
-- `universo/`: estilo Uber. Fondo espacial con órbitas, una frase de entrada, el dato grande y un remate corto, con productos 3D. Tiene 10 historias.
+- `./`: v3 "Pasillo". El año se recorre como un pasillo de supermercado en 3D, con góndolas en estilo clay pastel. En cada parada sale de la estantería una card con el logro y un producto 3D.
+- `v2/`: Clásica. Es la versión flat, con 13 historias.
 
-Recorrido y Universo comparten `assets/core.js` (motor y datos) y `assets/shell.css`. Solo animan transform y opacity, precargan las imágenes antes de abrir y no superponen la salida con la entrada. Los objetos 3D están en `assets/3d/` (WebP con transparencia).
+### Cómo está hecha la v3
 
-Publicado en `projects/psmob-recap-2026/`.
-
-Prototipo en HTML del módulo **Resumen del año** de PSMob. Más adelante pasa a nativo (iOS y Android).
+- **Pasillo:** usa CSS 3D (perspective). Paredes, piso y techo son planos. La textura de la góndola sale de `assets/bay.webp`, que se genera con los productos 3D.
+- **Caminar:** es mover un solo transform (`translateZ` del mundo), así que lo resuelve la GPU.
+- **Cards:** primero se camina y después la card sale de la estantería, alternando lado izquierdo y derecho. Al irse, vuelve a su estante. No hay capas semitransparentes encima del contenido.
+- **Imágenes:** se precargan y se decodifican antes de abrir.
+- **Mensajes de percentil:** son los de la definición resumidos. El texto completo queda en el `aria-label`.
+- **Objetivos:** se muestran según la definición (más del 80%, entre 60% y 80%, menos del 60%).
 
 ## Qué muestra
 
-13 historias con autoplay que también se pueden pasar a mano, como en Instagram:
+En la v2, 13 historias con autoplay que también se pueden pasar a mano, como en Instagram:
 
 1. Portada
 2. Total de formularios
