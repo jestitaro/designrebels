@@ -89,7 +89,7 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 @keyframes signOut{from{opacity:1;transform:none}to{opacity:0;transform:translate3d(0,-40px,0) scale(1.25)}}
 
 /* celular de frente: el merchandiser trabaja con el teléfono. Sube cuando llega un dato, baja cuando se abre la card */
-.hand{position:absolute;z-index:6;left:50%;top:62cqh;width:58cqw;margin-left:-29cqw;pointer-events:none;transform:translate3d(0,17cqh,0);transition:transform .7s cubic-bezier(.22,1,.36,1)}
+.hand{position:absolute;z-index:6;left:50%;top:70cqh;width:56cqw;margin-left:-28cqw;pointer-events:none;transform:translate3d(0,14cqh,0);transition:transform .7s cubic-bezier(.22,1,.36,1)}
 .story.raised .hand{transform:none}
 .story.end-mode .hand{transform:translate3d(0,50cqh,0)}
 .hand .bob{position:relative;animation:bob 2.4s ease-in-out infinite alternate}
@@ -107,14 +107,14 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 .story.pinging .ping i:nth-child(3){animation-delay:.4s}
 @keyframes ping{0%{opacity:.95;transform:scale(.15)}100%{opacity:0;transform:scale(1.7)}}
 /* notificación del celu: el dato llega como push; al tocarla se abre la card */
-.notif{position:absolute;z-index:2;left:7%;right:7%;top:9.5%;display:flex;gap:8px;align-items:center;padding:9px 10px;border:0;border-radius:16px;text-align:left;
+.notif{position:absolute;z-index:2;left:-14%;right:-14%;top:8%;display:flex;gap:8px;align-items:center;padding:11px 12px;border:0;border-radius:18px;text-align:left;
   background:rgba(255,255,255,.96);color:#2A1F7A;font:inherit;cursor:pointer;pointer-events:auto;box-shadow:0 10px 24px -10px rgba(50,20,140,.6);
   animation:nIn .65s cubic-bezier(.3,1.4,.5,1) both}
 .notif .ic{flex:none;display:grid;place-items:center;width:9cqw;height:9cqw;border-radius:9px;background:linear-gradient(150deg,#7C5CFC,#4F46E5);color:#fff}
 .notif .ic svg{width:5.4cqw;height:5.4cqw}
-.notif small{display:block;font-size:2.6cqw;font-weight:700;color:#7B74A6;letter-spacing:.02em}
-.notif b{display:block;font-size:3.6cqw;font-weight:800;line-height:1.15;letter-spacing:-.01em}
-.notif em{display:block;font-style:normal;font-size:2.9cqw;font-weight:700;color:#7C5CFC;margin-top:1px}
+.notif small{display:block;font-size:2.8cqw;font-weight:700;color:#7B74A6;letter-spacing:.02em}
+.notif b{display:block;font-size:3.9cqw;font-weight:800;line-height:1.15;letter-spacing:-.01em}
+.notif em{display:block;font-style:normal;font-size:3.1cqw;font-weight:700;color:#7C5CFC;margin-top:1px}
 .notif::after{content:"";position:absolute;inset:-3px;border-radius:19px;border:2px solid #fff;opacity:0;animation:nPulse 1.6s ease-out 1s infinite}
 .notif:focus-visible{outline:3px solid #FFE36E;outline-offset:3px}
 .notif.go{animation:nGo .4s cubic-bezier(.55,0,.75,.2) both}
@@ -124,7 +124,7 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 @keyframes nGo{to{opacity:0;transform:translate3d(0,-30cqh,0) scale(1.5)}}
 .slide.from-n .card{animation:inN .75s cubic-bezier(.2,1.15,.35,1) .08s both}
 @keyframes inN{from{opacity:0;transform:translate3d(0,45%,0) scale(.3)}50%{opacity:1}to{opacity:1;transform:rotate(var(--tilt))}}
-.y27{position:absolute;z-index:2;left:0;right:0;top:48.4%;margin-top:-14cqw;text-align:center;font-size:30cqw;font-weight:900;letter-spacing:-.05em;line-height:1;color:#6D4AFF;
+.y27{position:absolute;z-index:2;left:0;right:0;top:52%;margin-top:-14cqw;text-align:center;font-size:30cqw;font-weight:900;letter-spacing:-.05em;line-height:1;color:#6D4AFF;
   text-shadow:0 0 24px rgba(255,255,255,.95),0 0 60px rgba(255,190,140,.8);opacity:0;transform:scale(.12);pointer-events:none;transition:opacity .6s ease,transform 1.6s cubic-bezier(.22,1,.36,1)}
 .story.at-end .y27{opacity:1;transform:none;transition-delay:.7s}
 .endtxt{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;width:100%;gap:0}
@@ -392,8 +392,8 @@ function buildSlides(D){
   // Fin del pasillo: el 2027 enorme en la luz del fondo
   S.push({dur:8000, final:true, end:true, html:`
     <div class="endtxt">
-      <p class="a" style="--d:1.9s">Terminaste el pasillo ${YEAR}.<br>Nos vemos en la góndola.</p>
-      <div class="foot a" style="--d:2.2s"><button class="btn2 ghost" type="button" data-action="replay">Ver de nuevo</button><button class="btn2 white" type="button" data-action="share" data-text="${share}">Compartir</button></div>
+      <p class="a" style="--d:.6s">Terminaste el pasillo ${YEAR}.<br>Nos vemos en la góndola.</p>
+      <div class="foot a" style="--d:.9s"><button class="btn2 ghost" type="button" data-action="replay">Ver de nuevo</button><button class="btn2 white" type="button" data-action="share" data-text="${share}">Compartir</button></div>
     </div>`});
 
   const labels=[null,'Formularios','Muro','Galería PDV','Galería POP','Chat','Objetivos','Tu personaje',null];
@@ -413,7 +413,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* El video del pasillo es un único recorrido de punta a punta (10 s). Cada historia es una parada:
    avanzar = reproducir el tramo hasta la próxima parada; volver = saltar directo a la parada. */
-const STOP0=1.0, STEP=1.057, END=9.8;
+const STOP0=0, END=7.9, STEP=END/8;
 const stopT=i=>slides[i]&&slides[i].end ? END : STOP0+i*STEP;
 let walkRaf=0, walkRes=null, walkTok=0, pending=null;
 function seek(t){ cancelAnimationFrame(walkRaf); if(walkRes){walkRes(false);walkRes=null;} vid.pause(); try{vid.currentTime=t;}catch(_){} }
@@ -449,7 +449,7 @@ function openStory(year){
   YEAR=year; slides=buildSlides(dataFor(profile,year));
   $('#storyTitle').textContent=`Recap ${year}`;
   barsEl.innerHTML=slides.map(()=>'<i><b></b></i>').join('');
-  story.hidden=false; story.classList.remove('closing','end-mode','walking','at-end','pinging','raised'); stage.innerHTML=''; idx=0; seek(STOP0);
+  story.hidden=false; story.classList.remove('closing','end-mode','walking','at-end','pinging','raised'); stage.innerHTML=''; idx=0; seek(0);
   show(0,0); setPaused(false);
   last=performance.now(); cancelAnimationFrame(raf); raf=requestAnimationFrame(tick);
 }

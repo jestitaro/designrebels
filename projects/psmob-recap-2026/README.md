@@ -7,7 +7,7 @@
 
 ### Cómo está hecha la v3
 
-- **Pasillo:** es un video de un solo recorrido, de punta a punta (`assets/pasillo.mp4`, 10 s, 720×1280, keyframe cada 4 cuadros para que el salto entre paradas sea inmediato). Se generó con ChatGPT y se interpoló a 2,5× más lento.
+- **Pasillo:** es un video de un solo recorrido, de punta a punta (`assets/pasillo.mp4`, 8 s, 720×1280, recortado a la parte nítida: arranca y termina en la góndola, keyframe cada 4 cuadros para que el salto entre paradas sea inmediato). Se generó con ChatGPT y se interpoló a 2,5× más lento.
 - **Paradas:** cada historia es un tiempo del video (`STOP0 + i × STEP`; el cierre va a `END`, cuando el pasillo termina en la luz del fondo). Avanzar reproduce el tramo hasta la parada siguiente; volver salta directo.
 - **Celular:** de frente, abajo. Sube cuando llega un dato, emite la señal y muestra la notificación "Nuevo dato: …". Al tocarla (o al tocar a la derecha) baja y se abre la card. Si nadie la toca en 6,5 s, se abre sola para que el recap siga en autoplay.
 - **Cierre:** 2027 grande en la luz del fondo del pasillo, con "Ver de nuevo" y "Compartir".
