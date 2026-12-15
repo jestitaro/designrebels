@@ -97,6 +97,39 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 .hand img{width:100%}
 .story.end-mode .hand{transform:translate3d(0,40cqh,0)}
 
+
+/* señal del celular, cartelito de góndola, producto que se cae y el 2027 del fondo */
+.ping{position:absolute;z-index:4;right:28cqw;bottom:17cqh;width:0;height:0;pointer-events:none}
+.ping i{position:absolute;left:-15cqw;top:-15cqw;width:30cqw;height:30cqw;border-radius:50%;border:3px solid rgba(255,255,255,.95);opacity:0}
+.story.pinging .ping i{animation:ping 1.15s cubic-bezier(.2,.7,.3,1) both}
+.story.pinging .ping i:nth-child(2){animation-delay:.22s}
+.story.pinging .ping i:nth-child(3){animation-delay:.44s}
+@keyframes ping{0%{opacity:.95;transform:scale(.15)}100%{opacity:0;transform:scale(1.7)}}
+.talker{position:absolute;z-index:4;top:41%;width:36cqw;padding:9px 10px 10px;border-radius:12px;background:#FFE36E;color:#2A1F7A;text-align:left;
+  box-shadow:0 10px 22px -8px rgba(70,40,170,.55);transform-origin:50% -10px;pointer-events:none;animation:talkIn .7s cubic-bezier(.3,1.6,.5,1) both}
+.talker.l{left:5cqw;--tx:30cqw}.talker.r{right:5cqw;--tx:-30cqw}
+.talker::before{content:"";position:absolute;left:50%;top:-9px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.talker small{display:block;font-size:2.8cqw;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+.talker b{display:block;font-size:4.6cqw;font-weight:900;letter-spacing:-.02em;line-height:1.05}
+.talker.go{animation:talkGo .45s cubic-bezier(.55,0,.75,.2) both}
+@keyframes talkIn{0%{opacity:0;transform:scale(.3) rotate(-14deg)}60%{opacity:1;transform:scale(1.06) rotate(4deg)}100%{opacity:1;transform:none}}
+@keyframes talkGo{to{opacity:0;transform:translate3d(var(--tx),0,0) scale(1.6)}}
+.fall{position:absolute;z-index:2;top:44%;width:13cqw;pointer-events:none;animation:fall 1.5s cubic-bezier(.4,0,.6,1) both}
+.fall.l{left:9cqw;--dx:-1}.fall.r{right:9cqw;--dx:1}
+@keyframes fall{
+  0%{opacity:0;transform:translate3d(0,0,0) rotate(0)}
+  8%{opacity:1;transform:translate3d(0,0,0) rotate(calc(var(--dx) * 8deg))}
+  20%{transform:translate3d(calc(var(--dx) * 2cqw),-1cqh,0) rotate(calc(var(--dx) * 22deg))}
+  52%{transform:translate3d(calc(var(--dx) * 5cqw),26cqh,0) rotate(calc(var(--dx) * 85deg))}
+  64%{transform:translate3d(calc(var(--dx) * 6cqw),22cqh,0) rotate(calc(var(--dx) * 92deg))}
+  76%{opacity:1;transform:translate3d(calc(var(--dx) * 7cqw),26cqh,0) rotate(calc(var(--dx) * 95deg))}
+  100%{opacity:0;transform:translate3d(calc(var(--dx) * 16cqw),34cqh,0) rotate(calc(var(--dx) * 95deg)) scale(1.5)}}
+.y27{position:absolute;z-index:2;left:0;right:0;top:48.4%;margin-top:-14cqw;text-align:center;font-size:30cqw;font-weight:900;letter-spacing:-.05em;line-height:1;color:#fff;
+  text-shadow:0 0 30px rgba(255,214,160,.95),0 0 80px rgba(255,170,120,.7);opacity:0;transform:scale(.12);pointer-events:none;transition:opacity .6s ease,transform 1.6s cubic-bezier(.22,1,.36,1)}
+.story.at-end .y27{opacity:1;transform:none;transition-delay:.7s}
+.endtxt{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;width:100%;gap:0}
+.endtxt p{font-size:4.8cqw;font-weight:700;line-height:1.3;background:rgba(60,30,140,.5);border-radius:18px;padding:12px 16px}
+
 /* header legible sobre la escena */
 .scrim{position:absolute;z-index:8;left:0;right:0;top:0;height:92px;background:linear-gradient(180deg,rgba(40,25,110,.55),rgba(40,25,110,0));pointer-events:none}
 .bars{position:absolute;z-index:9;top:12px;left:12px;right:12px;display:flex;gap:4px}
@@ -167,12 +200,12 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 .intro{justify-content:flex-end;padding-bottom:4px}
 .intro p{font-size:4.8cqw;font-weight:700;line-height:1.3;background:rgba(60,30,140,.55);border-radius:18px;padding:12px 16px}
 .intro .hint{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;font-weight:700;background:rgba(60,30,140,.4);border-radius:999px;padding:8px 14px}
-.final .card{gap:10px;align-items:center;text-align:center}
-.final .card small{font-size:4cqw;font-weight:700;opacity:.9}
-.final .stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;width:100%}
-.final .stats div{background:rgba(255,255,255,.16);border-radius:14px;padding:8px 10px;text-align:left}
-.final .stats b{display:block;font-size:5.6cqw;font-weight:900}
-.final .stats small{font-size:3cqw;font-weight:600}
+.card.pj{gap:10px;align-items:center;text-align:center}
+.card.pj small{font-size:4cqw;font-weight:700;opacity:.9}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;width:100%}
+.stats div{background:rgba(255,255,255,.16);border-radius:14px;padding:8px 10px;text-align:left}
+.stats b{display:block;font-size:5.6cqw;font-weight:900}
+.stats small{font-size:3cqw;font-weight:600}
 .foot{display:flex;gap:10px;width:100%;max-width:316px;margin-top:14px}
 .foot .btn2{flex:1;border-radius:14px;padding:14px 10px;font-weight:800;font-size:15px}
 .btn2.white{background:#fff;color:#3B2FA8;box-shadow:0 10px 24px -10px rgba(60,30,140,.6)}
@@ -235,6 +268,8 @@ img{display:block;-webkit-user-drag:none;user-select:none}
         <img class="l2" style="opacity:0" src="assets/pasillo.webp" alt="" decoding="async">
       </div>
       <div class="sign" aria-hidden="true"><small>Pasillo</small><b>Tu año 2026</b></div>
+      <b class="y27" aria-hidden="true">2027</b>
+      <div class="ping" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="hand" aria-hidden="true"><div class="bob"><img src="assets/3d/phone.webp" alt=""></div></div>
       <div class="scrim"></div>
       <div class="stage" id="stage"></div>
@@ -347,15 +382,25 @@ function buildSlides(D){
   const best=['muro','pdv','pop','chat'].map(k=>({k,p:D[k].p})).sort((a,b)=>b.p-a.p)[0];
   const ch=best.p>=30?CHARACTERS[best.k]:CHARACTERS.none;
   const share=`Mi Recap ${YEAR} en PSMob: ${fmt(D.total)} formularios, ${fmt(D.photos)} fotos y ${v}% de objetivos aprobados.`;
-  S.push({dur:9000, final:true, html:`
-    <div class="card" style="--grad:linear-gradient(155deg,#7C5CFC,#EC4899 70%,#FF8A1F);--tilt:-1.5deg">
-      <small class="a" style="--d:.4s">Este año fuiste</small>
-      <h2 class="a" style="--d:.55s;text-align:center">${ch.name}</h2>
+  S.push({dur:7000, html:`
+    <div class="card pj" style="--grad:linear-gradient(155deg,#7C5CFC,#EC4899 70%,#FF8A1F);--tilt:-1.5deg">
+      <small class="a" style="--d:.3s">Este año fuiste</small>
+      <h2 class="a" style="--d:.4s;text-align:center">${ch.name}</h2>
       <div class="pic" style="width:100%">${pic(ch.img)}</div>
-      <div class="stats a" style="--d:1s"><div><b>${fmt(D.total)}</b><small>formularios</small></div><div><b>${fmt(D.photos)}</b><small>fotos</small></div>
+      <div class="stats a" style="--d:.6s"><div><b>${fmt(D.total)}</b><small>formularios</small></div><div><b>${fmt(D.photos)}</b><small>fotos</small></div>
         <div><b>${fmt(D.chat.n)}</b><small>mensajes</small></div><div><b>${v}%</b><small>objetivos</small></div></div>
-    </div>
-    <div class="foot a" style="--d:1.3s"><button class="btn2 ghost" type="button" data-action="replay">Ver de nuevo</button><button class="btn2 white" type="button" data-action="share" data-text="${share}">Compartir</button></div>`});
+    </div>`});
+
+  // Fin del pasillo: el 2027 enorme en la luz del fondo
+  S.push({dur:8000, final:true, end:true, html:`
+    <div class="endtxt">
+      <p class="a" style="--d:1.9s">Terminaste el pasillo ${YEAR}.<br>Nos vemos en la góndola.</p>
+      <div class="foot a" style="--d:2.2s"><button class="btn2 ghost" type="button" data-action="replay">Ver de nuevo</button><button class="btn2 white" type="button" data-action="share" data-text="${share}">Compartir</button></div>
+    </div>`});
+
+  const labels=[null,'Formularios','Muro','Galería PDV','Galería POP','Chat','Objetivos','Tu personaje',null];
+  S.forEach((x,k)=>x.label=labels[k]);
+  S[1].fall='spray'; S[4].fall='ketchup'; S[6].fall='dishsoap';
   return S;
 }
 
@@ -371,19 +416,22 @@ const WALK=1300;
 
 /* Caminar: la imagen actual hace zoom hacia el fondo y se funde con una copia que llega desde más atrás.
    Al terminar, las capas quedan igual que al principio, así que se puede caminar sin fin. */
-function walk(dir){
-  const D=WALK, ease='cubic-bezier(.55,0,.35,1)', fwd=dir>0;
+function walk(dir, toEnd){
+  const D=toEnd?1700:WALK, ease='cubic-bezier(.55,0,.35,1)', fwd=dir>0;
   layA.getAnimations().forEach(a=>a.cancel()); layB.getAnimations().forEach(a=>a.cancel());
+  layB.style.opacity=0;
+  if (toEnd){ layA.animate([{transform:'scale(1)'},{transform:'scale(2.3)'}],{duration:D,easing:ease,fill:'forwards'}); return; }
   layA.animate([{transform:'scale(1)',opacity:1},{transform:`scale(${fwd?1.32:.86})`,opacity:1,offset:.5},{transform:`scale(${fwd?1.55:.8})`,opacity:0}],{duration:D,easing:ease,fill:'forwards'});
   layB.animate([{transform:`scale(${fwd?.86:1.3})`,opacity:0},{transform:`scale(${fwd?.93:1.15})`,opacity:0,offset:.42},{transform:'scale(1)',opacity:1}],{duration:D,easing:ease,fill:'forwards'})
     .finished.then(()=>{ const t=layA; layA=layB; layB=t; layB.getAnimations().forEach(a=>a.cancel()); layB.style.opacity=0; layA.getAnimations().forEach(a=>a.cancel()); layA.style.opacity=1; layA.style.transform='none'; }).catch(()=>{});
 }
+function holdEnd(){ layA.getAnimations().forEach(a=>a.cancel()); layA.style.transform='scale(2.3)'; }
 function preload(){ return Promise.all(['pasillo','3d/phone','3d/checklist','3d/phone','3d/ketchup','3d/mayo','3d/people'].map(n=>{const i=new Image();i.src=`assets/${n}.webp`;return i.decode?i.decode().catch(()=>{}):0;})); }
 function openStory(year){
   YEAR=year; slides=buildSlides(dataFor(profile,year));
   $('#storyTitle').textContent=`Recap ${year}`;
   barsEl.innerHTML=slides.map(()=>'<i><b></b></i>').join('');
-  story.hidden=false; story.classList.remove('closing','end-mode','walking'); stage.innerHTML='';
+  story.hidden=false; story.classList.remove('closing','end-mode','walking','at-end','pinging'); layA.getAnimations().forEach(x=>x.cancel()); layA.style.transform='none'; stage.innerHTML='';
   show(0,0); setPaused(false);
   last=performance.now(); cancelAnimationFrame(raf); raf=requestAnimationFrame(tick);
 }
@@ -414,14 +462,36 @@ function show(i, dir){
   story.classList.toggle('end-mode', !!s.final);
 
   // caminar hasta la parada
+  story.querySelectorAll('.talker,.fall').forEach(n=>n.remove());
+  story.classList.remove('pinging');
+  story.classList.toggle('at-end', !!s.end);
   const walking = dir!==0 && !reduced && from!==i;
-  if (walking) walk(dir);
   if (walking){
+    if (!s.end) layA.style.transform='none';
+    walk(dir, !!s.end);
     el.classList.add('wait', side==='l'?'from-l':'from-r'); hold=true;
     story.classList.add('walking');
     stage.appendChild(el);
-    timers.push(setTimeout(()=>{ story.classList.remove('walking'); el.classList.remove('wait'); hold=false; elapsed=0; }, WALK-350));
+    const opp = side==='l' ? 'r' : 'l';
+    if (s.fall && dir>0){
+      const f=document.createElement('img'); f.className='fall '+opp; f.src=IMG(s.fall); f.alt=''; f.setAttribute('aria-hidden','true');
+      story.appendChild(f); timers.push(setTimeout(()=>f.remove(),1600));
+    }
+    let start = WALK-250;
+    if (s.label){
+      // el celular recibe señal y aparece el cartelito en la góndola; de ahí sale la card
+      timers.push(setTimeout(()=>{ story.classList.remove('pinging'); void story.offsetWidth; story.classList.add('pinging'); }, WALK*.55));
+      const t=document.createElement('div'); t.className='talker '+side; t.setAttribute('aria-hidden','true');
+      t.innerHTML=`<small>Nuevo dato</small><b>${s.label}</b>`;
+      timers.push(setTimeout(()=>story.appendChild(t), WALK*.8));
+      start = WALK + 380;
+      timers.push(setTimeout(()=>t.classList.add('go'), start-80));
+      timers.push(setTimeout(()=>t.remove(), start+500));
+    }
+    if (s.end) start = WALK + 500;
+    timers.push(setTimeout(()=>{ story.classList.remove('walking'); el.classList.remove('wait'); hold=false; elapsed=0; }, start));
   } else {
+    if (s.end) holdEnd();
     el.classList.add('now'); hold=false; story.classList.remove('walking');
     stage.appendChild(el);
   }
