@@ -77,7 +77,7 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 
 /* ---------- el pasillo: imagen 2D + zoom hacia el fondo (solo transform/opacity) ---------- */
 .scene{position:absolute;inset:0;overflow:hidden;background:#9C85F2}
-.scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 48%;transform-origin:50% 48.4%;will-change:transform,opacity;backface-visibility:hidden}
+.scene video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
 .sign{position:absolute;z-index:2;left:50%;top:112px;width:62cqw;margin-left:-31cqw;padding:14px 10px 12px;border-radius:24px;text-align:center;color:#3B2FA8;
   background:linear-gradient(160deg,#FFFFFF,#FBE3F1);box-shadow:0 16px 34px -12px rgba(70,40,170,.55);transform-origin:50% -40px;animation:swingIn 1.4s cubic-bezier(.3,1.5,.5,1) .3s both;transition:opacity .4s ease,transform .5s ease}
 .sign::before,.sign::after{content:"";position:absolute;top:-34px;width:2px;height:34px;background:rgba(255,255,255,.8)}
@@ -88,44 +88,44 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 .story.started .sign{animation:signOut .45s cubic-bezier(.55,0,.75,.2) both}
 @keyframes signOut{from{opacity:1;transform:none}to{opacity:0;transform:translate3d(0,-40px,0) scale(1.25)}}
 
-/* celular en primera persona: el merchandiser trabaja con el teléfono, no compra */
-.hand{position:absolute;z-index:3;right:6cqw;bottom:-15cqh;width:44cqw;pointer-events:none;transition:transform .6s cubic-bezier(.22,1,.36,1)}
-.hand .bob{animation:bob 2.4s ease-in-out infinite alternate}
-.story.walking .hand .bob{animation:walkbob .36s ease-in-out infinite alternate}
+/* celular de frente: el merchandiser trabaja con el teléfono. Sube cuando llega un dato, baja cuando se abre la card */
+.hand{position:absolute;z-index:6;left:50%;top:62cqh;width:58cqw;margin-left:-29cqw;pointer-events:none;transform:translate3d(0,17cqh,0);transition:transform .7s cubic-bezier(.22,1,.36,1)}
+.story.raised .hand{transform:none}
+.story.end-mode .hand{transform:translate3d(0,50cqh,0)}
+.hand .bob{position:relative;animation:bob 2.4s ease-in-out infinite alternate}
+.story.walking .hand .bob{animation:walkbob .34s ease-in-out infinite alternate}
 @keyframes bob{to{transform:translate3d(0,-6px,0)}}
-@keyframes walkbob{from{transform:translate3d(-3px,0,0) rotate(-1.2deg)}to{transform:translate3d(3px,-9px,0) rotate(1.2deg)}}
-.hand img{width:100%}
-.story.end-mode .hand{transform:translate3d(0,40cqh,0)}
+@keyframes walkbob{from{transform:translate3d(-3px,0,0) rotate(-1deg)}to{transform:translate3d(3px,-8px,0) rotate(1deg)}}
+.hand img{position:relative;display:block;width:100%}
 
 
 /* señal del celular, cartelito de góndola, producto que se cae y el 2027 del fondo */
-.ping{position:absolute;z-index:4;right:28cqw;bottom:17cqh;width:0;height:0;pointer-events:none}
-.ping i{position:absolute;left:-15cqw;top:-15cqw;width:30cqw;height:30cqw;border-radius:50%;border:3px solid rgba(255,255,255,.95);opacity:0}
-.story.pinging .ping i{animation:ping 1.15s cubic-bezier(.2,.7,.3,1) both}
-.story.pinging .ping i:nth-child(2){animation-delay:.22s}
-.story.pinging .ping i:nth-child(3){animation-delay:.44s}
+.ping{position:absolute;left:50%;top:5%;width:0;height:0}
+.ping i{position:absolute;left:-22cqw;top:-22cqw;width:44cqw;height:44cqw;border-radius:50%;border:3px solid rgba(255,255,255,.95);opacity:0}
+.story.pinging .ping i{animation:ping 1.2s cubic-bezier(.2,.7,.3,1) both}
+.story.pinging .ping i:nth-child(2){animation-delay:.2s}
+.story.pinging .ping i:nth-child(3){animation-delay:.4s}
 @keyframes ping{0%{opacity:.95;transform:scale(.15)}100%{opacity:0;transform:scale(1.7)}}
-.talker{position:absolute;z-index:4;top:41%;width:36cqw;padding:9px 10px 10px;border-radius:12px;background:#FFE36E;color:#2A1F7A;text-align:left;
-  box-shadow:0 10px 22px -8px rgba(70,40,170,.55);transform-origin:50% -10px;pointer-events:none;animation:talkIn .7s cubic-bezier(.3,1.6,.5,1) both}
-.talker.l{left:5cqw;--tx:30cqw}.talker.r{right:5cqw;--tx:-30cqw}
-.talker::before{content:"";position:absolute;left:50%;top:-9px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.15)}
-.talker small{display:block;font-size:2.8cqw;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.75}
-.talker b{display:block;font-size:4.6cqw;font-weight:900;letter-spacing:-.02em;line-height:1.05}
-.talker.go{animation:talkGo .45s cubic-bezier(.55,0,.75,.2) both}
-@keyframes talkIn{0%{opacity:0;transform:scale(.3) rotate(-14deg)}60%{opacity:1;transform:scale(1.06) rotate(4deg)}100%{opacity:1;transform:none}}
-@keyframes talkGo{to{opacity:0;transform:translate3d(var(--tx),0,0) scale(1.6)}}
-.fall{position:absolute;z-index:2;top:44%;width:13cqw;pointer-events:none;animation:fall 1.5s cubic-bezier(.4,0,.6,1) both}
-.fall.l{left:9cqw;--dx:-1}.fall.r{right:9cqw;--dx:1}
-@keyframes fall{
-  0%{opacity:0;transform:translate3d(0,0,0) rotate(0)}
-  8%{opacity:1;transform:translate3d(0,0,0) rotate(calc(var(--dx) * 8deg))}
-  20%{transform:translate3d(calc(var(--dx) * 2cqw),-1cqh,0) rotate(calc(var(--dx) * 22deg))}
-  52%{transform:translate3d(calc(var(--dx) * 5cqw),26cqh,0) rotate(calc(var(--dx) * 85deg))}
-  64%{transform:translate3d(calc(var(--dx) * 6cqw),22cqh,0) rotate(calc(var(--dx) * 92deg))}
-  76%{opacity:1;transform:translate3d(calc(var(--dx) * 7cqw),26cqh,0) rotate(calc(var(--dx) * 95deg))}
-  100%{opacity:0;transform:translate3d(calc(var(--dx) * 16cqw),34cqh,0) rotate(calc(var(--dx) * 95deg)) scale(1.5)}}
-.y27{position:absolute;z-index:2;left:0;right:0;top:48.4%;margin-top:-14cqw;text-align:center;font-size:30cqw;font-weight:900;letter-spacing:-.05em;line-height:1;color:#fff;
-  text-shadow:0 0 30px rgba(255,214,160,.95),0 0 80px rgba(255,170,120,.7);opacity:0;transform:scale(.12);pointer-events:none;transition:opacity .6s ease,transform 1.6s cubic-bezier(.22,1,.36,1)}
+/* notificación del celu: el dato llega como push; al tocarla se abre la card */
+.notif{position:absolute;z-index:2;left:7%;right:7%;top:9.5%;display:flex;gap:8px;align-items:center;padding:9px 10px;border:0;border-radius:16px;text-align:left;
+  background:rgba(255,255,255,.96);color:#2A1F7A;font:inherit;cursor:pointer;pointer-events:auto;box-shadow:0 10px 24px -10px rgba(50,20,140,.6);
+  animation:nIn .65s cubic-bezier(.3,1.4,.5,1) both}
+.notif .ic{flex:none;display:grid;place-items:center;width:9cqw;height:9cqw;border-radius:9px;background:linear-gradient(150deg,#7C5CFC,#4F46E5);color:#fff}
+.notif .ic svg{width:5.4cqw;height:5.4cqw}
+.notif small{display:block;font-size:2.6cqw;font-weight:700;color:#7B74A6;letter-spacing:.02em}
+.notif b{display:block;font-size:3.6cqw;font-weight:800;line-height:1.15;letter-spacing:-.01em}
+.notif em{display:block;font-style:normal;font-size:2.9cqw;font-weight:700;color:#7C5CFC;margin-top:1px}
+.notif::after{content:"";position:absolute;inset:-3px;border-radius:19px;border:2px solid #fff;opacity:0;animation:nPulse 1.6s ease-out 1s infinite}
+.notif:focus-visible{outline:3px solid #FFE36E;outline-offset:3px}
+.notif.go{animation:nGo .4s cubic-bezier(.55,0,.75,.2) both}
+.notif.go::after{animation:none}
+@keyframes nIn{0%{opacity:0;transform:translate3d(0,-40%,0) scale(.85)}100%{opacity:1;transform:none}}
+@keyframes nPulse{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.12,1.35)}}
+@keyframes nGo{to{opacity:0;transform:translate3d(0,-30cqh,0) scale(1.5)}}
+.slide.from-n .card{animation:inN .75s cubic-bezier(.2,1.15,.35,1) .08s both}
+@keyframes inN{from{opacity:0;transform:translate3d(0,45%,0) scale(.3)}50%{opacity:1}to{opacity:1;transform:rotate(var(--tilt))}}
+.y27{position:absolute;z-index:2;left:0;right:0;top:48.4%;margin-top:-14cqw;text-align:center;font-size:30cqw;font-weight:900;letter-spacing:-.05em;line-height:1;color:#6D4AFF;
+  text-shadow:0 0 24px rgba(255,255,255,.95),0 0 60px rgba(255,190,140,.8);opacity:0;transform:scale(.12);pointer-events:none;transition:opacity .6s ease,transform 1.6s cubic-bezier(.22,1,.36,1)}
 .story.at-end .y27{opacity:1;transform:none;transition-delay:.7s}
 .endtxt{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;width:100%;gap:0}
 .endtxt p{font-size:4.8cqw;font-weight:700;line-height:1.3;background:rgba(60,30,140,.5);border-radius:18px;padding:12px 16px}
@@ -264,13 +264,11 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 
     <div class="story" id="story" hidden role="dialog" aria-modal="true" aria-label="Recap del año">
       <div class="scene" aria-hidden="true">
-        <img class="l1" src="assets/pasillo.webp" alt="" decoding="async">
-        <img class="l2" style="opacity:0" src="assets/pasillo.webp" alt="" decoding="async">
+        <video id="vid" src="assets/pasillo.mp4" poster="assets/pasillo-poster.webp" muted playsinline preload="auto" disableremoteplayback></video>
       </div>
       <div class="sign" aria-hidden="true"><small>Pasillo</small><b>Tu año 2026</b></div>
       <b class="y27" aria-hidden="true">2027</b>
-      <div class="ping" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div class="hand" aria-hidden="true"><div class="bob"><img src="assets/3d/phone.webp" alt=""></div></div>
+      <div class="hand"><div class="bob" id="bob"><div class="ping" aria-hidden="true"><i></i><i></i><i></i></div><img src="assets/3d/phone-front.webp" alt=""></div></div>
       <div class="scrim"></div>
       <div class="stage" id="stage"></div>
       <div class="bars" id="bars"></div>
@@ -400,7 +398,7 @@ function buildSlides(D){
 
   const labels=[null,'Formularios','Muro','Galería PDV','Galería POP','Chat','Objetivos','Tu personaje',null];
   S.forEach((x,k)=>x.label=labels[k]);
-  S[1].fall='spray'; S[4].fall='ketchup'; S[6].fall='dishsoap';
+  S[7].note='Descubrí tu personaje del año';
   return S;
 }
 
@@ -409,29 +407,49 @@ function buildSlides(D){
    ========================================================= */
 const $=s=>document.querySelector(s);
 const story=$('#story'), stage=$('#stage'), barsEl=$('#bars');
-let layA=document.querySelector('.scene .l1'), layB=document.querySelector('.scene .l2');
+const vid=$('#vid');
 let slides=[], idx=0, elapsed=0, paused=false, hold=false, last=0, raf=0, profile='alto', timers=[];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const WALK=1300;
 
-/* Caminar: la imagen actual hace zoom hacia el fondo y se funde con una copia que llega desde más atrás.
-   Al terminar, las capas quedan igual que al principio, así que se puede caminar sin fin. */
-function walk(dir, toEnd){
-  const D=toEnd?1700:WALK, ease='cubic-bezier(.55,0,.35,1)', fwd=dir>0;
-  layA.getAnimations().forEach(a=>a.cancel()); layB.getAnimations().forEach(a=>a.cancel());
-  layB.style.opacity=0;
-  if (toEnd){ layA.animate([{transform:'scale(1)'},{transform:'scale(2.3)'}],{duration:D,easing:ease,fill:'forwards'}); return; }
-  layA.animate([{transform:'scale(1)',opacity:1},{transform:`scale(${fwd?1.32:.86})`,opacity:1,offset:.5},{transform:`scale(${fwd?1.55:.8})`,opacity:0}],{duration:D,easing:ease,fill:'forwards'});
-  layB.animate([{transform:`scale(${fwd?.86:1.3})`,opacity:0},{transform:`scale(${fwd?.93:1.15})`,opacity:0,offset:.42},{transform:'scale(1)',opacity:1}],{duration:D,easing:ease,fill:'forwards'})
-    .finished.then(()=>{ const t=layA; layA=layB; layB=t; layB.getAnimations().forEach(a=>a.cancel()); layB.style.opacity=0; layA.getAnimations().forEach(a=>a.cancel()); layA.style.opacity=1; layA.style.transform='none'; }).catch(()=>{});
+/* El video del pasillo es un único recorrido de punta a punta (10 s). Cada historia es una parada:
+   avanzar = reproducir el tramo hasta la próxima parada; volver = saltar directo a la parada. */
+const STOP0=1.0, STEP=1.057, END=9.8;
+const stopT=i=>slides[i]&&slides[i].end ? END : STOP0+i*STEP;
+let walkRaf=0, walkRes=null, walkTok=0, pending=null;
+function seek(t){ cancelAnimationFrame(walkRaf); if(walkRes){walkRes(false);walkRes=null;} vid.pause(); try{vid.currentTime=t;}catch(_){} }
+function walkTo(t){
+  cancelAnimationFrame(walkRaf); if(walkRes){walkRes(false);walkRes=null;}
+  return new Promise(res=>{
+    if (reduced || vid.readyState<2 || t<=vid.currentTime+.05){ seek(t); res(true); return; }
+    walkRes=res;
+    const done=()=>{ cancelAnimationFrame(walkRaf); vid.pause(); if(Math.abs(vid.currentTime-t)>.12) vid.currentTime=t; const r=walkRes; walkRes=null; r&&r(true); };
+    const chk=()=>{ if (vid.currentTime>=t-.03) done(); else walkRaf=requestAnimationFrame(chk); };
+    vid.playbackRate=1; const p=vid.play(); if(p&&p.catch) p.catch(()=>{ seek(t); const r=walkRes; walkRes=null; r&&r(true); });
+    walkRaf=requestAnimationFrame(chk);
+  });
 }
-function holdEnd(){ layA.getAnimations().forEach(a=>a.cancel()); layA.style.transform='scale(2.3)'; }
-function preload(){ return Promise.all(['pasillo','3d/phone','3d/checklist','3d/phone','3d/ketchup','3d/mayo','3d/people'].map(n=>{const i=new Image();i.src=`assets/${n}.webp`;return i.decode?i.decode().catch(()=>{}):0;})); }
+function preload(){ return Promise.all(['pasillo-poster','3d/phone-front','3d/checklist','3d/phone','3d/ketchup','3d/mayo','3d/people'].map(n=>{const i=new Image();i.src=`assets/${n}.webp`;return i.decode?i.decode().catch(()=>{}):0;})); }
+const MARK='<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1.5l10 5.75v11.5L13 24.5 3 18.75V7.25z" fill="currentColor" opacity=".3"/><path d="M13 1.5l10 5.75v11.5L13 24.5 3 18.75V7.25z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="13" cy="13" r="3.4" fill="currentColor"/></svg>';
+function ping(){ story.classList.remove('pinging'); void story.offsetWidth; story.classList.add('pinging'); }
+function showNotif(s, el){
+  const n=document.createElement('button'); n.type='button'; n.className='notif'; n.dataset.action='open';
+  const title=s.note||`Nuevo dato: ${s.label}`;
+  n.setAttribute('aria-label',`${title}. Tocá para verlo`);
+  n.innerHTML=`<span class="ic">${MARK}</span><span><small>PSMob · ahora</small><b>${title}</b><em>Tocá para verlo</em></span>`;
+  $('#bob').appendChild(n); pending={el,n};
+  timers.push(setTimeout(openPending, 6500)); // si nadie toca, se abre sola para que el recap siga
+}
+function openPending(){
+  if(!pending) return; const {el,n}=pending; pending=null;
+  n.classList.add('go'); setTimeout(()=>n.remove(),420);
+  story.classList.remove('raised');
+  el.classList.remove('wait'); hold=false; elapsed=0;
+}
 function openStory(year){
   YEAR=year; slides=buildSlides(dataFor(profile,year));
   $('#storyTitle').textContent=`Recap ${year}`;
   barsEl.innerHTML=slides.map(()=>'<i><b></b></i>').join('');
-  story.hidden=false; story.classList.remove('closing','end-mode','walking','at-end','pinging'); layA.getAnimations().forEach(x=>x.cancel()); layA.style.transform='none'; stage.innerHTML='';
+  story.hidden=false; story.classList.remove('closing','end-mode','walking','at-end','pinging','raised'); stage.innerHTML=''; idx=0; seek(STOP0);
   show(0,0); setPaused(false);
   last=performance.now(); cancelAnimationFrame(raf); raf=requestAnimationFrame(tick);
 }
@@ -462,44 +480,33 @@ function show(i, dir){
   story.classList.toggle('end-mode', !!s.final);
 
   // caminar hasta la parada
-  story.querySelectorAll('.talker,.fall').forEach(n=>n.remove());
-  story.classList.remove('pinging');
-  story.classList.toggle('at-end', !!s.end);
-  const walking = dir!==0 && !reduced && from!==i;
+  document.querySelectorAll('.notif').forEach(n=>n.remove()); pending=null;
+  story.classList.remove('pinging','walking','at-end','raised');
+  const tok=++walkTok, tgt=stopT(i);
+  const walking = dir>0 && !reduced && from!==i && tgt>vid.currentTime+.05;
   if (walking){
-    if (!s.end) layA.style.transform='none';
-    walk(dir, !!s.end);
-    el.classList.add('wait', side==='l'?'from-l':'from-r'); hold=true;
-    story.classList.add('walking');
+    hold=true; story.classList.add('walking');
+    if (!s.end) story.classList.add('raised');
+    el.classList.add('wait', s.label?'from-n':(side==='l'?'from-l':'from-r'));
     stage.appendChild(el);
-    const opp = side==='l' ? 'r' : 'l';
-    if (s.fall && dir>0){
-      const f=document.createElement('img'); f.className='fall '+opp; f.src=IMG(s.fall); f.alt=''; f.setAttribute('aria-hidden','true');
-      story.appendChild(f); timers.push(setTimeout(()=>f.remove(),1600));
-    }
-    let start = WALK-250;
-    if (s.label){
-      // el celular recibe señal y aparece el cartelito en la góndola; de ahí sale la card
-      timers.push(setTimeout(()=>{ story.classList.remove('pinging'); void story.offsetWidth; story.classList.add('pinging'); }, WALK*.55));
-      const t=document.createElement('div'); t.className='talker '+side; t.setAttribute('aria-hidden','true');
-      t.innerHTML=`<small>Nuevo dato</small><b>${s.label}</b>`;
-      timers.push(setTimeout(()=>story.appendChild(t), WALK*.8));
-      start = WALK + 380;
-      timers.push(setTimeout(()=>t.classList.add('go'), start-80));
-      timers.push(setTimeout(()=>t.remove(), start+500));
-    }
-    if (s.end) start = WALK + 500;
-    timers.push(setTimeout(()=>{ story.classList.remove('walking'); el.classList.remove('wait'); hold=false; elapsed=0; }, start));
+    walkTo(tgt).then(ok=>{
+      if (tok!==walkTok || !ok) return;
+      story.classList.remove('walking');
+      if (s.end){ story.classList.add('at-end'); timers.push(setTimeout(()=>{ el.classList.remove('wait'); hold=false; elapsed=0; },900)); }
+      else if (s.label){ ping(); timers.push(setTimeout(()=>showNotif(s,el),380)); }
+      else { story.classList.remove('raised'); el.classList.remove('wait'); hold=false; elapsed=0; }
+    });
   } else {
-    if (s.end) holdEnd();
-    el.classList.add('now'); hold=false; story.classList.remove('walking');
+    seek(tgt);
+    if (s.end) story.classList.add('at-end');
+    el.classList.add('now'); hold=false;
     stage.appendChild(el);
   }
   updateCounters();
 }
-function next(){ if (idx<slides.length-1) show(idx+1,1); else elapsed=slides[idx].dur; }
+function next(){ if (pending){ openPending(); return; } if (idx<slides.length-1) show(idx+1,1); else elapsed=slides[idx].dur; }
 function prev(){ if (elapsed>1200||idx===0) show(idx,0); else show(idx-1,-1); }
-function setPaused(v){ paused=v; story.classList.toggle('is-paused',v); }
+function setPaused(v){ paused=v; story.classList.toggle('is-paused',v); if (walkRes){ v?vid.pause():vid.play().catch(()=>{}); } }
 
 function updateCounters(){
   const root=stage.querySelector('.slide.cur'); if(!root) return;
@@ -539,6 +546,7 @@ story.addEventListener('pointercancel',()=>{ clearTimeout(holdT); if(held) setPa
 story.addEventListener('click',e=>{
   const b=e.target.closest('[data-action]'); if(!b) return;
   if (b.dataset.action==='close') closeStory();
+  if (b.dataset.action==='open') openPending();
   if (b.dataset.action==='replay') show(0,1);
   if (b.dataset.action==='share') share(b.dataset.text);
 });

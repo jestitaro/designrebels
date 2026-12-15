@@ -2,18 +2,18 @@
 
 ## Versiones
 
-- `./`: v3 "Pasillo". El año se recorre como un pasillo de supermercado en 3D, con góndolas en estilo clay pastel. En cada parada sale de la estantería una card con el logro y un producto 3D.
+- `./`: v3 "Pasillo". El año se recorre caminando por un pasillo de supermercado. En cada parada el celular recibe una notificación con el dato; al tocarla se abre la card. Al final del pasillo aparece el 2027.
 - `v2/`: Clásica. Es la versión flat, con 13 historias.
 
 ### Cómo está hecha la v3
 
-- **Pasillo:** es una imagen 2D (`assets/pasillo.webp`). No usa CSS 3D, porque Chrome en Android lo renderiza mal.
-- **Caminar:** son dos copias de la imagen. La actual hace zoom hacia el fondo del pasillo y se funde con la otra, que llega desde atrás. Solo se animan transform y opacity.
-- **Celular:** en primera persona, en lugar de un canasto, porque el merchandiser no compra: ordena y releva la góndola.
-- **Cards:** primero se camina y después la card sale de la estantería, alternando lado izquierdo y derecho. Al irse, vuelve a su estante. No hay capas semitransparentes encima del contenido.
-- **Imágenes:** se precargan y se decodifican antes de abrir.
+- **Pasillo:** es un video de un solo recorrido, de punta a punta (`assets/pasillo.mp4`, 10 s, 720×1280, keyframe cada 4 cuadros para que el salto entre paradas sea inmediato). Se generó con ChatGPT y se interpoló a 2,5× más lento.
+- **Paradas:** cada historia es un tiempo del video (`STOP0 + i × STEP`; el cierre va a `END`, cuando el pasillo termina en la luz del fondo). Avanzar reproduce el tramo hasta la parada siguiente; volver salta directo.
+- **Celular:** de frente, abajo. Sube cuando llega un dato, emite la señal y muestra la notificación "Nuevo dato: …". Al tocarla (o al tocar a la derecha) baja y se abre la card. Si nadie la toca en 6,5 s, se abre sola para que el recap siga en autoplay.
+- **Cierre:** 2027 grande en la luz del fondo del pasillo, con "Ver de nuevo" y "Compartir".
 - **Mensajes de percentil:** son los de la definición resumidos. El texto completo queda en el `aria-label`.
 - **Objetivos:** se muestran según la definición (más del 80%, entre 60% y 80%, menos del 60%).
+- **Nativo:** el video se reproduce por tramos (AVPlayer / ExoPlayer con seek a la parada). Solo se animan transform y opacity.
 
 ## Qué muestra
 
