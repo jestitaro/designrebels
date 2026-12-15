@@ -89,13 +89,13 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 @keyframes signOut{from{opacity:1;transform:none}to{opacity:0;transform:translate3d(0,-40px,0) scale(1.25)}}
 
 /* celular de frente: el merchandiser trabaja con el teléfono. Sube cuando llega un dato, baja cuando se abre la card */
-.hand{position:absolute;z-index:6;left:50%;top:70cqh;width:56cqw;margin-left:-28cqw;pointer-events:none;transform:translate3d(0,14cqh,0);transition:transform .7s cubic-bezier(.22,1,.36,1)}
+.hand{position:absolute;z-index:6;left:50%;top:72cqh;width:56cqw;margin-left:-28cqw;pointer-events:none;transform:translate3d(0,6cqh,0);transition:transform .9s cubic-bezier(.22,1,.36,1)}
 .story.raised .hand{transform:none}
 .story.end-mode .hand{transform:translate3d(0,50cqh,0)}
 .hand .bob{position:relative;animation:bob 2.4s ease-in-out infinite alternate}
-.story.walking .hand .bob{animation:walkbob .34s ease-in-out infinite alternate}
-@keyframes bob{to{transform:translate3d(0,-6px,0)}}
-@keyframes walkbob{from{transform:translate3d(-3px,0,0) rotate(-1deg)}to{transform:translate3d(3px,-8px,0) rotate(1deg)}}
+.story.walking .hand .bob{animation:walkbob .42s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translate3d(0,-3px,0)}}
+@keyframes walkbob{from{transform:translate3d(-1px,0,0) rotate(-.3deg)}to{transform:translate3d(1px,-3px,0) rotate(.3deg)}}
 .hand img{position:relative;display:block;width:100%}
 
 
@@ -124,7 +124,7 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 @keyframes nGo{to{opacity:0;transform:translate3d(0,-30cqh,0) scale(1.5)}}
 .slide.from-n .card{animation:inN .75s cubic-bezier(.2,1.15,.35,1) .08s both}
 @keyframes inN{from{opacity:0;transform:translate3d(0,45%,0) scale(.3)}50%{opacity:1}to{opacity:1;transform:rotate(var(--tilt))}}
-.y27{position:absolute;z-index:2;left:0;right:0;top:52%;margin-top:-14cqw;text-align:center;font-size:30cqw;font-weight:900;letter-spacing:-.05em;line-height:1;color:#6D4AFF;
+.y27{position:absolute;z-index:2;left:0;right:0;top:48%;margin-top:-14cqw;text-align:center;font-size:30cqw;font-weight:900;letter-spacing:-.05em;line-height:1;color:#6D4AFF;
   text-shadow:0 0 24px rgba(255,255,255,.95),0 0 60px rgba(255,190,140,.8);opacity:0;transform:scale(.12);pointer-events:none;transition:opacity .6s ease,transform 1.6s cubic-bezier(.22,1,.36,1)}
 .story.at-end .y27{opacity:1;transform:none;transition-delay:.7s}
 .endtxt{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;width:100%;gap:0}
@@ -147,7 +147,7 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 .x:focus{outline:none}.x:focus-visible{outline:2px solid #fff;border-radius:50%}
 
 /* ---------- contenido: zona de card entre el header y el canasto ---------- */
-.stage{position:absolute;z-index:5;left:0;right:0;top:86px;bottom:22cqh;perspective:900px}
+.stage{position:absolute;z-index:5;left:0;right:0;top:86px;bottom:23cqh;perspective:900px}
 .stage.final{bottom:24px}
 .slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 24px;color:#fff;text-align:center}
 .slide.wait *,.slide.wait{animation-play-state:paused!important}
@@ -413,7 +413,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* El video del pasillo es un único recorrido de punta a punta (10 s). Cada historia es una parada:
    avanzar = reproducir el tramo hasta la próxima parada; volver = saltar directo a la parada. */
-const STOP0=0, END=7.9, STEP=END/8;
+const STOP0=0, END=8.07, STEP=END/8;
 const stopT=i=>slides[i]&&slides[i].end ? END : STOP0+i*STEP;
 let walkRaf=0, walkRes=null, walkTok=0, pending=null;
 function seek(t){ cancelAnimationFrame(walkRaf); if(walkRes){walkRes(false);walkRes=null;} vid.pause(); try{vid.currentTime=t;}catch(_){} }
