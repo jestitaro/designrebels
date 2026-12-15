@@ -1,5 +1,13 @@
 # PSMob · Recap 2026
 
+## Versiones
+
+- `./`: Clásica. Es la v2: flat, 13 historias, transiciones encadenadas.
+- `recorrido/`: estilo Mercado Pago. Un personaje recorre un paisaje con parallax y en cada parada se abre una card con un objeto 3D. Tiene 8 historias.
+- `universo/`: estilo Uber. Fondo espacial con órbitas, una frase de entrada, el dato grande y un remate corto, con productos 3D. Tiene 10 historias.
+
+Recorrido y Universo comparten `assets/core.js` (motor y datos) y `assets/shell.css`. Solo animan transform y opacity, precargan las imágenes antes de abrir y no superponen la salida con la entrada. Los objetos 3D están en `assets/3d/` (WebP con transparencia).
+
 Publicado en `projects/psmob-recap-2026/`.
 
 Prototipo en HTML del módulo **Resumen del año** de PSMob. Más adelante pasa a nativo (iOS y Android).

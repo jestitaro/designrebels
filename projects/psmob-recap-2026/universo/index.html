@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PSMob · Recap 2026 · Universo</title>
+<meta name="theme-color" content="#0B0C1F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300..1000&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/shell.css">
+<style>
+.story,.launch{background:#0B0C1F}
+.launch{background:radial-gradient(120% 70% at 50% 30%,#2A2470 0%,#0B0C1F 60%)}
+
+/* ---------- Espacio (persistente) ---------- */
+.space{position:absolute;inset:0;z-index:1;pointer-events:none;--i:0;--z:1}
+.stars{position:absolute;inset:-25%;will-change:transform;transform:scale(var(--z)) rotate(calc(var(--i) * 4deg));transition:transform 1.6s cubic-bezier(.65,0,.35,1)}
+.stars i{position:absolute;inset:0;background-repeat:repeat;animation:drift 60s linear infinite}
+.stars i:nth-child(1){background-image:radial-gradient(1.4px 1.4px at 20px 30px,#fff 98%,transparent),radial-gradient(1px 1px at 90px 110px,rgba(255,255,255,.8) 98%,transparent),radial-gradient(1.2px 1.2px at 150px 60px,rgba(255,255,255,.7) 98%,transparent);background-size:180px 160px}
+.stars i:nth-child(2){background-image:radial-gradient(1px 1px at 40px 80px,rgba(255,255,255,.55) 98%,transparent),radial-gradient(1.6px 1.6px at 120px 20px,rgba(255,255,255,.9) 98%,transparent);background-size:230px 210px;animation-duration:90s}
+@keyframes drift{to{transform:translate3d(0,-160px,0)}}
+.orbits{position:absolute;left:50%;top:50%;width:190cqw;height:190cqw;margin:-95cqw 0 0 -95cqw;will-change:transform;
+  transform:rotate(calc(var(--i) * 28deg)) scale(var(--z));transition:transform 1.6s cubic-bezier(.65,0,.35,1)}
+.orbits svg{width:100%;height:100%;overflow:visible}
+.glow{position:absolute;left:50%;top:50%;width:140cqw;aspect-ratio:1;margin:-70cqw 0 0 -70cqw;border-radius:50%;opacity:.55;
+  background:radial-gradient(circle,var(--glow,#2A2470) 0%,transparent 62%);transition:opacity .8s}
+
+/* ---------- Slides ---------- */
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;padding:96px 24px 40px;color:#fff;text-align:center}
+.a{opacity:0;animation:aIn .8s cubic-bezier(.22,1,.36,1) var(--d,0s) both}
+@keyframes aIn{from{opacity:0;transform:translate3d(0,18px,0) scale(.97)}to{opacity:1;transform:none}}
+.lead{font-size:5.2cqw;font-weight:400;line-height:1.25;max-width:90%;letter-spacing:-.01em}
+.num{font-size:26cqw;font-weight:400;line-height:.85;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.word{font-size:12.5cqw;font-weight:500;line-height:.92;letter-spacing:-.03em;text-transform:uppercase}
+.word.dim{animation:aIn .8s cubic-bezier(.22,1,.36,1) var(--d,0s) both,lit .9s ease calc(var(--d,0s) + 1s) both}
+@keyframes lit{from{color:rgba(255,255,255,.35)}to{color:#fff}}
+.sub{font-size:4.6cqw;line-height:1.3;max-width:86%;opacity:.92}
+.chip{display:inline-block;border:1.5px solid rgba(255,255,255,.55);border-radius:999px;padding:7px 14px;font-size:3.6cqw;font-weight:600}
+.chip.hi{border-color:transparent;background:var(--acc,#FFC93C);color:#0B0C1F}
+.txt{display:flex;flex-direction:column;align-items:center;gap:1.6cqh}
+.art{flex:0 1 auto;height:24cqh;display:flex;align-items:center;justify-content:center;gap:5cqw}
+.art .fl{height:100%;display:flex;align-items:center;animation:float 3.2s ease-in-out infinite alternate}
+.art .fl:nth-child(2){animation-delay:-1.4s}
+.art img{max-height:100%;width:auto;animation:popIn 1s cubic-bezier(.3,1.4,.5,1) var(--d,.5s) both}
+@keyframes popIn{from{opacity:0;transform:scale(.4) rotate(-14deg)}to{opacity:1;transform:none}}
+@keyframes float{to{transform:translate3d(0,-10px,0) rotate(3deg)}}
+.rings{position:absolute;left:50%;bottom:-6%;width:120%;margin-left:-60%;pointer-events:none}
+
+/* constelación de formularios */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:3cqh 6cqw;width:100%;max-width:300px}
+.grid div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.grid .ph{height:11cqh;display:flex;align-items:flex-end}
+.grid img{max-height:100%;width:auto;animation:popIn .9s cubic-bezier(.3,1.4,.5,1) var(--d) both}
+.grid b{font-size:9cqw;font-weight:500;letter-spacing:-.03em;line-height:1}
+.grid small{font-size:3.4cqw;opacity:.8;text-transform:uppercase;letter-spacing:.08em}
+
+/* cierre: tarjeta enmarcada */
+.frame{position:relative;width:86%;aspect-ratio:3/4.2;max-height:56cqh;border:1.5px solid rgba(255,255,255,.8);border-radius:26px;padding:16px}
+.frame .in{position:relative;width:100%;height:100%;border:1px solid rgba(255,255,255,.6);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2cqh}
+.frame .pl{position:absolute;width:62%;aspect-ratio:1;border-radius:50%;opacity:.9}
+.frame .pl:nth-child(1){left:-30%;top:-22%;background:radial-gradient(circle at 70% 70%,#22C55E,#0B0C1F 70%)}
+.frame .pl:nth-child(2){right:-30%;top:-22%;background:radial-gradient(circle at 30% 70%,#FF8A1F,#0B0C1F 70%)}
+.frame .pl:nth-child(3){left:-30%;bottom:-22%;background:radial-gradient(circle at 70% 30%,#7C5CFC,#0B0C1F 70%)}
+.frame .pl:nth-child(4){right:-30%;bottom:-22%;background:radial-gradient(circle at 30% 30%,#2196F3,#0B0C1F 70%)}
+.frame small{position:relative;font-size:4cqw;font-weight:600;letter-spacing:.2em;text-transform:uppercase}
+.frame strong{position:relative;font-size:13cqw;font-weight:500;line-height:.9;letter-spacing:-.03em}
+.foot{display:flex;gap:10px;width:100%}
+.foot .btn{flex:1}
+.btn.white{background:#fff;color:#0B0C1F}
+.btn.ghost{border:1.5px solid rgba(255,255,255,.6);color:#fff}
+
+/* transiciones: viaje hacia adelante (zoom que atraviesa) */
+.in-fwd{animation:inF .85s cubic-bezier(.22,1,.36,1) .32s both}
+.in-back{animation:inB .6s cubic-bezier(.22,1,.36,1) .25s both}
+.out-fwd{animation:outF .36s cubic-bezier(.55,0,.75,.2) both}
+.out-back{animation:outB .3s ease both}
+@keyframes inF{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
+@keyframes inB{from{opacity:0;transform:scale(1.1)}to{opacity:1;transform:none}}
+@keyframes outF{to{opacity:0;transform:scale(1.35)}}
+@keyframes outB{to{opacity:0;transform:scale(.85)}}
+</style>
+</head>
+<body>
+<div class="desk">
+  <aside class="desk-note">
+    <small>Design Rebels · Prototipo</small>
+    <h1>PSMob Recap 2026<br>Universo</h1>
+    <p>Un viaje por el espacio: cada historia es un dato grande, una frase corta y un producto que orbita.</p>
+    <p>Toca a la derecha para avanzar y a la izquierda para volver. Mantén apretado para pausar y desliza hacia abajo para cerrar.</p>
+    <nav aria-label="Versiones"><a href="../">Clásica</a><a href="../recorrido/">Recorrido</a><a href="./" aria-current="page">Universo</a></nav>
+  </aside>
+
+  <main class="phone" id="phone">
+    <section class="launch">
+      <h2>Tu Recap 2026 ya está listo</h2>
+      <p>Así se ve cuando aparece como destacada al entrar a PSMob.</p>
+      <div class="seg" role="group" aria-label="Perfil de demo">
+        <button type="button" data-profile="alto" aria-pressed="true">Destacado</button>
+        <button type="button" data-profile="medio" aria-pressed="false">Promedio</button>
+        <button type="button" data-profile="bajo" aria-pressed="false">Bajo</button>
+      </div>
+      <button class="go" type="button" data-open>Ver mi año</button>
+      <div class="vers"><a href="../">Clásica</a><a href="../recorrido/">Recorrido</a><a href="./" aria-current="page">Universo</a></div>
+    </section>
+
+    <div class="story" id="story" hidden role="dialog" aria-modal="true" aria-label="Recap del año">
+      <div class="space" id="space" aria-hidden="true">
+        <div class="glow"></div>
+        <div class="stars"><i></i><i></i></div>
+        <div class="orbits"><svg viewBox="-500 -500 1000 1000" id="orb"></svg></div>
+      </div>
+      <div class="stage" id="stage"></div>
+      <div class="bars" id="bars"></div>
+      <div class="top">
+        <div class="t">Recap 2026<small>PSMob</small></div>
+        <span class="pausa">Pausa</span>
+        <button class="x" type="button" data-action="close" aria-label="Cerrar resumen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/core.js"></script>
+<script>
+const IMG = n => `../assets/3d/${n}.webp`;
+const {count, fmt, tier, goal, character} = Recap;
+
+/* órbitas con planetas de colores PSMob */
+(function(){
+  const cols=['#FF8A1F','#22C55E','#2196F3','#7C5CFC','#FFC93C','#F472B6'];
+  let s='';
+  [[460,170,-18],[400,260,24],[330,120,62],[250,200,-40]].forEach(([rx,ry,rot],k)=>{
+    s+=`<g transform="rotate(${rot})"><ellipse rx="${rx}" ry="${ry}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.4"/>`;
+    [0.3+k,2.2+k*.7].forEach((t,j)=>{ const x=rx*Math.cos(t), y=ry*Math.sin(t), c=cols[(k*2+j)%cols.length];
+      s+= j%2 ? `<rect x="${x-9}" y="${y-9}" width="18" height="18" fill="${c}"/>` : `<circle cx="${x}" cy="${y}" r="10" fill="${c}"/>`; });
+    s+='</g>';
+  });
+  document.getElementById('orb').innerHTML=s;
+})();
+
+function build(D, Y){
+  const nxt=Y+1, ch=character(D), g=goal(D.objetivos);
+  const img=(n,d='.5s')=>`<div class="fl"><img src="${IMG(n)}" alt="" style="--d:${d}"></div>`;
+  const chip=(p,verb,acc)=>{ const t=tier(p,verb); return `<span class="chip a ${t.high&&!t.avg?'hi':''}" style="--d:1.3s;--acc:${acc}" aria-label="${t.full}">${t.label}</span>`; };
+  const S=[];
+
+  S.push({dur:4800, glow:'#3B2FA8', html:`
+    <div class="txt"><p class="lead a" style="--d:.2s">Este año recorriste el</p>
+    <p class="word a" style="--d:.45s">Universo<br>PSMob</p>
+    <p class="sub a" style="--d:.8s">de góndola en góndola</p></div>`});
+
+  S.push({dur:5600, glow:'#4C1D95', html:`
+    <div class="txt"><p class="lead a" style="--d:.1s">Cargaste:</p>
+    <p class="num a" style="--d:.3s">${count(D.total,.3,1.5)}</p>
+    <p class="word dim a" style="--d:.5s">Formularios</p>
+    <p class="sub a" style="--d:1.6s">Si hubiera un ranking de prolijidad, estarías en el podio.</p></div>
+    <div class="art">${img('checklist','.9s')}</div>`});
+
+  S.push({dur:5800, glow:'#1E3A8A', html:`
+    <p class="lead a" style="--d:.1s">Tu constelación de formularios</p>
+    <div class="grid">${[['spray','Quiebres',D.forms.quiebres],['ketchup','Precios',D.forms.precios],['bleach','Exhibición',D.forms.exhibicion],['pouch','Otros',D.forms.otros]]
+      .map(([n,l,v],k)=>`<div class="a" style="--d:${.35+k*.18}s"><span class="ph"><img src="${IMG(n)}" alt="" style="--d:${.4+k*.18}s"></span><b>${count(v,.6+k*.18,1.1)}</b><small>${l}</small></div>`).join('')}</div>`});
+
+  S.push({dur:5800, glow:'#831843', html:`
+    <div class="txt"><p class="lead a" style="--d:.1s">Tu cámara no descansó. Subiste:</p>
+    <p class="num a" style="--d:.3s">${count(D.muro.n,.3,1.3)}</p>
+    <p class="word dim a" style="--d:.5s">Fotos al Muro</p>
+    ${chip(D.muro.p,'imágenes cargó','#FF8A1F')}</div>
+    <div class="art">${img('phone','.8s')}</div>`});
+
+  S.push({dur:5800, glow:'#0C4A6E', html:`
+    <div class="art" style="position:relative;height:26cqh">${img('orb','.3s')}</div>
+    <div class="txt"><p class="lead a" style="--d:.5s">La bola de cristal dice que fotografiaste:</p>
+    <p class="num a" style="--d:.7s">${count(D.pdv.n,.7,1.2)}</p>
+    <p class="word dim a" style="--d:.9s">Puntos de venta</p>
+    ${chip(D.pdv.p,'imágenes cargó','#2196F3')}</div>`});
+
+  S.push({dur:5800, glow:'#7C2D12', html:`
+    <div class="txt"><p class="lead a" style="--d:.1s">Los astros revelan tus fotos de POP:</p>
+    <p class="num a" style="--d:.3s">${count(D.pop.n,.3,1.1)}</p>
+    <p class="word dim a" style="--d:.5s">Afiches y más</p>
+    ${chip(D.pop.p,'imágenes cargó','#FFC93C')}</div>
+    <div class="art">${img('ketchup','.8s')}${img('mayo','.95s')}</div>`});
+
+  S.push({dur:5800, glow:'#14532D', html:`
+    <div class="txt"><p class="lead a" style="--d:.1s">Tus canales estuvieron movidos:</p>
+    <p class="num a" style="--d:.3s">${count(D.chat.n,.3,1.3)}</p>
+    <p class="word dim a" style="--d:.5s">Mensajes</p>
+    ${chip(D.chat.p,'mensajes envió','#22C55E')}</div>
+    <div class="art">${img('people','.8s')}</div>`});
+
+  S.push({dur:5800, glow:'#4C1D95', html:`
+    <div class="txt"><p class="lead a" style="--d:.1s">Aprobaste:</p>
+    <p class="num a" style="--d:.3s;color:#FFC93C">${count(D.objetivos,.3,1.4,'data-suffix="%"')}</p>
+    <p class="word dim a" style="--d:.5s;font-size:9cqw">de tus objetivos</p>
+    <p class="sub a" style="--d:1.6s"><b>${g.head}.</b> ${g.txt}</p></div>
+    <div class="art">${img('basket','.9s')}</div>`});
+
+  S.push({dur:6000, glow:'#065F46', html:`
+    <div class="txt"><p class="lead a" style="--d:.1s">Si fueras alguien de la góndola, serías:</p>
+    <p class="word a" style="--d:.4s;color:#4ADE80">${ch.name}</p></div>
+    <div class="art">${img(ch.img,'.8s')}</div>`});
+
+  const share=`Mi Recap ${Y} en PSMob: ${fmt(D.total)} formularios, ${fmt(D.photos)} fotos y ${D.objetivos}% de objetivos aprobados.`;
+  S.push({dur:8000, final:true, glow:'#2A2470', html:`
+    <div class="frame a" style="--d:.2s"><div class="in"><i class="pl"></i><i class="pl"></i><i class="pl"></i><i class="pl"></i>
+      <small>PSMob</small><strong>Recap<br>${Y}</strong><small style="letter-spacing:.04em;text-transform:none;font-weight:500">Nos vemos en ${nxt}</small></div></div>
+    <div class="foot a" style="--d:.8s">
+      <button class="btn ghost" type="button" data-action="replay">Ver de nuevo</button>
+      <button class="btn white" type="button" data-action="share" data-text="${share}">Compartir</button></div>`});
+  return S;
+}
+
+const space=document.getElementById('space');
+let L;
+const R = Recap.create({
+  story:document.getElementById('story'), stage:document.getElementById('stage'), bars:document.getElementById('bars'), build, leaveMs:560,
+  onChange(i, s){
+    space.style.setProperty('--i', i);
+    space.style.setProperty('--z', i%2 ? 1.18 : 1);
+    space.style.setProperty('--glow', s.glow || '#2A2470');
+  },
+  onClose(){ L.markSeen(); }
+});
+L = Recap.launcher({ onOpen:(y,p)=>R.open(y,p) });
+Recap.preload(['checklist','spray','ketchup','bleach','pouch','phone','orb','mayo','people','basket'].map(IMG)).then(()=>L.autoOpen());
+</script>
+</body>
+</html>
