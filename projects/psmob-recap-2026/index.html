@@ -403,11 +403,7 @@ function buildSlides(D){
     <div class="placa">
       <p class="k a" style="--d:0s">Fin del recorrido ${YEAR}</p>
       <div class="hero"><div class="lock3d">
-        <img class="pr" style="--d:.5s;--r:8deg;height:29%;right:-9%;bottom:1%" src="${IMG('spray')}" alt="">
-        <img class="pr" style="--d:.42s;--r:-7deg;height:28%;left:-9%;bottom:1%" src="${IMG('dishsoap')}" alt="">
         <img class="num" src="${IMG('num-'+nx)}" alt="${nx}">
-        <img class="pr" style="--d:.58s;--r:-6deg;height:20%;left:0;bottom:-4%" src="${IMG('ketchup')}" alt="">
-        <img class="pr" style="--d:.64s;--r:6deg;height:19%;right:0;bottom:-4%" src="${IMG('mayo')}" alt="">
       </div></div>
       <h2 class="big a" style="--d:.4s">Te esperamos</h2>
       <p class="s a" style="--d:.5s">Y que sea el mejor de tus años.</p>
@@ -448,7 +444,7 @@ function walkTo(t){
 }
 const kept=[]; // se guardan las referencias para que el navegador no descarte lo ya decodificado
 function preload(list){ return Promise.all(list.map(n=>{const i=new Image();i.src=`assets/${n}.webp`;kept.push(i);return i.decode?i.decode().catch(()=>{}):0;})); }
-const FIRST=['pasillo-poster','3d/num-2026-inicio'], REST=['3d/phone-front','3d/checklist','3d/phone','gondola','exhibidor-pop','3d/people','3d/num-2027','3d/ketchup','3d/mayo','3d/spray','3d/dishsoap'];
+const FIRST=['pasillo-poster','3d/num-2026-inicio'], REST=['3d/phone-front','3d/checklist','3d/phone','gondola','exhibidor-pop','3d/people','3d/num-2027','3d/ketchup','3d/mayo'];
 const MARK='<img src="assets/brand/iso-qs.svg" alt="">';
 function ping(){ story.classList.remove('pinging'); void story.offsetWidth; story.classList.add('pinging'); }
 function showNotif(s, el){
