@@ -5,6 +5,14 @@
 - `./`: v3 "Pasillo". El año se recorre caminando por un pasillo de supermercado. En cada parada el celular recibe una notificación con el dato; al tocarla se abre la card. Al final del pasillo aparece el 2027.
 - `v2/`: Clásica. Es la versión flat, con 13 historias.
 
+### Flujo de la app (prototipo)
+
+1. **Elegir un caso:** Excelente, Bueno o Malo, para ver los distintos mensajes.
+2. **Ingresar:** la Home replica el Figma UNILEVER-MOBILE, con íconos Unicons.
+3. **Recap sin ver:** aparece como noticia destacada a pantalla completa, con "Ver mi recap" u "Omitir".
+4. **Después:** el recap queda como primera destacada del carrusel y en Favoritos, como "Resumen del año", con la lista de años.
+5. **Cerrar sesión** (desde el menú) vuelve a elegir un caso.
+
 ### Cómo está hecha la v3
 
 - **Pasillo:** es un video de un solo recorrido, de punta a punta (`assets/pasillo.mp4`, 8,4 s, 810×1440, 30 fps, keyframe cada 6 cuadros para que el salto entre paradas sea inmediato). Sale de los primeros 10,5 s del video de 12 s, 1,25× más rápido.
