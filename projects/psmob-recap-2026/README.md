@@ -7,10 +7,10 @@
 
 ### Cómo está hecha la v3
 
-- **Pasillo:** es un video de un solo recorrido, de punta a punta (`assets/pasillo.mp4`, ~8 s, 720×1280, solo la parte nítida del recorrido de 12 s: arranca y termina dentro de la góndola, antes de que el fondo se desenfoque, keyframe cada 4 cuadros para que el salto entre paradas sea inmediato). Se generó con ChatGPT (primeros 5,5 s) y se interpoló a 1,5× más lento.
+- **Pasillo:** es un video de un solo recorrido, de punta a punta (`assets/pasillo.mp4`, 8,4 s, 810×1440, 30 fps, keyframe cada 6 cuadros para que el salto entre paradas sea inmediato). Sale de los primeros 10,5 s del video de 12 s, 1,25× más rápido.
 - **Paradas:** cada historia es un tiempo del video (`STOP0 + i × STEP`; el cierre va a `END`, con la luz del fondo a la vista). Avanzar reproduce el tramo hasta la parada siguiente; volver salta directo.
 - **Celular:** de frente, abajo. Sube cuando llega un dato, emite la señal y muestra la notificación "Nuevo dato: …". Al tocarla (o al tocar a la derecha) baja y se abre la card. Si nadie la toca en 6,5 s, se abre sola para que el recap siga en autoplay.
-- **Cierre:** una sola composición: "Terminaste el pasillo", el año que viene en 3D (`assets/3d/num-AAAA.webp`, uno por año), los productos alrededor, el mensaje y "Ver de nuevo". "Compartir" está sacado por ahora.
+- **Apertura y cierre:** dos placas con la misma estructura. La apertura lleva el año en tonos fríos (`assets/3d/num-AAAA-inicio.webp`) y el cierre el año que viene en tonos cálidos (`assets/3d/num-AAAA.webp`), con productos, mensaje y "Ver de nuevo". "Compartir" está sacado por ahora.
 - **Logo:** por ahora va el isotipo de QuartzSales (`assets/brand/`) en el header y en la notificación, hasta tener el de PSMob.
 - **Galería PDV y POP:** polaroids con `assets/gondola.webp` y `assets/exhibidor-pop.webp`, armadas con los productos 3D del proyecto.
 - **Mensajes de percentil:** son los de la definición resumidos. El texto completo queda en el `aria-label`.

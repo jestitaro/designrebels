@@ -78,16 +78,6 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 /* ---------- el pasillo: imagen 2D + zoom hacia el fondo (solo transform/opacity) ---------- */
 .scene{position:absolute;inset:0;overflow:hidden;background:#9C85F2}
 .scene video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
-.sign{position:absolute;z-index:2;left:50%;top:112px;width:62cqw;margin-left:-31cqw;padding:14px 10px 12px;border-radius:24px;text-align:center;color:#3B2FA8;
-  background:linear-gradient(160deg,#FFFFFF,#FBE3F1);box-shadow:0 16px 34px -12px rgba(70,40,170,.55);transform-origin:50% -40px;animation:swingIn 1.4s cubic-bezier(.3,1.5,.5,1) .3s both;transition:opacity .4s ease,transform .5s ease}
-/* tirantes: salen de arriba de la pantalla, así el cartel cuelga del techo (por el medio, sin pisar el título) */
-.sign::before,.sign::after{content:"";position:absolute;bottom:100%;width:2px;height:220px;background:rgba(255,255,255,.8)}
-.sign::before{left:36%}.sign::after{right:36%}
-.sign small{display:block;font-size:3.4cqw;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#7C5CFC}
-.sign b{display:block;font-size:9cqw;font-weight:900;letter-spacing:-.04em;line-height:1}
-@keyframes swingIn{0%{opacity:0;transform:translate3d(0,-60px,0) rotate(-8deg)}40%{opacity:1}65%{transform:rotate(4deg)}85%{transform:rotate(-1.5deg)}100%{opacity:1;transform:none}}
-.story.started .sign{animation:signOut .45s cubic-bezier(.55,0,.75,.2) both}
-@keyframes signOut{from{opacity:1;transform:none}to{opacity:0;transform:translate3d(0,-40px,0) scale(1.25)}}
 
 /* celular de frente: el merchandiser trabaja con el teléfono. Sube cuando llega un dato, baja cuando se abre la card */
 .hand{position:absolute;z-index:6;left:50%;top:72cqh;width:56cqw;margin-left:-28cqw;pointer-events:none;transform:translate3d(0,6cqh,0);transition:transform .9s cubic-bezier(.22,1,.36,1)}
@@ -130,25 +120,30 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 @keyframes nGo{to{opacity:0;transform:translate3d(0,-30cqh,0) scale(1.5)}}
 .slide.from-n .card{animation:inN .75s cubic-bezier(.2,1.15,.35,1) .08s both}
 @keyframes inN{from{opacity:0;transform:translate3d(0,45%,0) scale(.3)}50%{opacity:1}to{opacity:1;transform:rotate(var(--tilt))}}
-/* cierre: una sola pieza, el 2027 en 3D con los productos alrededor y el texto integrado */
-.scene::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity .9s ease;
-  background:radial-gradient(75% 34% at 50% 42%,rgba(255,196,140,.55),transparent 70%),linear-gradient(180deg,rgba(52,22,130,.62) 0%,rgba(52,22,130,.12) 34%,rgba(52,22,130,.2) 56%,rgba(46,18,120,.94) 80%,#2E1278 100%)}
-.story.at-end .scene::after{opacity:1}
-.fin{display:flex;flex-direction:column;align-items:center;height:100%;width:100%;max-width:400px}
-.fin .k{font-size:6.2cqw;font-weight:800;letter-spacing:-.03em;margin:auto 0 12px}
-.fin .hero{position:relative;flex:0 1 95cqw;min-height:0;width:100%;display:flex;justify-content:center}
-.fin .lock3d{position:relative;height:100%;aspect-ratio:677/824}
-.fin .lock3d::before{content:"";position:absolute;left:-8%;right:-8%;bottom:-3%;height:11%;border-radius:50%;background:rgba(30,8,90,.55);filter:blur(12px)}
-.fin .num{position:absolute;inset:0;width:100%;height:100%;animation:numIn 1.1s cubic-bezier(.2,1.25,.35,1) .9s both}
-.fin .pr{position:absolute;width:auto;transform-origin:50% 100%;animation:prIn .6s cubic-bezier(.3,1.5,.5,1) var(--d) both;filter:drop-shadow(0 8px 8px rgba(30,8,90,.45))}
-@keyframes numIn{0%{opacity:0;transform:translate3d(0,-6%,0) scale(.15)}35%{opacity:1}100%{opacity:1;transform:none}}
-@keyframes prIn{from{opacity:0;transform:translate3d(0,40%,0) rotate(0) scale(.4)}to{opacity:1;transform:rotate(var(--r))}}
-.fin h2{font-size:9.2cqw;font-weight:900;line-height:.98;letter-spacing:-.045em;margin-top:34px}
-.fin .s{font-size:4.4cqw;line-height:1.3;margin-top:8px;opacity:.95}
-.fin .foot{margin:22px 0 auto}
+/* placas de apertura y cierre: el año en 3D con el texto integrado. Frías al empezar, cálidas al llegar */
+.scene::before,.scene::after{content:"";position:absolute;z-index:1;inset:0;opacity:0;transition:opacity .5s ease}
+.scene::before{background:linear-gradient(180deg,rgba(52,22,130,.6) 0%,rgba(52,22,130,.1) 36%,rgba(52,22,130,.18) 56%,rgba(46,18,120,.93) 80%,#2E1278 100%)}
+.scene::after{background:linear-gradient(180deg,rgba(74,26,140,.72) 0%,rgba(74,26,140,.12) 30%,rgba(74,26,140,.1) 52%,rgba(62,20,128,.92) 76%,#3A1480 100%)}
+.story.cover .scene::before,.story.at-end .scene::after{opacity:1}
+.placa{display:flex;flex-direction:column;align-items:center;height:100%;width:100%;max-width:400px}
+.placa .k{font-size:6.2cqw;font-weight:800;letter-spacing:-.03em;margin:auto 0 12px}
+.placa .hero{flex:0 1 98cqw;min-height:0;width:100%;display:flex;justify-content:center}
+.placa .lock3d{position:relative;height:100%;aspect-ratio:677/824}
+.placa .num{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:numIn .75s cubic-bezier(.2,1.2,.35,1) both}
+.placa .pr{position:absolute;width:auto;transform-origin:50% 100%;animation:prIn .45s cubic-bezier(.3,1.5,.5,1) var(--d) both}
+@keyframes numIn{0%{opacity:0;transform:translate3d(0,-4%,0) scale(.5)}30%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes prIn{from{opacity:0;transform:translate3d(0,30%,0) scale(.5)}to{opacity:1;transform:rotate(var(--r))}}
+.placa h2{font-size:9.2cqw;font-weight:900;line-height:.98;letter-spacing:-.045em;margin-top:26px}
+.placa h2.big{font-size:12cqw}
+.placa .s{font-size:4.8cqw;line-height:1.3;margin-top:8px}
+.placa .foot{margin:22px 0 auto}
+.placa .hint{display:inline-flex;align-items:center;gap:6px;margin:20px 0 auto;font-size:14px;font-weight:700;background:rgba(255,255,255,.16);border-radius:999px;padding:11px 18px}
+/* al avanzar, se pasa a través del año */
+.slide.out-l .placa .num,.slide.out-r .placa .num{animation:numOut .42s cubic-bezier(.5,0,.8,.4) both}
+@keyframes numOut{from{transform:none}to{transform:scale(1.9)}}
 
 /* header legible sobre la escena */
-.scrim{position:absolute;z-index:8;left:0;right:0;top:0;height:92px;background:linear-gradient(180deg,rgba(40,25,110,.55),rgba(40,25,110,0));pointer-events:none}
+.scrim{position:absolute;z-index:8;left:0;right:0;top:0;height:120px;background:linear-gradient(180deg,rgba(40,20,110,.78),rgba(40,20,110,.6) 45%,rgba(40,20,110,0));pointer-events:none}
 .bars{position:absolute;z-index:9;top:12px;left:12px;right:12px;display:flex;gap:4px}
 .bars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.35);overflow:hidden}
 .bars i b{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:0 50%;will-change:transform}
@@ -219,10 +214,6 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 @keyframes outR{to{opacity:0;transform:translate3d(80%,4%,0) rotateY(-70deg) scale(.55)}}
 @keyframes fade{to{opacity:0}}
 
-/* intro y final */
-.intro{justify-content:flex-end;padding-bottom:4px}
-.intro p{font-size:4.8cqw;font-weight:700;line-height:1.3;background:rgba(60,30,140,.55);border-radius:18px;padding:12px 16px}
-.intro .hint{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;font-weight:700;background:rgba(60,30,140,.4);border-radius:999px;padding:8px 14px}
 .card.pj{gap:10px;align-items:center;text-align:center}
 .card.pj small{font-size:4cqw;font-weight:700;opacity:.9}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;width:100%}
@@ -279,7 +270,6 @@ img{display:block;-webkit-user-drag:none;user-select:none}
       <div class="scene" aria-hidden="true">
         <video id="vid" src="assets/pasillo.mp4" poster="assets/pasillo-poster.webp" muted playsinline preload="auto" disableremoteplayback></video>
       </div>
-      <div class="sign" aria-hidden="true"><small>Pasillo</small><b id="signYear">Tu año 2026</b></div>
       <div class="hand"><div class="bob" id="bob"><div class="ping" aria-hidden="true"><i></i><i></i><i></i></div><img src="assets/3d/phone-front.webp" alt=""><div class="lock" aria-hidden="true"><small>PSMob</small><b id="lockYear">2026</b><span>Resumen del año</span></div></div></div>
       <div class="scrim"></div>
       <div class="stage" id="stage"></div>
@@ -364,9 +354,16 @@ const polaroid=(n,alt,cap,rot)=>`<div class="fl"><div class="polaroid" style="--
    ========================================================= */
 function buildSlides(D){
   const F=D.forms, nx=YEAR+1, S=[];
-  S.push({dur:4200, intro:true, html:`
-    <p class="a" style="--d:.5s">Hola, ${USER.name}. Vamos a recorrer<br>tu año en la góndola.</p>
-    <span class="hint a" style="--d:1s">Toca para avanzar <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span>`});
+  S.push({dur:5200, intro:true, html:`
+    <div class="placa">
+      <p class="k a" style="--d:.1s">Hola, ${USER.name}</p>
+      <div class="hero"><div class="lock3d">
+        <img class="num" src="${IMG('num-'+YEAR+'-inicio')}" alt="${YEAR}">
+        <img class="pr" style="--d:.5s;--r:4deg;height:24%;right:-6%;bottom:-3%" src="${IMG('basket')}" alt="">
+      </div></div>
+      <h2 class="a" style="--d:.45s">Así fue tu año<br>en la góndola</h2>
+      <span class="hint a" style="--d:.8s">Toca para empezar <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span>
+    </div>`});
 
   S.push({dur:6000, html:card({grad:'linear-gradient(155deg,#7C5CFC,#4F46E5)', tilt:-2.5, title:'Formularios<br>a full', pic:pic('checklist','Formularios'),
     line:`Cargaste <b>${count(D.total,.9,1.3)} formularios</b> este año.`,
@@ -404,18 +401,18 @@ function buildSlides(D){
 
   // Fin del pasillo: el 2027 enorme en la luz del fondo
   S.push({dur:8000, final:true, end:true, html:`
-    <div class="fin">
-      <p class="k a" style="--d:.1s">Terminaste el pasillo ${YEAR}</p>
+    <div class="placa">
+      <p class="k a" style="--d:0s">Fin del recorrido ${YEAR}</p>
       <div class="hero"><div class="lock3d">
-        <img class="pr" style="--d:1.75s;--r:9deg;height:50%;right:-12%;bottom:5%" src="${IMG('spray')}" alt="">
-        <img class="pr" style="--d:1.65s;--r:-8deg;height:48%;left:-11.5%;bottom:5%" src="${IMG('dishsoap')}" alt="">
+        <img class="pr" style="--d:.5s;--r:8deg;height:29%;right:-9%;bottom:1%" src="${IMG('spray')}" alt="">
+        <img class="pr" style="--d:.42s;--r:-7deg;height:28%;left:-9%;bottom:1%" src="${IMG('dishsoap')}" alt="">
         <img class="num" src="${IMG('num-'+nx)}" alt="${nx}">
-        <img class="pr" style="--d:1.9s;--r:-7deg;height:33%;left:4%;bottom:-4%" src="${IMG('ketchup')}" alt="">
-        <img class="pr" style="--d:2s;--r:6deg;height:31%;right:3%;bottom:-4%" src="${IMG('mayo')}" alt="">
+        <img class="pr" style="--d:.58s;--r:-6deg;height:20%;left:0;bottom:-4%" src="${IMG('ketchup')}" alt="">
+        <img class="pr" style="--d:.64s;--r:6deg;height:19%;right:0;bottom:-4%" src="${IMG('mayo')}" alt="">
       </div></div>
-      <h2 class="a" style="--d:2.2s">Te esperamos con<br>nuevos desafíos</h2>
-      <p class="s a" style="--d:2.35s">¡Que sea tu mejor año en la góndola!</p>
-      <div class="foot a" style="--d:2.6s"><button class="btn2 white" type="button" data-action="replay">Ver de nuevo</button></div>
+      <h2 class="big a" style="--d:.4s">Te esperamos</h2>
+      <p class="s a" style="--d:.5s">Y que sea el mejor de tus años.</p>
+      <div class="foot a" style="--d:.7s"><button class="btn2 white" type="button" data-action="replay">Ver de nuevo</button></div>
     </div>`});
 
   const labels=[null,'Formularios','Muro','Galería PDV','Galería POP','Chat','Objetivos','Tu personaje',null];
@@ -433,9 +430,9 @@ const vid=$('#vid');
 let slides=[], idx=0, elapsed=0, paused=false, hold=false, last=0, raf=0, profile='alto', timers=[];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* El video del pasillo es un único recorrido de punta a punta (10 s). Cada historia es una parada:
+/* El video del pasillo es un único recorrido de punta a punta (8,4 s). Cada historia es una parada:
    avanzar = reproducir el tramo hasta la próxima parada; volver = saltar directo a la parada. */
-const STOP0=0, END=8.07, STEP=END/8;
+const STOP0=0, END=8.36, STEP=END/8;
 const stopT=i=>slides[i]&&slides[i].end ? END : STOP0+i*STEP;
 let walkRaf=0, walkRes=null, walkTok=0, pending=null;
 function seek(t){ cancelAnimationFrame(walkRaf); if(walkRes){walkRes(false);walkRes=null;} vid.pause(); try{vid.currentTime=t;}catch(_){} }
@@ -450,7 +447,9 @@ function walkTo(t){
     walkRaf=requestAnimationFrame(chk);
   });
 }
-function preload(){ return Promise.all(['pasillo-poster','gondola','exhibidor-pop','3d/phone-front','3d/checklist','3d/phone','3d/ketchup','3d/mayo','3d/people','3d/num-2027','3d/spray','3d/dishsoap'].map(n=>{const i=new Image();i.src=`assets/${n}.webp`;return i.decode?i.decode().catch(()=>{}):0;})); }
+const kept=[]; // se guardan las referencias para que el navegador no descarte lo ya decodificado
+function preload(list){ return Promise.all(list.map(n=>{const i=new Image();i.src=`assets/${n}.webp`;kept.push(i);return i.decode?i.decode().catch(()=>{}):0;})); }
+const FIRST=['pasillo-poster','3d/num-2026-inicio','3d/basket'], REST=['3d/phone-front','3d/checklist','3d/phone','gondola','exhibidor-pop','3d/people','3d/num-2027','3d/ketchup','3d/mayo','3d/spray','3d/dishsoap'];
 const MARK='<img src="assets/brand/iso-qs.svg" alt="">';
 function ping(){ story.classList.remove('pinging'); void story.offsetWidth; story.classList.add('pinging'); }
 function showNotif(s, el){
@@ -469,7 +468,7 @@ function openPending(){
 }
 function openStory(year){
   YEAR=year; slides=buildSlides(dataFor(profile,year));
-  $('#storyTitle').textContent=`Recap ${year}`; $('#signYear').textContent=`Tu año ${year}`; $('#lockYear').textContent=year;
+  $('#storyTitle').textContent=`Recap ${year}`; $('#lockYear').textContent=year;
   barsEl.innerHTML=slides.map(()=>'<i><b></b></i>').join('');
   story.hidden=false; story.classList.remove('closing','end-mode','walking','at-end','pinging','raised'); stage.innerHTML=''; idx=0; seek(0);
   show(0,0); setPaused(false);
@@ -497,9 +496,10 @@ function show(i, dir){
   el.dataset.side=side;
   el.setAttribute('aria-live','polite');
   el.innerHTML=s.html;
-  stage.classList.toggle('final', !!s.final);
+  stage.classList.toggle('final', !!(s.final||s.intro)); story.classList.toggle('cover', !!s.intro);
   story.classList.toggle('started', i>0);
-  story.classList.toggle('end-mode', !!s.final);
+  story.classList.toggle('end-mode', !!(s.final||s.intro));
+  const ready=Promise.race([Promise.all([...el.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))), new Promise(r=>setTimeout(r,1500))]); // la placa entra con todo decodificado
 
   // caminar hasta la parada
   document.querySelectorAll('.notif').forEach(n=>n.remove()); pending=null;
@@ -514,7 +514,7 @@ function show(i, dir){
       if (tok!==walkTok || !ok) return;
       story.classList.remove('walking');
       el.classList.add(anim);
-      if (s.end){ story.classList.add('at-end'); timers.push(setTimeout(()=>{ stage.appendChild(el); hold=false; elapsed=0; },900)); }
+      if (s.end) ready.then(()=>{ if(tok!==walkTok) return; story.classList.add('at-end'); stage.appendChild(el); hold=false; elapsed=0; });
       else if (s.label){ ping(); timers.push(setTimeout(()=>showNotif(s,el),380)); }
       else { story.classList.remove('raised'); stage.appendChild(el); hold=false; elapsed=0; }
     });
@@ -596,7 +596,7 @@ $('#yearList').addEventListener('click',e=>{ const b=e.target.closest('[data-yea
 document.querySelectorAll('[data-profile]').forEach(b=>b.addEventListener('click',()=>{ profile=b.dataset.profile; document.querySelectorAll('[data-profile]').forEach(x=>x.setAttribute('aria-pressed',x===b)); }));
 $('#simulate').addEventListener('click',()=>{ try{localStorage.removeItem(KEY);}catch(_){} renderYears(); go('home'); setTimeout(()=>openStory(2026),300); });
 renderYears();
-preload().then(()=>{ if(!seen().includes(2026)) setTimeout(()=>openStory(2026),500); });
+preload(FIRST).then(()=>{ preload(REST); if(!seen().includes(2026)) setTimeout(()=>openStory(2026),250); });
 
 </script>
 </body>
