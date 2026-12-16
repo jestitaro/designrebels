@@ -312,7 +312,7 @@ function dataFor(profile, year){
 let YEAR=2026;
 function tierOf(p, verb){
   const nx=YEAR+1;
-  const up=n=>({head:`Top ${n}% del equipo`, txt:`¡Felicitaciones! Continúa así en ${nx}.`, full:`Estás dentro del ${n}% de usuarios que más ${verb}. ¡Felicitaciones! ¡Continúa así el año próximo!`});
+  const up=n=>({head:`Top ${n}% de los merchands`, txt:`¡Felicitaciones! Continúa así en ${nx}.`, full:`Estás dentro del ${n}% de usuarios que más ${verb}. ¡Felicitaciones! ¡Continúa así el año próximo!`});
   const dn=n=>({head:`En el ${n}% que menos ${verb.split(' ').pop()}`, txt:`¡Esfuérzate más en ${nx}!`, full:`Estás dentro del ${n}% de usuarios que menos ${verb}. ¡Esfuérzate más el año próximo!`});
   if (p>=90) return up(10); if (p>=80) return up(20); if (p>=70) return up(30);
   if (p>30)  return {head:'En el promedio', txt:`Un pequeño esfuerzo más en ${nx} te hará resaltar.`, full:`Estás dentro del promedio. ¡Un pequeño esfuerzo adicional en ${nx} te hará resaltar!`};
