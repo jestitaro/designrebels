@@ -359,7 +359,6 @@ function buildSlides(D){
       <p class="k a" style="--d:.1s">Hola, ${USER.name}</p>
       <div class="hero"><div class="lock3d">
         <img class="num" src="${IMG('num-'+YEAR+'-inicio')}" alt="${YEAR}">
-        <img class="pr" style="--d:.5s;--r:4deg;height:24%;right:-6%;bottom:-3%" src="${IMG('basket')}" alt="">
       </div></div>
       <h2 class="a" style="--d:.45s">Así fue tu año<br>en la góndola</h2>
       <span class="hint a" style="--d:.8s">Toca para empezar <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span>
@@ -449,7 +448,7 @@ function walkTo(t){
 }
 const kept=[]; // se guardan las referencias para que el navegador no descarte lo ya decodificado
 function preload(list){ return Promise.all(list.map(n=>{const i=new Image();i.src=`assets/${n}.webp`;kept.push(i);return i.decode?i.decode().catch(()=>{}):0;})); }
-const FIRST=['pasillo-poster','3d/num-2026-inicio','3d/basket'], REST=['3d/phone-front','3d/checklist','3d/phone','gondola','exhibidor-pop','3d/people','3d/num-2027','3d/ketchup','3d/mayo','3d/spray','3d/dishsoap'];
+const FIRST=['pasillo-poster','3d/num-2026-inicio'], REST=['3d/phone-front','3d/checklist','3d/phone','gondola','exhibidor-pop','3d/people','3d/num-2027','3d/ketchup','3d/mayo','3d/spray','3d/dishsoap'];
 const MARK='<img src="assets/brand/iso-qs.svg" alt="">';
 function ping(){ story.classList.remove('pinging'); void story.offsetWidth; story.classList.add('pinging'); }
 function showNotif(s, el){
