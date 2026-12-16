@@ -12,7 +12,7 @@
 - **Celular:** de frente, abajo. Sube cuando llega un dato, emite la señal y muestra la notificación "Nuevo dato: …". Al tocarla (o al tocar a la derecha) baja y se abre la card. Si nadie la toca en 6,5 s, se abre sola para que el recap siga en autoplay.
 - **Cierre:** 2027 grande en la luz del fondo del pasillo, precedido por "Terminaste el pasillo" arriba y seguido por un mensaje para el año que viene y "Ver de nuevo" abajo. "Compartir" está sacado por ahora.
 - **Logo:** por ahora va el isotipo de QuartzSales (`assets/brand/`) en el header y en la notificación, hasta tener el de PSMob.
-- **Galería PDV:** polaroid con `assets/gondola.webp`, armada con los productos 3D del proyecto.
+- **Galería PDV y POP:** polaroids con `assets/gondola.webp` y `assets/exhibidor-pop.webp`, armadas con los productos 3D del proyecto.
 - **Mensajes de percentil:** son los de la definición resumidos. El texto completo queda en el `aria-label`.
 - **Objetivos:** se muestran según la definición (más del 80%, entre 60% y 80%, menos del 60%).
 - **Nativo:** el video se reproduce por tramos (AVPlayer / ExoPlayer con seek a la parada). Solo se animan transform y opacity.

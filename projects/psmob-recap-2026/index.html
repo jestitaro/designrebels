@@ -176,10 +176,10 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 @keyframes pop{from{opacity:0;transform:scale(.45) rotate(-12deg)}to{opacity:1;transform:none}}
 @keyframes float{to{transform:translate3d(0,-7px,0) rotate(2deg)}}
 /* foto de góndola tipo polaroid */
-.polaroid{height:92%;margin-top:3%;aspect-ratio:.86;padding:2.6cqw 2.6cqw 0;background:#fff;border-radius:6px;box-shadow:0 18px 30px -12px rgba(15,20,90,.65);display:flex;flex-direction:column;transform:rotate(4deg);animation:polIn .8s cubic-bezier(.3,1.4,.5,1) .3s both}
+.polaroid{height:92%;margin-top:3%;aspect-ratio:.86;padding:2.6cqw 2.6cqw 0;background:#fff;border-radius:6px;box-shadow:0 18px 30px -12px rgba(15,20,90,.65);display:flex;flex-direction:column;transform:rotate(var(--r));animation:polIn .8s cubic-bezier(.3,1.4,.5,1) .3s both}
 .pic .polaroid img{flex:1;min-height:0;width:100%;max-width:none;object-fit:cover;border-radius:3px;animation:develop 1.5s ease-out .6s both}
 .polaroid span{flex:none;padding:1.8cqw 0 2.2cqw;text-align:center;font-size:3.6cqw;font-weight:700;color:#3B2FA8}
-@keyframes polIn{from{opacity:0;transform:scale(.5) rotate(-14deg)}to{opacity:1;transform:rotate(4deg)}}
+@keyframes polIn{from{opacity:0;transform:scale(.5) rotate(-14deg)}to{opacity:1;transform:rotate(var(--r))}}
 @keyframes develop{from{opacity:.12}to{opacity:1}}
 .card p{font-size:4.6cqw;line-height:1.3}
 .card p b{font-weight:900}
@@ -350,6 +350,8 @@ function card(o){
 }
 const pic=(n,alt='')=>`<div class="fl"><img src="${IMG(n)}" alt="${alt}"></div>`;
 
+const polaroid=(n,alt,cap,rot)=>`<div class="fl"><div class="polaroid" style="--r:${rot}deg"><img src="assets/${n}.webp" alt="${alt}"><span>${cap}</span></div></div>`;
+
 /* =========================================================
    PARADAS DEL PASILLO
    ========================================================= */
@@ -366,10 +368,10 @@ function buildSlides(D){
   S.push({dur:6000, html:card({grad:'linear-gradient(155deg,#EC4899,#FF8A1F)', tilt:2.5, title:'Ojo de<br>fotógrafo', pic:pic('phone','Muro'),
     line:`Subiste <b>${count(D.muro.n,.9,1.2)} fotos</b> al Muro.`, extra:tierBlock(D.muro.p,'imágenes cargó')})});
 
-  S.push({dur:6000, html:card({grad:'linear-gradient(155deg,#2196F3,#4F46E5)', tilt:-2, title:'Siempre en<br>el PDV', pic:`<div class="fl"><div class="polaroid"><img src="assets/gondola.webp" alt="Foto de una góndola"><span>Mi góndola</span></div></div>`,
+  S.push({dur:6000, html:card({grad:'linear-gradient(155deg,#2196F3,#4F46E5)', tilt:-2, title:'Siempre en<br>el PDV', pic:polaroid('gondola','Foto de una góndola','Mi góndola',4),
     line:`<b>${count(D.pdv.n,.9,1.2)} fotos</b> en Galería PDV.`, extra:tierBlock(D.pdv.p,'imágenes cargó')})});
 
-  S.push({dur:6000, html:card({grad:'linear-gradient(155deg,#FF8A1F,#F43F5E)', tilt:2.5, title:'Cazador<br>de POP', pic:pic('mayo','Galería POP'),
+  S.push({dur:6000, html:card({grad:'linear-gradient(155deg,#FF8A1F,#F43F5E)', tilt:2.5, title:'Cazador<br>de POP', pic:polaroid('exhibidor-pop','Foto de un exhibidor con material POP','Mi exhibidor',-4),
     line:`<b>${count(D.pop.n,.9,1.2)} fotos</b> de material POP.`, extra:tierBlock(D.pop.p,'imágenes cargó')})});
 
   S.push({dur:6000, html:card({grad:'linear-gradient(155deg,#16A34A,#0EA5E9)', tilt:-2.5, title:'La voz<br>del canal', pic:pic('people','Chat'),
@@ -433,7 +435,7 @@ function walkTo(t){
     walkRaf=requestAnimationFrame(chk);
   });
 }
-function preload(){ return Promise.all(['pasillo-poster','gondola','3d/phone-front','3d/checklist','3d/phone','3d/ketchup','3d/mayo','3d/people'].map(n=>{const i=new Image();i.src=`assets/${n}.webp`;return i.decode?i.decode().catch(()=>{}):0;})); }
+function preload(){ return Promise.all(['pasillo-poster','gondola','exhibidor-pop','3d/phone-front','3d/checklist','3d/phone','3d/ketchup','3d/mayo','3d/people'].map(n=>{const i=new Image();i.src=`assets/${n}.webp`;return i.decode?i.decode().catch(()=>{}):0;})); }
 const MARK='<img src="assets/brand/iso-qs.svg" alt="">';
 function ping(){ story.classList.remove('pinging'); void story.offsetWidth; story.classList.add('pinging'); }
 function showNotif(s, el){
