@@ -80,8 +80,9 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 .scene video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
 .sign{position:absolute;z-index:2;left:50%;top:112px;width:62cqw;margin-left:-31cqw;padding:14px 10px 12px;border-radius:24px;text-align:center;color:#3B2FA8;
   background:linear-gradient(160deg,#FFFFFF,#FBE3F1);box-shadow:0 16px 34px -12px rgba(70,40,170,.55);transform-origin:50% -40px;animation:swingIn 1.4s cubic-bezier(.3,1.5,.5,1) .3s both;transition:opacity .4s ease,transform .5s ease}
-.sign::before,.sign::after{content:"";position:absolute;top:-34px;width:2px;height:34px;background:rgba(255,255,255,.8)}
-.sign::before{left:26%}.sign::after{right:26%}
+/* tirantes: salen de arriba de la pantalla, así el cartel cuelga del techo (por el medio, sin pisar el título) */
+.sign::before,.sign::after{content:"";position:absolute;bottom:100%;width:2px;height:220px;background:rgba(255,255,255,.8)}
+.sign::before{left:36%}.sign::after{right:36%}
 .sign small{display:block;font-size:3.4cqw;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#7C5CFC}
 .sign b{display:block;font-size:9cqw;font-weight:900;letter-spacing:-.04em;line-height:1}
 @keyframes swingIn{0%{opacity:0;transform:translate3d(0,-60px,0) rotate(-8deg)}40%{opacity:1}65%{transform:rotate(4deg)}85%{transform:rotate(-1.5deg)}100%{opacity:1;transform:none}}
@@ -100,7 +101,8 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 .lock{position:absolute;left:10%;right:10%;top:10.5%;text-align:center;color:#fff;text-shadow:0 2px 12px rgba(60,30,160,.35)}
 .lock small{display:block;font-size:4cqw;font-weight:800;letter-spacing:.01em;opacity:.95}
 .lock b{display:block;font-size:15cqw;font-weight:800;letter-spacing:-.04em;line-height:.95;margin-top:2px}
-.lock span{display:block;font-size:3cqw;font-weight:600;opacity:.9;margin-top:3px}
+.lock span{display:block;font-size:3cqw;font-weight:600;opacity:.9;margin-top:3px;transition:opacity .2s ease}
+.bob:has(.notif) .lock span{opacity:0} /* con la notificación arriba, el texto no asoma */
 
 
 /* señal del celular, cartelito de góndola, producto que se cae y el 2027 del fondo */
@@ -111,11 +113,11 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 .story.pinging .ping i:nth-child(3){animation-delay:.4s}
 @keyframes ping{0%{opacity:.95;transform:scale(.15)}100%{opacity:0;transform:scale(1.7)}}
 /* notificación del celu: el dato llega como push; al tocarla se abre la card */
-.notif{position:absolute;z-index:2;left:-14%;right:-14%;top:31%;display:flex;gap:8px;align-items:center;padding:11px 12px;border:0;border-radius:18px;text-align:left;
+.notif{position:absolute;z-index:2;left:-14%;right:-14%;top:32.5%;display:flex;gap:8px;align-items:center;padding:11px 12px;border:0;border-radius:18px;text-align:left;
   background:rgba(255,255,255,.96);color:#2A1F7A;font:inherit;cursor:pointer;pointer-events:auto;box-shadow:0 10px 24px -10px rgba(50,20,140,.6);
   animation:nIn .65s cubic-bezier(.3,1.4,.5,1) both}
-.notif .ic{flex:none;display:grid;place-items:center;width:9cqw;height:9cqw;border-radius:9px;background:linear-gradient(150deg,#7C5CFC,#4F46E5);color:#fff}
-.notif .ic svg{width:5.4cqw;height:5.4cqw}
+.notif .ic{flex:none;display:grid;place-items:center;width:9cqw;height:9cqw;border-radius:9px;background:#EDE9FE}
+.notif .ic img{width:6.4cqw;height:6.4cqw}
 .notif small{display:block;font-size:2.8cqw;font-weight:700;color:#7B74A6;letter-spacing:.02em}
 .notif b{display:block;font-size:3.9cqw;font-weight:800;line-height:1.15;letter-spacing:-.01em}
 .notif em{display:block;font-style:normal;font-size:3.1cqw;font-weight:700;color:#7C5CFC;margin-top:1px}
@@ -130,9 +132,12 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 @keyframes inN{from{opacity:0;transform:translate3d(0,45%,0) scale(.3)}50%{opacity:1}to{opacity:1;transform:rotate(var(--tilt))}}
 .y27{position:absolute;z-index:2;left:0;right:0;top:48%;margin-top:-14cqw;text-align:center;font-size:30cqw;font-weight:900;letter-spacing:-.05em;line-height:1;color:#6D4AFF;
   text-shadow:0 0 24px rgba(255,255,255,.95),0 0 60px rgba(255,190,140,.8);opacity:0;transform:scale(.12);pointer-events:none;transition:opacity .6s ease,transform 1.6s cubic-bezier(.22,1,.36,1)}
-.story.at-end .y27{opacity:1;transform:none;transition-delay:.7s}
-.endtxt{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;width:100%;gap:0}
-.endtxt p{font-size:4.8cqw;font-weight:700;line-height:1.3;background:rgba(60,30,140,.5);border-radius:18px;padding:12px 16px}
+.story.at-end .y27{opacity:1;transform:none;transition-delay:1.9s} /* primero se lee el cierre del año, después aparece el próximo */
+.endtxt{display:flex;flex-direction:column;align-items:center;height:100%;width:100%}
+.endtxt p{font-size:4.8cqw;font-weight:700;line-height:1.3;margin-top:18px;background:rgba(60,30,140,.72);border-radius:18px;padding:12px 16px}
+
+.endtxt .wish{margin-top:auto;text-wrap:balance;font-weight:500;font-size:4.4cqw}
+.endtxt .wish b{display:block;font-size:4.7cqw;white-space:nowrap;font-weight:800;margin-bottom:2px}
 
 /* header legible sobre la escena */
 .scrim{position:absolute;z-index:8;left:0;right:0;top:0;height:92px;background:linear-gradient(180deg,rgba(40,25,110,.55),rgba(40,25,110,0));pointer-events:none}
@@ -170,6 +175,12 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 .pic img{max-height:100%;max-width:78%;animation:pop .8s cubic-bezier(.3,1.5,.5,1) .3s both}
 @keyframes pop{from{opacity:0;transform:scale(.45) rotate(-12deg)}to{opacity:1;transform:none}}
 @keyframes float{to{transform:translate3d(0,-7px,0) rotate(2deg)}}
+/* foto de góndola tipo polaroid */
+.polaroid{height:92%;margin-top:3%;aspect-ratio:.86;padding:2.6cqw 2.6cqw 0;background:#fff;border-radius:6px;box-shadow:0 18px 30px -12px rgba(15,20,90,.65);display:flex;flex-direction:column;transform:rotate(4deg);animation:polIn .8s cubic-bezier(.3,1.4,.5,1) .3s both}
+.pic .polaroid img{flex:1;min-height:0;width:100%;max-width:none;object-fit:cover;border-radius:3px;animation:develop 1.5s ease-out .6s both}
+.polaroid span{flex:none;padding:1.8cqw 0 2.2cqw;text-align:center;font-size:3.6cqw;font-weight:700;color:#3B2FA8}
+@keyframes polIn{from{opacity:0;transform:scale(.5) rotate(-14deg)}to{opacity:1;transform:rotate(4deg)}}
+@keyframes develop{from{opacity:.12}to{opacity:1}}
 .card p{font-size:4.6cqw;line-height:1.3}
 .card p b{font-weight:900}
 .mini{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
@@ -215,7 +226,6 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 .btn2.white{background:#fff;color:#3B2FA8;box-shadow:0 10px 24px -10px rgba(60,30,140,.6)}
 .btn2.ghost{background:rgba(60,30,140,.45);color:#fff}
 
-.toast{position:absolute;z-index:20;left:50%;bottom:28px;transform:translateX(-50%);background:#fff;color:#3B2FA8;font-size:13px;font-weight:700;padding:10px 16px;border-radius:999px;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){
   .story *,.story *::before,.story *::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important}
 }
@@ -261,15 +271,15 @@ img{display:block;-webkit-user-drag:none;user-select:none}
       <div class="scene" aria-hidden="true">
         <video id="vid" src="assets/pasillo.mp4" poster="assets/pasillo-poster.webp" muted playsinline preload="auto" disableremoteplayback></video>
       </div>
-      <div class="sign" aria-hidden="true"><small>Pasillo</small><b>Tu año 2026</b></div>
-      <b class="y27" aria-hidden="true">2027</b>
-      <div class="hand"><div class="bob" id="bob"><div class="ping" aria-hidden="true"><i></i><i></i><i></i></div><img src="assets/3d/phone-front.webp" alt=""><div class="lock" aria-hidden="true"><small>PSMob</small><b>2026</b><span>Resumen del año</span></div></div></div>
+      <div class="sign" aria-hidden="true"><small>Pasillo</small><b id="signYear">Tu año 2026</b></div>
+      <b class="y27" id="nextYear" aria-hidden="true">2027</b>
+      <div class="hand"><div class="bob" id="bob"><div class="ping" aria-hidden="true"><i></i><i></i><i></i></div><img src="assets/3d/phone-front.webp" alt=""><div class="lock" aria-hidden="true"><small>PSMob</small><b id="lockYear">2026</b><span>Resumen del año</span></div></div></div>
       <div class="scrim"></div>
       <div class="stage" id="stage"></div>
       <div class="bars" id="bars"></div>
       <div class="top">
-        <svg class="mark" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1.5l10 5.75v11.5L13 24.5 3 18.75V7.25z" fill="currentColor" opacity=".22"/><path d="M13 1.5l10 5.75v11.5L13 24.5 3 18.75V7.25z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="13" cy="13" r="3.4" fill="currentColor"/></svg>
-        <div class="t"><b id="storyTitle">Recap 2026</b><small>PSMob · Resumen del año</small></div>
+        <img class="mark" src="assets/brand/iso-qs-blanco.svg" alt="QuartzSales">
+        <div class="t"><b id="storyTitle">Recap 2026</b><small>Resumen del año</small></div>
         <span class="pausa">Pausa</span>
         <button class="x" type="button" data-action="close" aria-label="Cerrar resumen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
@@ -356,7 +366,7 @@ function buildSlides(D){
   S.push({dur:6000, html:card({grad:'linear-gradient(155deg,#EC4899,#FF8A1F)', tilt:2.5, title:'Ojo de<br>fotógrafo', pic:pic('phone','Muro'),
     line:`Subiste <b>${count(D.muro.n,.9,1.2)} fotos</b> al Muro.`, extra:tierBlock(D.muro.p,'imágenes cargó')})});
 
-  S.push({dur:6000, html:card({grad:'linear-gradient(155deg,#2196F3,#4F46E5)', tilt:-2, title:'Siempre en<br>el PDV', pic:pic('ketchup','Galería PDV'),
+  S.push({dur:6000, html:card({grad:'linear-gradient(155deg,#2196F3,#4F46E5)', tilt:-2, title:'Siempre en<br>el PDV', pic:`<div class="fl"><div class="polaroid"><img src="assets/gondola.webp" alt="Foto de una góndola"><span>Mi góndola</span></div></div>`,
     line:`<b>${count(D.pdv.n,.9,1.2)} fotos</b> en Galería PDV.`, extra:tierBlock(D.pdv.p,'imágenes cargó')})});
 
   S.push({dur:6000, html:card({grad:'linear-gradient(155deg,#FF8A1F,#F43F5E)', tilt:2.5, title:'Cazador<br>de POP', pic:pic('mayo','Galería POP'),
@@ -374,7 +384,6 @@ function buildSlides(D){
 
   const best=['muro','pdv','pop','chat'].map(k=>({k,p:D[k].p})).sort((a,b)=>b.p-a.p)[0];
   const ch=best.p>=30?CHARACTERS[best.k]:CHARACTERS.none;
-  const share=`Mi Recap ${YEAR} en PSMob: ${fmt(D.total)} formularios, ${fmt(D.photos)} fotos y ${v}% de objetivos aprobados.`;
   S.push({dur:7000, html:`
     <div class="card pj" style="--grad:linear-gradient(155deg,#7C5CFC,#EC4899 70%,#FF8A1F);--tilt:-1.5deg">
       <small class="a" style="--d:.3s">Este año fuiste</small>
@@ -387,8 +396,9 @@ function buildSlides(D){
   // Fin del pasillo: el 2027 enorme en la luz del fondo
   S.push({dur:8000, final:true, end:true, html:`
     <div class="endtxt">
-      <p class="a" style="--d:.6s">Terminaste el pasillo ${YEAR}.<br>Nos vemos en la góndola.</p>
-      <div class="foot a" style="--d:.9s"><button class="btn2 ghost" type="button" data-action="replay">Ver de nuevo</button><button class="btn2 white" type="button" data-action="share" data-text="${share}">Compartir</button></div>
+      <p class="a" style="--d:.1s">Terminaste el pasillo ${YEAR}.</p>
+      <p class="wish a" style="--d:2s"><b>Te esperamos con nuevos desafíos.</b>¡Que sea tu mejor año en la góndola!</p>
+      <div class="foot a" style="--d:2.7s"><button class="btn2 white" type="button" data-action="replay">Ver de nuevo</button></div>
     </div>`});
 
   const labels=[null,'Formularios','Muro','Galería PDV','Galería POP','Chat','Objetivos','Tu personaje',null];
@@ -423,8 +433,8 @@ function walkTo(t){
     walkRaf=requestAnimationFrame(chk);
   });
 }
-function preload(){ return Promise.all(['pasillo-poster','3d/phone-front','3d/checklist','3d/phone','3d/ketchup','3d/mayo','3d/people'].map(n=>{const i=new Image();i.src=`assets/${n}.webp`;return i.decode?i.decode().catch(()=>{}):0;})); }
-const MARK='<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1.5l10 5.75v11.5L13 24.5 3 18.75V7.25z" fill="currentColor" opacity=".3"/><path d="M13 1.5l10 5.75v11.5L13 24.5 3 18.75V7.25z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="13" cy="13" r="3.4" fill="currentColor"/></svg>';
+function preload(){ return Promise.all(['pasillo-poster','gondola','3d/phone-front','3d/checklist','3d/phone','3d/ketchup','3d/mayo','3d/people'].map(n=>{const i=new Image();i.src=`assets/${n}.webp`;return i.decode?i.decode().catch(()=>{}):0;})); }
+const MARK='<img src="assets/brand/iso-qs.svg" alt="">';
 function ping(){ story.classList.remove('pinging'); void story.offsetWidth; story.classList.add('pinging'); }
 function showNotif(s, el){
   const n=document.createElement('button'); n.type='button'; n.className='notif'; n.dataset.action='open';
@@ -442,7 +452,7 @@ function openPending(){
 }
 function openStory(year){
   YEAR=year; slides=buildSlides(dataFor(profile,year));
-  $('#storyTitle').textContent=`Recap ${year}`;
+  $('#storyTitle').textContent=`Recap ${year}`; $('#signYear').textContent=`Tu año ${year}`; $('#lockYear').textContent=year; $('#nextYear').textContent=year+1;
   barsEl.innerHTML=slides.map(()=>'<i><b></b></i>').join('');
   story.hidden=false; story.classList.remove('closing','end-mode','walking','at-end','pinging','raised'); stage.innerHTML=''; idx=0; seek(0);
   show(0,0); setPaused(false);
@@ -543,7 +553,6 @@ story.addEventListener('click',e=>{
   if (b.dataset.action==='close') closeStory();
   if (b.dataset.action==='open') openPending();
   if (b.dataset.action==='replay') show(0,1);
-  if (b.dataset.action==='share') share(b.dataset.text);
 });
 document.addEventListener('keydown',e=>{
   if (story.hidden) return;
@@ -551,12 +560,6 @@ document.addEventListener('keydown',e=>{
   else if (e.key===' '){ e.preventDefault(); setPaused(!paused); } else if (e.key==='Escape') closeStory();
 });
 document.addEventListener('visibilitychange',()=>{ if(document.hidden&&!story.hidden) setPaused(true); });
-async function share(text){
-  setPaused(true);
-  try{ if(navigator.share) await navigator.share({title:`PSMob · Recap ${YEAR}`,text}); else { await navigator.clipboard.writeText(text); toast('Texto copiado para compartir'); } }catch(_){}
-  setPaused(false);
-}
-function toast(m){ const t=document.createElement('div'); t.className='toast'; t.textContent=m; $('#phone').appendChild(t); setTimeout(()=>t.remove(),2200); }
 
 /* app: home, módulo Resumen del año, visto */
 const KEY='psmob.recap.seen';

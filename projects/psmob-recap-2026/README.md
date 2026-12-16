@@ -10,7 +10,9 @@
 - **Pasillo:** es un video de un solo recorrido, de punta a punta (`assets/pasillo.mp4`, ~8 s, 720×1280, solo la parte nítida del recorrido de 12 s: arranca y termina dentro de la góndola, antes de que el fondo se desenfoque, keyframe cada 4 cuadros para que el salto entre paradas sea inmediato). Se generó con ChatGPT (primeros 5,5 s) y se interpoló a 1,5× más lento.
 - **Paradas:** cada historia es un tiempo del video (`STOP0 + i × STEP`; el cierre va a `END`, con la luz del fondo a la vista). Avanzar reproduce el tramo hasta la parada siguiente; volver salta directo.
 - **Celular:** de frente, abajo. Sube cuando llega un dato, emite la señal y muestra la notificación "Nuevo dato: …". Al tocarla (o al tocar a la derecha) baja y se abre la card. Si nadie la toca en 6,5 s, se abre sola para que el recap siga en autoplay.
-- **Cierre:** 2027 grande en la luz del fondo del pasillo, con "Ver de nuevo" y "Compartir".
+- **Cierre:** 2027 grande en la luz del fondo del pasillo, precedido por "Terminaste el pasillo" arriba y seguido por un mensaje para el año que viene y "Ver de nuevo" abajo. "Compartir" está sacado por ahora.
+- **Logo:** por ahora va el isotipo de QuartzSales (`assets/brand/`) en el header y en la notificación, hasta tener el de PSMob.
+- **Galería PDV:** polaroid con `assets/gondola.webp`, armada con los productos 3D del proyecto.
 - **Mensajes de percentil:** son los de la definición resumidos. El texto completo queda en el `aria-label`.
 - **Objetivos:** se muestran según la definición (más del 80%, entre 60% y 80%, menos del 60%).
 - **Nativo:** el video se reproduce por tramos (AVPlayer / ExoPlayer con seek a la parada). Solo se animan transform y opacity.
