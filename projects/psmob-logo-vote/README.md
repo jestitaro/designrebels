@@ -4,7 +4,7 @@ Landing interna para que el equipo de QuartzSales vote entre las 3 propuestas fi
 
 ## Cómo funciona
 
-- **Front:** `index.html` (estático). Las imágenes viven en `assets/` y se sirven desde GitHub Pages.
+- **Front:** `index.html` (estático). Las imágenes viven en `assets/` y se publican junto con la página en Vercel.
 - **Votos:** funciones de Vercel en `api/` + Vercel Blob (store privado).
   - `POST /api/vote` → registra `{ option, palette }`. **1 voto por IP**: la IP nunca se guarda, solo un hash con sal secreta (`VOTE_SALT`).
   - `GET /api/status` → dice si esa IP ya votó y, solo en ese caso, devuelve los resultados.
@@ -13,6 +13,7 @@ Landing interna para que el equipo de QuartzSales vote entre las 3 propuestas fi
 
 ## Publicación
 
+- Link para votar: https://psmob-logo-vote.vercel.app
 - Vercel: proyecto `psmob-logo-vote` (variables `BLOB_READ_WRITE_TOKEN`, `VOTE_SALT`, `ADMIN_KEY`).
 - Fuente de los diseños: Figma «RECURSOS (QuartzSales / e·Saurio / Turbo)», página Logos, Section 4.
 

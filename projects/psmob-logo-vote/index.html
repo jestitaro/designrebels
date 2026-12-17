@@ -192,11 +192,11 @@
 
 <script>
 (() => {
-  // En Vercel todo es relativo; desde GitHub Pages se usa la API de Vercel.
+  // En Vercel la API es relativa; desde cualquier otro dominio se usa la de Vercel.
   const VERCEL_ORIGIN = 'https://psmob-logo-vote.vercel.app';
   const onVercel = /vercel\.app$/.test(location.hostname);
   const API = onVercel ? '/api' : VERCEL_ORIGIN + '/api';
-  const ASSETS = onVercel ? 'https://jestitaro.github.io/designrebels/projects/psmob-logo-vote/assets/' : 'assets/';
+  const ASSETS = 'assets/';
   const a = f => ASSETS + f;
   const $ = s => document.querySelector(s);
 
