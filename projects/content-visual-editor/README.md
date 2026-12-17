@@ -8,7 +8,7 @@ Editor visual de contenidos para crear piezas de noticias y comunicación intern
 
 ## Ver online
 
-`https://jestitaro.github.io/designrebels/projects/content-visual-editor/`
+`https://designrebels.pages.dev/projects/content-visual-editor/`
 
 ## Tecnología
 

@@ -23,4 +23,4 @@ projects/
 
 ## Importante
 
-QuartzProde 2026 permanece temporalmente en `/prode2026` y no debe moverse ni modificarse hasta que termine el Mundial 2026.
+QuartzProde 2026 se retiró de la web al terminar el Mundial. El código sigue disponible en el historial de git.

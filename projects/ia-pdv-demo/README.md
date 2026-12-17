@@ -10,7 +10,7 @@ Sigue la misma estructura que `projects/gestion-pedidos/` (header, hero, demo in
 
 ## Ver online
 
-`https://jestitaro.github.io/designrebels/projects/ia-pdv-demo/`
+`https://designrebels.pages.dev/projects/ia-pdv-demo/`
 
 ## Estructura
 

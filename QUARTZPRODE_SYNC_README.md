@@ -1,5 +1,7 @@
 # QuartzProde 2026 — Sync de resultados
 
+> **Apagado.** Terminado el Mundial, se sacó la ejecución programada y el Prode ya no está publicado. El workflow queda solo para correrlo a mano.
+
 Script que lee resultados del Mundial 2026 desde la API de ESPN y los escribe automáticamente en Firestore, sin tocar el admin panel.
 
 ## Cómo funciona

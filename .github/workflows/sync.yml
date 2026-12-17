@@ -1,9 +1,6 @@
 name: Sync QuartzProde Results
 
 on:
-  schedule:
-    # Cada 30 minutos durante todo el Mundial (UTC)
-    - cron: '*/30 * * * *'
   # Trigger manual desde la UI de GitHub Actions
   workflow_dispatch:
 

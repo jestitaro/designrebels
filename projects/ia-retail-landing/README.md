@@ -10,7 +10,7 @@ Inspirada en el lenguaje de animación de sitios de agencia tipo awsmd.com (reve
 
 ## Ver online
 
-`https://jestitaro.github.io/designrebels/projects/ia-retail-landing/`
+`https://designrebels.pages.dev/projects/ia-retail-landing/`
 
 ## Estructura
 

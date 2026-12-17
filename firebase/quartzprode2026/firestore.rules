@@ -1,0 +1,92 @@
+rules_version = '2';
+
+// BORRADOR. Proyecto Firebase "quartzprode2026", compartido por:
+//   - El caso de los tokens  -> caso_tokens_ranking
+//   - ESC                    -> esc_scores
+//   - QuartzRun              -> quartzrun_acts, quartzrun_users
+//
+// Todo lo que no figura acá queda cerrado, incluidas las colecciones del Prode
+// (usuarios, predicciones, resultados, bracket, config).
+//
+// Límite: estos juegos no tienen login. Las reglas validan la forma de los datos,
+// pero no pueden saber quién escribe: los rankings siguen siendo legibles y
+// alguien podría cargar o borrar registros. Para cerrarlo hace falta Firebase Auth.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function text(v, max) {
+      return v is string && v.size() > 0 && v.size() <= max;
+    }
+
+    // Un resultado por persona; no se edita ni se borra.
+    match /caso_tokens_ranking/{playerId} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(
+            ['id', 'name', 'ms', 'hits', 'points', 'quiz', 'clues', 'interviews', 'createdAt'])
+        && string(request.resource.data.id) == playerId
+        && text(request.resource.data.name, 80)
+        && request.resource.data.ms is number && request.resource.data.ms > 0
+        && request.resource.data.hits is int
+        && request.resource.data.hits >= 0 && request.resource.data.hits <= 3
+        && request.resource.data.points is number
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // Puzzles: vale la primera partida. Juegos de puntaje: solo se puede mejorar.
+    match /esc_scores/{scoreId} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(
+            ['date', 'game', 'kind', 'playerId', 'name', 'value', 'createdAt'])
+        && text(request.resource.data.date, 10)
+        && request.resource.data.game in ['ruta', 'gondola', 'equilibrio', 'sudoku', 'teclazo', 'pasala']
+        && request.resource.data.kind in ['time', 'score']
+        && text(request.resource.data.playerId, 80)
+        && text(request.resource.data.name, 80)
+        && request.resource.data.value is number && request.resource.data.value >= 0
+        && request.resource.data.createdAt == request.time
+        && scoreId == request.resource.data.date + '__' + request.resource.data.game
+                      + '__' + request.resource.data.playerId;
+      allow update: if resource.data.kind == 'score'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['value', 'name', 'updatedAt'])
+        && request.resource.data.value is number
+        && request.resource.data.value > resource.data.value
+        && text(request.resource.data.name, 80)
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // La app permite borrar una actividad propia; sin login no se puede verificar de quién es.
+    match /quartzrun_acts/{actId} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(
+            ['user', 'name', 'team', 'km', 'type', 'source', 'date', 'createdAt'])
+        && text(request.resource.data.user, 40)
+        && text(request.resource.data.name, 80)
+        && request.resource.data.team in ['gryffindor', 'slytherin', 'ravenclaw', 'hufflepuff']
+        && request.resource.data.km is number
+        && request.resource.data.km > 0 && request.resource.data.km <= 100
+        && text(request.resource.data.type, 20)
+        && text(request.resource.data.source, 20)
+        && text(request.resource.data.date, 40)
+        && request.resource.data.createdAt is int
+        && actId == request.resource.data.user + '_' + string(request.resource.data.createdAt);
+      allow update: if request.resource.data == resource.data;
+      allow delete: if true;
+    }
+
+    // La app solo escribe acá, nunca lee.
+    match /quartzrun_users/{userId} {
+      allow read, delete: if false;
+      allow create, update: if request.resource.data.keys().hasOnly(['name', 'team', 'goal', 'seenAt'])
+        && text(request.resource.data.name, 80)
+        && request.resource.data.team in ['gryffindor', 'slytherin', 'ravenclaw', 'hufflepuff']
+        && request.resource.data.goal is number
+        && request.resource.data.seenAt is int;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
