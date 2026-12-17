@@ -31,7 +31,7 @@
     const { el } = ctx;
     const { numbers } = generate(ctx.rng);
     const last = K;
-    let path = [], dragging = false, done = false;
+    let path = [], dragging = false, done = false, warned = false;
 
     el.innerHTML = `
       <div class="board ruta" style="--n:${N}" tabindex="0" role="grid" aria-label="Tablero de Ruta. Usá las flechas para avanzar y Retroceso para deshacer.">
@@ -58,6 +58,12 @@
       line.setAttribute('points', path.map(i => `${(i % N) + 0.5},${((i / N) | 0) + 0.5}`).join(' '));
       cells.forEach((c, i) => { c.classList.toggle('on', path.includes(i)); c.classList.toggle('head', i === path[path.length - 1]); });
       ctx.setProgress(path.length / (N * N));
+      // Llegó al último número con celdas vacías: las marca y avisa cuántas faltan.
+      const missing = N * N - path.length;
+      const short = missing > 0 && numbers[path[path.length - 1]] === last;
+      cells.forEach((c, i) => c.classList.toggle('missing', short && !path.includes(i)));
+      if (short && !warned) ctx.toast(missing === 1 ? 'Te falta 1 celda' : `Te faltan ${missing} celdas`, 3500);
+      warned = short;
       if (path.length === N * N && numbers[path[path.length - 1]] === last) { done = true; board.classList.add('solved'); ctx.win(); }
     }
     function stepToward(target) {

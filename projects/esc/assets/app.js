@@ -257,7 +257,7 @@
   $('gHelpBtn').addEventListener('click', () => { const h = $('gHelp'); h.hidden = !h.hidden; $('gHelpBtn').setAttribute('aria-expanded', String(!h.hidden)); });
 
   let toastT;
-  function toast(t) { const n = $('gToast'); n.textContent = t; n.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => n.classList.remove('on'), 1300); }
+  function toast(t, ms = 1300) { const n = $('gToast'); n.textContent = t; n.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => n.classList.remove('on'), ms); }
 
   let confettiRun = 0;
   function confetti() {
