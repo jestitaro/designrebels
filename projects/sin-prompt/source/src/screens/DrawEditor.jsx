@@ -10,6 +10,7 @@ const COLORS = [
   { c: '#7025E0', n: 'Violeta' },
   { c: '#A172FF', n: 'Lila' },
   { c: '#3C9FF1', n: 'Celeste' },
+  { c: '#C8102E', n: 'Rojo' },
   { c: '#FFFFFF', n: 'Blanco' },
 ];
 const SIZES = [
