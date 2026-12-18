@@ -4192,3 +4192,6 @@ a.jrow:hover {
 @media (min-width: 861px) and (max-height: 720px) {
   .login-screen .identify.is-who .picker-list { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
 }
+
+/* Ingresar: aire entre "No soy…" y "Entrar" */
+.identify-actions { gap: 12px; }

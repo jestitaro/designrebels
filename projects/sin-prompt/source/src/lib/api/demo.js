@@ -93,6 +93,45 @@ async function syncDestino() {
   }
 }
 
+/**
+ * Trae a Mis saludos las postales propias que están compartidas en el servidor
+ * (p. ej. hechas desde el celular). Las privadas viven solo en el navegador
+ * donde se hicieron: el servidor nunca guarda su contenido.
+ */
+async function pullMyShared() {
+  if (!HAS_REMOTE || !db.meId || !db.token) return;
+  try {
+    const rows = await remote('gallery', { p_limit: 300 }, false);
+    const known = new Set(db.messages.flatMap((m) => [m.id, m.remoteId]).filter(Boolean));
+    let added = 0;
+    rows
+      .filter((r) => r.sender_id === db.meId && !known.has(r.id))
+      .forEach((r) => {
+        // Un solo saludo del destino por persona.
+        if (r.slot === 'destino' && db.messages.some((m) => m.senderId === db.meId && m.slot === 'destino')) return;
+        db.messages.push({
+          id: r.id,
+          remoteId: r.id,
+          slot: r.slot,
+          senderId: r.sender_id,
+          recipientId: r.recipient_id || null,
+          recipientName: r.recipient_id ? null : r.recipient_name,
+          recipientRole: r.recipient_id ? null : r.recipient_role || '',
+          kind: r.kind,
+          designId: r.design_id,
+          drawing: r.drawing,
+          body: r.body,
+          visibility: 'public',
+          createdAt: r.created_at,
+        });
+        added++;
+      });
+    if (added) save();
+  } catch {
+    /* sin red: se queda con lo local */
+  }
+}
+
 function requireMe() {
   if (!db.meId) throw new ApiError('Primero decinos quién sos.', 'auth');
   return db.meId;
@@ -153,7 +192,7 @@ export const demoApi = {
 
   async getMyMessages() {
     const me = requireMe();
-    await delay(120);
+    await pullMyShared();
     return {
       sent: db.messages.filter((m) => m.senderId === me).map(publicShape),
       received: db.messages
