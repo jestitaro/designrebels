@@ -68,7 +68,7 @@ export default function Reveal() {
           {phase !== 'idle' && (
             <motion.div key="res" className="reveal-result" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
 
-              <div className="reel" aria-live="polite">
+              <div className="reel" aria-live="polite" style={{ '--len': Math.max(12, ...reel.map((n) => n.length), assignment.name.length) }}>
                 {phase === 'spin' ? (
                   <motion.ul
                     className="reel-track"
