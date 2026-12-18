@@ -10,20 +10,23 @@ const PROMPT = 'Escribí un saludo de fin de año para mi equipo. Emotivo pero n
 const SEEN = 'sinprompt.introSeen';
 
 /** Título que se ensambla: cada letra llega primero como bloque. */
-function AssembledTitle({ lines, play }) {
+function AssembledTitle({ lines, play, accent }) {
   const reduce = useReducedMotion();
   let n = 0;
   return (
     <h1 className="hero-title" aria-label={lines.join(' ')}>
-      {lines.map((line, li) => (
+      {lines.map((line, li) => {
+        const a = accent ? line.indexOf(accent) : -1;
+        return (
         <span className="hero-line" key={li} aria-hidden="true">
           {[...line].map((ch, ci) => {
             const i = n++;
             if (ch === ' ') return <span key={ci} className="char-space"> </span>;
             const d = 0.035 * i;
             const isDot = ch === '.' && ci === line.length - 1;
+            const isAccent = a >= 0 && ci >= a && ci < a + accent.length;
             return (
-              <span key={ci} className={`char ${isDot ? 'is-dot' : ''}`}>
+              <span key={ci} className={`char ${isDot ? 'is-dot' : ''} ${isAccent ? 'is-accent' : ''}`}>
                 {!reduce && play && (
                   <motion.span
                     className="char-block"
@@ -44,7 +47,8 @@ function AssembledTitle({ lines, play }) {
             );
           })}
         </span>
-      ))}
+        );
+      })}
     </h1>
   );
 }
@@ -199,9 +203,9 @@ export default function Intro({ gateMessage }) {
         <div className="hero-grid wrap">
           <div className="hero-copy" id="hero-h">
             <motion.p className="eyebrow" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }}>
-              Hoy, una postal de fin de año
+              Hágalo usted mismo
             </motion.p>
-            <AssembledTitle lines={['Hágalo', 'usted mismo.']} play={!seen} />
+            <AssembledTitle lines={['Hoy, LA postal', 'de fin de año.']} accent="LA" play={!seen} />
             <motion.div className="hero-sub" initial={reduce ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: seen ? 0.1 : 1.1, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}>
               <p className="lead">Vamos a necesitar:</p>
               <ul className="recipe">
