@@ -94,7 +94,7 @@ export default function Reveal() {
 
               {phase === 'done' && (
                 <motion.div className="reveal-after" initial={reduce ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
-                  <p className="role-chip">{assignment.role}</p>
+                  {assignment.role && <p className="role-chip">{assignment.role}</p>}
                   {progress.destino ? (
                     <>
                       <p className="lead">Ya tenés lista la postal para {firstName(assignment.name)}. Podés hacer todas las que quieras.</p>

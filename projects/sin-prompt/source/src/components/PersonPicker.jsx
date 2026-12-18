@@ -71,7 +71,7 @@ export default function PersonPicker({ people, value, onChange, exclude = [], la
               <span className="avatar" aria-hidden="true">{initials(p.name)}</span>
               <span className="person-txt">
                 <strong>{p.name}</strong>
-                <span>{p.role}{note ? ` · ${note}` : ''}</span>
+                {(p.role || note) && <span>{[p.role, note].filter(Boolean).join(' · ')}</span>}
               </span>
               <span className="person-check" aria-hidden="true">
                 <Icon name="check" size={16} stroke={2.4} />
