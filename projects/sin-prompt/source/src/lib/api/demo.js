@@ -187,6 +187,7 @@ export const demoApi = {
     }
     const msg = {
       id: remoteId || uid(),
+      remoteId,
       slot,
       senderId: me,
       recipientId: recipientId || null,
@@ -202,6 +203,46 @@ export const demoApi = {
     db.messages.push(msg);
     save();
     return publicShape(msg);
+  },
+
+  /** Compartir en Postales o volver a dejarla privada. Solo las propias. */
+  async setVisibility(id, isPublic) {
+    const me = requireMe();
+    const m = db.messages.find((x) => x.id === id && x.senderId === me);
+    if (!m) throw new ApiError('Esa postal no es tuya.');
+    const was = m.visibility === 'public';
+    if (was === isPublic) return publicShape(m);
+    if (HAS_REMOTE) {
+      if (isPublic) {
+        m.remoteId = await remote('publish_postcard', {
+          p_slot: m.slot,
+          p_recipient_id: m.recipientId || null,
+          p_recipient_name: m.recipientId ? null : m.recipientName,
+          p_recipient_role: m.recipientId ? null : m.recipientRole || '',
+          p_kind: m.kind,
+          p_design_id: m.kind === 'design' ? m.designId : null,
+          p_drawing: m.kind === 'drawing' ? m.drawing : null,
+          p_body: m.body,
+        });
+      } else {
+        await remote('unpublish_postcard', { p_id: m.remoteId || m.id });
+        m.remoteId = null;
+      }
+    }
+    m.visibility = isPublic ? 'public' : 'private';
+    save();
+    return publicShape(m);
+  },
+
+  /** Borra una postal propia (y la saca de Postales si estaba compartida). */
+  async deletePostcard(id) {
+    const me = requireMe();
+    const m = db.messages.find((x) => x.id === id && x.senderId === me);
+    if (!m) throw new ApiError('Esa postal no es tuya.');
+    if (HAS_REMOTE && m.visibility === 'public') await remote('unpublish_postcard', { p_id: m.remoteId || m.id });
+    db.messages = db.messages.filter((x) => x !== m);
+    delete db.read[id];
+    save();
   },
 
   async getTree() {

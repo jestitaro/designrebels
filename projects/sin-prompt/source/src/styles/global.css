@@ -3182,6 +3182,59 @@ a.jrow:hover {
 .dialog.viewer .postcard {
   max-width: 100%;
 }
+/* Gestionar una postal propia: compartir/ocultar y eliminar */
+.manage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.manage-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.manage-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.manage-confirm {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+.manage-confirm p {
+  margin: 0;
+  color: var(--muted);
+}
+.manage-confirm strong {
+  color: var(--ink);
+}
+.btn-text-danger {
+  background: transparent;
+  color: var(--danger);
+  border-color: transparent;
+}
+.btn-text-danger:hover:not(:disabled) {
+  background: rgba(196, 33, 74, 0.08);
+}
+@media (max-width: 560px) {
+  .manage-row,
+  .manage-row .btn {
+    width: 100%;
+  }
+  .manage-row .btn {
+    justify-content: center;
+  }
+}
 
 /* ═══ Recibidas ══════════════════════════════════════════════════════════ */
 .mailbox-head {

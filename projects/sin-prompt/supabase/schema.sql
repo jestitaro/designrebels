@@ -15,6 +15,7 @@
 create extension if not exists pgcrypto with schema extensions;
 
 drop function if exists public.publish_postcard(text, text, text, text, text, text, text, text, text);
+drop function if exists public.unpublish_postcard(text, uuid);
 drop function if exists public.start_game(text);
 drop function if exists public.finish_game(text, uuid);
 drop function if exists public.gallery(int);
@@ -154,6 +155,16 @@ begin
   return new_id;
 end $$;
 
+-- Saca una postal de Postales. Solo la borra si es de quien la pide.
+create function public.unpublish_postcard(p_token text, p_id uuid) returns boolean
+language plpgsql volatile security definer set search_path = public, extensions as $$
+declare me text := _who(p_token); n int;
+begin
+  delete from postcards where id = p_id and sender_id = me;
+  get diagnostics n = row_count;
+  return n > 0;
+end $$;
+
 create function public.gallery(p_limit int default 200) returns table (
   id uuid, sender_id text, slot text, recipient_id text, recipient_name text, recipient_role text,
   kind text, design_id text, drawing text, body text, created_at timestamptz
@@ -195,9 +206,10 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 revoke all on function public.login(text, text), public.publish_postcard(text, text, text, text, text, text, text, text, text),
-  public.start_game(text), public.finish_game(text, uuid) from public;
+  public.unpublish_postcard(text, uuid), public.start_game(text), public.finish_game(text, uuid) from public;
 grant execute on function public.has_password(text), public.login(text, text) to anon;
 grant execute on function public.publish_postcard(text, text, text, text, text, text, text, text, text) to anon;
+grant execute on function public.unpublish_postcard(text, uuid) to anon;
 grant execute on function public.gallery(int), public.leaderboard() to anon;
 grant execute on function public.start_game(text), public.finish_game(text, uuid) to anon;
 

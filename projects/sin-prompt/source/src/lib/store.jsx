@@ -89,6 +89,17 @@ export function StoreProvider({ children }) {
     return msg;
   }, [api, refreshMine, refreshTree]);
 
+  const setVisibility = useCallback(async (id, isPublic) => {
+    const msg = await api.setVisibility(id, isPublic);
+    await Promise.all([refreshMine(api), refreshTree(api)]);
+    return msg;
+  }, [api, refreshMine, refreshTree]);
+
+  const deletePostcard = useCallback(async (id) => {
+    await api.deletePostcard(id);
+    await Promise.all([refreshMine(api), refreshTree(api)]);
+  }, [api, refreshMine, refreshTree]);
+
   const markRead = useCallback(async (id) => {
     await api.markRead(id);
     setMessages((m) => ({ ...m, received: m.received.map((r) => (r.id === id ? { ...r, read: true } : r)) }));
@@ -104,7 +115,7 @@ export function StoreProvider({ children }) {
   const value = {
     api, ready, shared: HAS_REMOTE, me, participants, assignment, messages, tree, progress, unread,
     toasts, toast, lastPiece, setLastPiece,
-    signIn, signOut, sendPostcard, markRead, refreshMine, refreshTree,
+    signIn, signOut, sendPostcard, setVisibility, deletePostcard, markRead, refreshMine, refreshTree,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
