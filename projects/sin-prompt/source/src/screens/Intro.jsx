@@ -151,7 +151,7 @@ function Identify({ onDone }) {
 
   return (
     <form
-      className="identify"
+      className={`identify is-${step}`}
       onSubmit={(e) => {
         e.preventDefault();
         step === 'who' ? toPass() : enter();
