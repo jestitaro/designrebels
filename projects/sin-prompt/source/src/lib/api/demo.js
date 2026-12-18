@@ -8,8 +8,10 @@
 import { PARTICIPANTS, DEMO_ASSIGNMENT_SEED } from '../../config/participants.js';
 import { buildAssignments, seededShuffle } from '../assign.js';
 import { POSTCARDS } from '../../config/postcards.js';
+import { ACCESS_HASHES } from '../../config/accessCodes.js';
+import { sha256 } from '../sha256.js';
 
-const KEY = 'sinprompt.demo.v2';
+const KEY = 'sinprompt.local.v3';
 const MIN_BODY = 12;
 const MAX_BODY = 600;
 
@@ -124,7 +126,8 @@ function seedReceived(meId) {
 const publicShape = (m) => ({
   ...m,
   sender: byId(m.senderId),
-  recipient: byId(m.recipientId),
+  // destinatario del equipo, o uno libre (p. ej. un cliente)
+  recipient: byId(m.recipientId) || { id: null, name: m.recipientName, role: m.recipientRole || '' },
 });
 
 function requireMe() {
@@ -152,15 +155,16 @@ export const demoApi = {
     return db.meId ? { participant: byId(db.meId) } : null;
   },
 
-  /** Demo: identificación por nombre (sin verificación). */
-  async signInAs(participantId) {
-    await delay(250);
-    if (!byId(participantId)) throw new ApiError('No encontramos a esa persona en el listado.');
-    db.meId = participantId;
-    seedWorld(participantId);
-    seedReceived(participantId);
+  /** Identificación con el código personal (solo se comparan hashes). */
+  async signInWithCode(code) {
+    await delay(200);
+    const clean = String(code || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '').replace(/(.{4})(?=.)/g, '$1-');
+    const h = sha256('sinprompt:' + clean);
+    const pid = Object.keys(ACCESS_HASHES).find((id) => ACCESS_HASHES[id] === h);
+    if (!pid || !byId(pid)) throw new ApiError('Ese código no es válido. Revisá el link que te mandaron.');
+    db.meId = pid;
     save();
-    return { participant: byId(participantId) };
+    return { participant: byId(pid) };
   },
 
   async signOut() {
@@ -190,17 +194,23 @@ export const demoApi = {
     save();
   },
 
-  async sendPostcard({ slot, recipientId, kind, designId, drawing, body, visibility }) {
+  async sendPostcard({ slot, recipientId, recipientName, recipientRole, kind, designId, drawing, body, visibility }) {
     const me = requireMe();
-    await delay(500);
+    await delay(400);
     const text = (body || '').trim();
-    if (!['destino', 'eleccion'].includes(slot)) throw new ApiError('Tipo de saludo inválido.');
-    if (recipientId === me) throw new ApiError('No podés mandarte una postal a vos.');
-    if (!byId(recipientId)) throw new ApiError('Esa persona no está en el listado.');
+    if (!['destino', 'libre'].includes(slot)) throw new ApiError('Tipo de saludo inválido.');
+    if (recipientId) {
+      if (recipientId === me) throw new ApiError('No podés mandarte una postal a vos.');
+      if (!byId(recipientId)) throw new ApiError('Esa persona no está en el listado.');
+    } else {
+      if (slot === 'destino') throw new ApiError('El saludo del destino va para alguien del equipo.');
+      const n = (recipientName || '').trim();
+      if (n.length < 2 || n.length > 60) throw new ApiError('Escribí el nombre de a quién va la postal.');
+    }
     if (slot === 'destino' && assignments[me] !== recipientId)
       throw new ApiError('El destino ya eligió por vos. Este saludo va para otra persona.');
-    if (db.messages.some((m) => m.senderId === me && m.slot === slot))
-      throw new ApiError('Ya enviaste este saludo.', 'duplicate');
+    if (slot === 'destino' && db.messages.some((m) => m.senderId === me && m.slot === 'destino'))
+      throw new ApiError('El saludo del destino ya está listo.', 'duplicate');
     if (text.length < MIN_BODY) throw new ApiError(`Escribí al menos ${MIN_BODY} caracteres.`);
     if (text.length > MAX_BODY) throw new ApiError(`Máximo ${MAX_BODY} caracteres.`);
     if (kind === 'drawing' && !drawing) throw new ApiError('Falta el dibujo.');
@@ -209,7 +219,9 @@ export const demoApi = {
       id: uid(),
       slot,
       senderId: me,
-      recipientId,
+      recipientId: recipientId || null,
+      recipientName: recipientId ? null : recipientName.trim(),
+      recipientRole: recipientId ? null : (recipientRole || '').trim(),
       kind,
       designId: kind === 'design' ? designId : null,
       drawing: kind === 'drawing' ? drawing : null,

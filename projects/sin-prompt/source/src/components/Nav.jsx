@@ -4,9 +4,7 @@ import { navigate } from '../lib/router.js';
 import { useStore } from '../lib/store.jsx';
 import { firstName, initials } from '../config/participants.js';
 import Icon from './Icon.jsx';
-import Dialog from './Dialog.jsx';
 import iso from '../assets/iso-qs.svg';
-import DemoBadge from './DemoBadge.jsx';
 
 const LINKS = [
   { to: '/recorrido', label: 'Mis saludos', n: '01' },
@@ -15,9 +13,8 @@ const LINKS = [
 ];
 
 export default function Nav({ path, dark }) {
-  const { me, signOut, isDemo } = useStore();
+  const { me } = useStore();
   const [menu, setMenu] = useState(false);
-  const [who, setWho] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -37,13 +34,12 @@ export default function Nav({ path, dark }) {
   return (
     <>
       <header className={`nav ${scrolled ? 'is-scrolled' : ''} ${dark ? 'is-dark' : ''}`}>
-        <a className="nav-brand" href="#/" onClick={go('/')} aria-label="Este año, sin prompt. Ir al inicio">
+        <a className="nav-brand" href="#/" onClick={go('/')} aria-label="Hágalo usted mismo. Ir al inicio">
           <img src={iso} alt="" width="26" height="26" />
           <span>
-            Sin prompt<em>.</em>
+            Hágalo usted mismo<em>.</em>
           </span>
         </a>
-        <DemoBadge />
 
         <nav className="nav-links" aria-label="Secciones">
           {LINKS.map((l) => (
@@ -55,10 +51,10 @@ export default function Nav({ path, dark }) {
 
         <div className="nav-right">
           {me ? (
-            <button type="button" className="nav-me" onClick={() => setWho(true)} aria-label={`Sesión de ${me.name}`}>
+            <span className="nav-me" title={me.name}>
               <span className="avatar sm">{initials(me.name)}</span>
               <span className="nav-me-name">{firstName(me.name)}</span>
-            </button>
+            </span>
           ) : (
             <a href="#/" onClick={go('/')} className="btn btn-sm btn-ghost">Identificarme</a>
           )}
@@ -99,29 +95,6 @@ export default function Nav({ path, dark }) {
         )}
       </AnimatePresence>
 
-      <Dialog open={who} onClose={() => setWho(false)} labelledBy="who-title">
-        <p className="eyebrow">Sesión</p>
-        <h2 id="who-title" className="dialog-title">Sos {me?.name}.</h2>
-        <p className="dialog-body">
-          {isDemo
-            ? 'En modo demo podés cambiar de persona para probar cómo se ve la experiencia desde otro lado. En la versión real, cada persona entra con su mail.'
-            : '¿No sos vos? Cerrá la sesión y entrá con tu mail.'}
-        </p>
-        <div className="dialog-actions">
-          <button type="button" className="btn btn-ghost" onClick={() => setWho(false)} data-autofocus>Listo</button>
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={async () => {
-              setWho(false);
-              await signOut();
-              navigate('/');
-            }}
-          >
-            {isDemo ? 'Cambiar de persona' : 'Cerrar sesión'}
-          </button>
-        </div>
-      </Dialog>
     </>
   );
 }

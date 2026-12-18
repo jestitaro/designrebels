@@ -15,7 +15,7 @@ import LegoQ from './screens/LegoQ.jsx';
 
 const DARK = [];
 // En producción todo requiere sesión; en demo, árbol y galería se pueden mirar sin identificarse.
-const NEEDS_ME = ['/recorrido', '/destino', '/elegir', '/crear/destino', '/crear/eleccion', '/juego'];
+const NEEDS_ME = ['/recorrido', '/destino', '/elegir', '/crear/destino', '/crear/nuevo', '/juego', '/postales'];
 
 function screenFor(path) {
   switch (path) {
@@ -23,7 +23,7 @@ function screenFor(path) {
     case '/destino': return <Reveal />;
     case '/elegir': return <Choose />;
     case '/crear/destino': return <Creator slot="destino" />;
-    case '/crear/eleccion': return <Creator slot="eleccion" />;
+    case '/crear/nuevo': return <Creator slot="nuevo" />;
     case '/juego': return <Game />;
     case '/postales': return <Gallery />;
     case '/lego-q': return <LegoQ />;
@@ -33,8 +33,25 @@ function screenFor(path) {
 
 export default function App() {
   const path = useRoute();
-  const { ready, me } = useStore();
+  const { ready, me, signInWithCode, toast } = useStore();
   const reduce = useReducedMotion();
+
+  // Link personal: #/entrar?k=CODIGO → identifica y limpia la URL.
+  useEffect(() => {
+    if (!ready || path !== '/entrar') return;
+    const k = new URLSearchParams(window.location.hash.split('?')[1] || '').get('k');
+    (async () => {
+      try {
+        if (k) {
+          const p = await signInWithCode(k);
+          toast(`Hola, ${p.name.split(' ')[0]}.`, 'success');
+        }
+      } catch (e) {
+        toast(e.message, 'error');
+      }
+      navigate('/', { replace: true });
+    })();
+  }, [ready, path]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const guarded = !me && NEEDS_ME.includes(path);
   const key = guarded ? '/' : path;
@@ -47,9 +64,9 @@ export default function App() {
   useEffect(() => {
     const titles = {
       '/juego': 'Armá el árbol', '/postales': 'Postales',
-      '/destino': 'El destino decide', '/elegir': 'Ahora elegís vos', '/recorrido': 'Tu recorrido', '/lego-q': 'La Q en ladrillos',
+      '/destino': 'El destino decide', '/elegir': 'Nuevo saludo', '/recorrido': 'Mis saludos', '/lego-q': 'La Q en ladrillos',
     };
-    document.title = (titles[key] ? titles[key] + ' · ' : '') + 'Este año, sin prompt · QuartzSales';
+    document.title = (titles[key] ? titles[key] + ' · ' : '') + 'Hágalo usted mismo · QuartzSales';
   }, [key]);
 
   if (!ready) {

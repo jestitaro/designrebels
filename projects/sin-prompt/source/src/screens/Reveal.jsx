@@ -47,8 +47,8 @@ export default function Reveal() {
   return (
     <section className="screen reveal wrap" aria-labelledby="reveal-h">
       <div className="reveal-head">
-        <p className="eyebrow">02 / Saludo 1 · El destino decide</p>
-        <h1 id="reveal-h" className="h1">El destino tiene algo para decirte.</h1>
+        <p className="eyebrow">El destino decide</p>
+        <h1 id="reveal-h" className="h1">El destino quiere que le escribas a…</h1>
       </div>
 
       <div className="reveal-stage">
@@ -67,9 +67,6 @@ export default function Reveal() {
 
           {phase !== 'idle' && (
             <motion.div key="res" className="reveal-result" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-              <motion.p className="reveal-quote" initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-                “Bueno, en realidad vos tenés algo para decirle a…”
-              </motion.p>
 
               <div className="reel" aria-live="polite">
                 {phase === 'spin' ? (
@@ -100,10 +97,10 @@ export default function Reveal() {
                   <p className="role-chip">{assignment.role}</p>
                   {progress.destino ? (
                     <>
-                      <p className="lead">Ya le mandaste tu postal a {firstName(assignment.name)}. Una pieza menos para el árbol.</p>
+                      <p className="lead">Ya tenés lista la postal para {firstName(assignment.name)}. Podés hacer todas las que quieras.</p>
                       <div className="row">
-                        <button type="button" className="btn btn-primary btn-lg" onClick={() => navigate(progress.eleccion ? '/recorrido' : '/elegir')}>
-                          {progress.eleccion ? 'Ver mi recorrido' : 'Ir al saludo 2'}
+                        <button type="button" className="btn btn-primary btn-lg" onClick={() => navigate('/recorrido')}>
+                          Ver mis saludos
                           <Icon name="arrow" />
                         </button>
                       </div>

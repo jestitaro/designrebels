@@ -142,7 +142,18 @@ function CardPick({ recipient, value, onChange, onDone, onBack }) {
 // ── Escribir ────────────────────────────────────────────────────────────────
 function Write({ draft, recipient, me, onChange, onDone, onBack }) {
   const [touched, setTouched] = useState(false);
+  const [caught, setCaught] = useState(0);
   const len = draft.body.trim().length;
+  // Sin pegar: se escribe a mano. Si intenta pegar o arrastrar texto, lo frenamos.
+  const block = (e) => {
+    e.preventDefault();
+    setCaught((n) => n + 1);
+  };
+  useEffect(() => {
+    if (!caught) return undefined;
+    const t = setTimeout(() => setCaught(0), 4500);
+    return () => clearTimeout(t);
+  }, [caught]);
   const tooShort = len < MIN;
   return (
     <div className="write">
@@ -164,13 +175,19 @@ function Write({ draft, recipient, me, onChange, onDone, onBack }) {
           spellCheck
           placeholder={`Hola ${firstName(recipient.name)}, este año…`}
           onChange={(e) => onChange(e.target.value)}
+          onPaste={block}
+          onDrop={block}
+          onBeforeInput={(e) => {
+            const t = e.nativeEvent?.inputType || '';
+            if (t === 'insertFromPaste' || t === 'insertFromDrop' || t === 'insertReplacementText') block(e);
+          }}
           onBlur={() => setTouched(true)}
           aria-describedby="msg-help msg-count"
           aria-invalid={touched && tooShort}
         />
         <div className="write-meta">
-          <p id="msg-help" className={touched && tooShort ? 'field-error' : 'muted small'}>
-            {touched && tooShort ? `Un poquito más: mínimo ${MIN} caracteres.` : '¿Buscás el botón de “Generar con IA”? No hay. Es a propósito.'}
+          <p id="msg-help" className={caught ? 'chanta' : touched && tooShort ? 'field-error' : 'muted small'} key={caught} aria-live="assertive">
+            {caught ? 'No seas chanta, escribilo, dale!' : touched && tooShort ? `Un poquito más: mínimo ${MIN} caracteres.` : ''}
           </p>
           <span id="msg-count" className={`count ${len > MAX - 40 ? 'is-near' : ''}`} aria-live="polite">
             {len}/{MAX}
@@ -301,7 +318,7 @@ function ShareDialog({ open, recipient, onAnswer, onClose }) {
 function Ready({ slot, recipient, msg, shared }) {
   return (
     <motion.div className="sent" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}>
-      <p className="eyebrow">{slot === 'destino' ? 'Saludo 1 de 2' : 'Saludo 2 de 2'} · Lista</p>
+      <p className="eyebrow">{slot === 'destino' ? 'El destino decide' : 'Nuevo saludo'} · Lista</p>
       <h1 className="h1">Lista para mandar.</h1>
       <p className="lead">
         Descargala y mandásela a {firstName(recipient.name)}.{' '}
@@ -309,11 +326,7 @@ function Ready({ slot, recipient, msg, shared }) {
       </p>
       <DownloadOptions msg={msg} />
       <div className="row sent-next">
-        {slot === 'destino' ? (
-          <button type="button" className="btn btn-primary btn-lg" onClick={() => navigate('/elegir')}>Seguir con el saludo 2 <Icon name="arrow" /></button>
-        ) : (
-          <button type="button" className="btn btn-primary btn-lg" onClick={() => navigate('/juego')}>Ir al juego <Icon name="arrow" /></button>
-        )}
+        <button type="button" className="btn btn-primary btn-lg" onClick={() => navigate('/elegir')}>Escribir otro saludo <Icon name="arrow" /></button>
         <button type="button" className="btn btn-ghost" onClick={() => navigate('/recorrido')}>Ver mis saludos</button>
       </div>
     </motion.div>
@@ -334,14 +347,17 @@ export default function Creator({ slot }) {
   const [readyMsg, setReadyMsg] = useState(null);
 
   const recipient =
-    slot === 'destino' ? assignment : participants.find((p) => p.id === draft.recipientId && p.id !== me.id);
+    slot === 'destino'
+      ? assignment
+      : participants.find((p) => p.id === draft.recipientId && p.id !== me.id) ||
+        (draft.freeRecipient?.name ? { id: null, name: draft.freeRecipient.name, role: draft.freeRecipient.role || '' } : null);
 
   useEffect(() => {
     if (!readyMsg) store.set(draft);
   }, [draft, store, readyMsg]);
 
   const set = (patch) => setDraft((d) => ({ ...d, ...patch }));
-  const already = slot === 'destino' ? progress.destino : progress.eleccion;
+  const already = slot === 'destino' ? progress.destino : null;
 
   if (readyMsg) {
     return (
@@ -354,7 +370,7 @@ export default function Creator({ slot }) {
   if (already) {
     return (
       <section className="screen center wrap">
-        <p className="eyebrow">{slot === 'destino' ? 'Saludo 1' : 'Saludo 2'}</p>
+        <p className="eyebrow">El destino decide</p>
         <h1 className="h1">Este saludo ya está listo.</h1>
         <p className="lead">Le escribiste a {already.recipient?.name}. Podés volver a descargarla cuando quieras.</p>
         <DownloadOptions msg={already} />
@@ -366,7 +382,7 @@ export default function Creator({ slot }) {
   }
 
   if (!recipient) {
-    if (slot === 'eleccion') navigate('/elegir', { replace: true });
+    if (slot === 'nuevo') navigate('/elegir', { replace: true });
     return null;
   }
 
@@ -376,8 +392,10 @@ export default function Creator({ slot }) {
     setSaving(true);
     try {
       const msg = await sendPostcard({
-        slot,
+        slot: slot === 'destino' ? 'destino' : 'libre',
         recipientId: recipient.id,
+        recipientName: recipient.id ? null : recipient.name,
+        recipientRole: recipient.id ? null : recipient.role,
         kind: draft.kind,
         designId: draft.kind === 'design' ? draft.designId : null,
         drawing: draft.kind === 'drawing' ? draft.drawing : null,
@@ -399,14 +417,18 @@ export default function Creator({ slot }) {
     <section className="screen creator wrap" aria-label={`Crear postal para ${recipient.name}`}>
       <header className="creator-head">
         <div>
-          <p className="eyebrow">{slot === 'destino' ? 'Saludo 1 · El destino decide' : 'Saludo 2 · Vos elegís'}</p>
+          <p className="eyebrow">{slot === 'destino' ? 'El destino decide' : 'Nuevo saludo'}</p>
           <h1 className="h2">
             Para <span className="accent">{recipient.name}</span>
           </h1>
           <p className="muted">{recipient.role}</p>
         </div>
-        <Stepper step={step} />
       </header>
+      <div className="creator-body">
+      <aside className="creator-steps">
+        <Stepper step={step} />
+      </aside>
+      <div className="creator-content">
       <AnimatePresence mode="wait">
         <motion.div
           key={step}
@@ -453,6 +475,8 @@ export default function Creator({ slot }) {
           )}
         </motion.div>
       </AnimatePresence>
+      </div>
+      </div>
       <ShareDialog open={asking} recipient={recipient} onAnswer={save} onClose={() => setAsking(false)} />
     </section>
   );

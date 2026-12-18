@@ -101,10 +101,16 @@ function drawPdfPage(ctx, W, H, front, back, msg) {
     ctx.fill();
   }
 
+  // encabezado
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.font = `600 ${Math.round(W * 0.018)}px "JetBrains Mono"`;
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(`PARA ${(msg.recipient?.name || '').toUpperCase()}`, W * 0.08, H * 0.06);
+
   // las dos postales, inclinadas
-  const pw = W * 0.6;
-  polaroid(ctx, front, W * 0.44, H * 0.245, pw, -5, `Para ${firstName(msg.recipient?.name)}`);
-  polaroid(ctx, back, W * 0.56, H * 0.635, pw, 4, `De ${firstName(msg.sender?.name)}`);
+  const pw = W * 0.54;
+  polaroid(ctx, front, W * 0.42, H * 0.285, pw, -5, `Para ${firstName(msg.recipient?.name)}`);
+  polaroid(ctx, back, W * 0.58, H * 0.65, pw, 4, `De ${firstName(msg.sender?.name)}`);
 
   // saludo
   ctx.fillStyle = '#FFFFFF';
@@ -115,7 +121,7 @@ function drawPdfPage(ctx, W, H, front, back, msg) {
   ctx.fillText(GREETING_SUB.charAt(0).toUpperCase() + GREETING_SUB.slice(1), W * 0.08, H * 0.925);
   ctx.font = `600 ${Math.round(W * 0.016)}px "JetBrains Mono"`;
   ctx.fillStyle = 'rgba(255,255,255,0.7)';
-  ctx.fillText('QUARTZSALES · ESTE AÑO, SIN PROMPT · 2026', W * 0.08, H * 0.965);
+  ctx.fillText('QUARTZSALES · HÁGALO USTED MISMO · 2026', W * 0.08, H * 0.965);
 }
 
 /** PDF mínimo de una página con una imagen JPEG (sin dependencias). */
@@ -236,7 +242,7 @@ h1{margin:6px 0 0;font-size:clamp(34px,8vw,64px);letter-spacing:-.04em;line-heig
 <p class="hint">↻ <span>Tocá la postal para <b>darla vuelta</b></span></p>
 <h1>${GREETING}.</h1>
 <p class="sub">${GREETING_SUB.charAt(0).toUpperCase() + GREETING_SUB.slice(1)}</p>
-<p class="foot">QuartzSales · Este año, sin prompt · 2026</p>
+<p class="foot">QuartzSales · Hágalo usted mismo · 2026</p>
 </body>
 </html>`;
 }

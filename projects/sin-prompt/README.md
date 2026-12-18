@@ -1,33 +1,33 @@
-# Este año, sin prompt · QuartzSales 2026
+# Hágalo usted mismo · QuartzSales 2026
 
-Saludo de fin de año de QuartzSales. Cada persona escribe dos postales (una que asigna el destino, otra que elige) y las descarga para mandarlas por su cuenta: como postal interactiva en HTML (se da vuelta al tocarla, sin servidor ni internet) o como PDF con frente y dorso tipo Polaroid. Antes de descargar elige si la comparte en la sección Postales. Hay un minijuego de rompecabezas con ranking.
+Saludo de fin de año de QuartzSales. Cada persona recibe del destino a alguien del equipo para escribirle, y después puede hacer todas las postales que quiera: a alguien del equipo o a cualquier persona con nombre libre (clientes, proveedores). Las postales se descargan para mandarlas por su cuenta: como postal interactiva en HTML (se da vuelta al tocarla, sin servidor ni internet) o como PDF con frente y dorso tipo Polaroid. Antes de descargar se elige si se comparte en la sección Postales. Hay un minijuego de rompecabezas con ranking.
 
-Publicado en `projects/sin-prompt/` (un solo `index.html` autocontenido: también se puede descargar y abrir sin servidor).
+Publicado en `projects/sin-prompt/` (un solo `index.html` autocontenido).
 
-## Estado: prototipo en modo demo
+## Acceso: links personales
 
-Sin variables de Supabase la app corre en **modo demo** y lo dice en pantalla (botón “Modo demo”, abajo a la izquierda).
+Cada persona entra con un link personal (`#/entrar?k=CODIGO`) o pegando su código. En el repo solo se guardan los hashes SHA-256 de los códigos (`source/src/config/accessCodes.js`); los links en claro se generan aparte y **no se suben**:
 
-| | Demo (hoy) | Con Supabase |
-|---|---|---|
-| Participantes | Equipo real (19 personas, del organigrama de ESC) en `source/src/config/participants.js` | Tabla `participants` |
-| Identificación | Elegir el nombre (sin verificación) | Link mágico al mail habilitado |
-| Sorteo | Ciclo determinístico con semilla fija sobre el listado completo | `generate_assignments()`, una vez, en el servidor |
-| Postales, dibujos, árbol, galería, ranking | Solo en este navegador (`localStorage`) | Compartidos, validados por RPC + RLS |
-| Datos de ejemplo | Postales y tiempos marcados “Ejemplo” | No hay |
+```
+cd source && node scripts/gen-codes.mjs /ruta/privada/links-personales.md
+```
 
-En demo nada se comparte entre personas. No es una simulación de datos compartidos.
+Regenerar invalida todos los links anteriores. Es una barrera razonable para un saludo interno, no autenticación fuerte: el código viaja en el link.
+
+## Datos
+
+Sin backend, todo (postales, Postales compartidas, ranking) vive en el `localStorage` de cada navegador: nada se comparte entre personas. Para que Postales y el ranking sean colectivos hay que conectar Supabase (`supabase/schema.sql`, adaptador `source/src/lib/api/supabase.js`, sin probar y todavía sin el saludo libre).
 
 ## Recorrido
 
-1. Bienvenida: un prompt se escribe y se borra (“Mejor no.”), el título se arma con bloques. Identificación.
+1. Home: “Hágalo usted mismo”, la receta (“Vamos a necesitar…”) y el acceso.
 2. El destino decide: revelación del destinatario asignado (fijo).
-3. Creador: elegir postal (14 diseños por rol + neutrales, carrusel con vista ampliada) o dibujar (lápiz, goma, texto, colores QS, grosores, deshacer/rehacer, limpiar con confirmación, PNG; mouse, touch y lápiz con presión). Mensaje propio, vista previa con dorso, pregunta de si se comparte y descarga en HTML interactivo o PDF (`source/src/lib/postcardExport.jsx`, sin dependencias).
-4. Vos elegís: buscador de personas, cualquier destinatario salvo vos.
-6. Minijuego “Armá el arbolito”: rompecabezas de 16 piezas con encastres (mismo corte para todos), snap al acercar cada pieza a su lugar, cronómetro, mejor tiempo por persona y acceso directo al ranking.
-7. Postales: las que su autor eligió compartir al descargarlas.
+3. Creador: elegir postal o dibujar (herramientas a la izquierda, pasos a la derecha, una idea como inspiración). Mensaje escrito a mano: no se puede pegar ni arrastrar texto. Vista previa con dorso, pregunta de si se comparte y descarga en HTML o PDF (`source/src/lib/postcardExport.jsx`).
+4. Mis saludos: todas las postales hechas, cada una se vuelve a ver y descargar, y una tarjeta “Nuevo saludo” (alguien del equipo u otra persona).
+5. Minijuego “Armá el arbolito”: rompecabezas de 16 piezas, cronómetro y ranking.
+6. Postales: las que su autor eligió compartir.
 
-Nav persistente para volver a galería, recibidas o juego en cualquier momento. El progreso y los borradores sobreviven a recargar.
+Nav persistente para volver a Mis saludos, Postales o el juego en cualquier momento. El progreso y los borradores sobreviven a recargar.
 
 ## LEGO Q
 

@@ -30,7 +30,7 @@ const Mono = ({ x, y, size = 12, fill, children, anchor = 'start', opacity = 1, 
 );
 const Footer = ({ fill }) => (
   <Mono x={560} y={376} size={9} fill={fill} anchor="end" opacity={0.6}>
-    QS · SIN PROMPT · 2026
+    QS · HÁGALO USTED MISMO
   </Mono>
 );
 

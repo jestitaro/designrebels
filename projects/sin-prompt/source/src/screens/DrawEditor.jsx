@@ -226,105 +226,106 @@ export default function DrawEditor({ initial, onDone, onBack, recipientName }) {
 
   return (
     <div className="draw">
-      <div className="draw-top">
-        <div className="human-prompt" aria-live="polite">
-          <span className="mono-label">Un prompt, pero para humanos</span>
-          <p>Dibujá: {HUMAN_PROMPTS[idea]}</p>
-          <button type="button" className="icon-btn" onClick={() => setIdea((i) => (i + 1) % HUMAN_PROMPTS.length)} aria-label="Otra idea">
-            <Icon name="shuffle" size={18} />
-          </button>
-        </div>
-        <div className="bg-pick" role="radiogroup" aria-label="Color del lienzo">
-          <span className="mono-label">Lienzo</span>
-          {BGS.map((b) => (
-            <button key={b.c} type="button" role="radio" aria-checked={bg === b.c} aria-label={b.n} className="swatch sm" style={{ '--sw': b.c }} onClick={() => setBg(b.c)} />
-          ))}
-        </div>
+      <div className="human-prompt" aria-live="polite">
+        <span className="mono-label">Inspiración · si no sabés qué dibujar</span>
+        <p>Una idea: {HUMAN_PROMPTS[idea]}</p>
+        <button type="button" className="icon-btn" onClick={() => setIdea((i) => (i + 1) % HUMAN_PROMPTS.length)} aria-label="Otra idea">
+          <Icon name="shuffle" size={18} />
+        </button>
       </div>
 
-      <div className={`draw-board ${onDark ? 'on-dark' : ''}`} ref={wrapRef} style={{ background: bg }}>
-        <canvas
-          ref={canvasRef}
-          width={W}
-          height={H}
-          className={`draw-canvas tool-${tool}`}
-          onPointerDown={onDown}
-          onPointerMove={onMove}
-          onPointerUp={onUp}
-          onPointerCancel={onUp}
-          onKeyDown={(e) => {
-            if (tool === 'text' && (e.key === 'Enter' || e.key === ' ')) {
-              e.preventDefault();
-              openText(W / 2 - 160, H / 2);
-            }
-          }}
-          tabIndex={0}
-          role="img"
-          aria-label={`Lienzo de dibujo para la postal de ${recipientName}. ${empty ? 'Vacío.' : 'Con dibujo.'} Con la herramienta de texto, Enter agrega un texto.`}
-        />
-        {empty && !textBox && (
-          <p className="draw-empty" aria-hidden="true">
-            {tool === 'text' ? 'Tocá donde quieras escribir' : 'Dibujá acá. Nadie te va a evaluar.'}
-          </p>
-        )}
-        {textBox && (
-          <textarea
-            ref={textRef}
-            className="draw-textbox"
-            autoFocus
-            rows={1}
-            value={textBox.value}
-            aria-label="Texto para agregar al dibujo. Enter para confirmar, Escape para cancelar."
-            placeholder="Escribí…"
-            style={{
-              left: `${(textBox.x / W) * 100}%`,
-              top: `${(textBox.y / H) * 100}%`,
-              color,
-              '--fs': Math.max(28, size * 3.2) / W,
-            }}
-            onChange={(e) => setTextBox((t) => ({ ...t, value: e.target.value }))}
+      <div className="draw-main">
+        <div className="toolbar is-vertical" role="toolbar" aria-label="Herramientas de dibujo">
+          <div className="tb-group" role="radiogroup" aria-label="Herramienta">
+            {[
+              ['pen', 'pen', 'Lápiz (P)'],
+              ['eraser', 'eraser', 'Goma (E)'],
+              ['text', 'text', 'Texto (T)'],
+            ].map(([id, icon, label]) => (
+              <button key={id} type="button" role="radio" aria-checked={tool === id} className="tb-btn" onClick={() => setTool(id)} title={label} aria-label={label}>
+                <Icon name={icon} size={20} />
+              </button>
+            ))}
+          </div>
+          <span className="tb-sep" />
+          <div className="tb-group" role="radiogroup" aria-label="Color">
+            {COLORS.map((c) => (
+              <button key={c.c} type="button" role="radio" aria-checked={color === c.c} aria-label={c.n} className="swatch" style={{ '--sw': c.c }} onClick={() => { setColor(c.c); if (tool === 'eraser') setTool('pen'); }} />
+            ))}
+          </div>
+          <span className="tb-sep" />
+          <div className="tb-group" role="radiogroup" aria-label="Grosor">
+            {SIZES.map((sz) => (
+              <button key={sz.s} type="button" role="radio" aria-checked={size === sz.s} aria-label={sz.n} className="tb-btn size-btn" onClick={() => setSize(sz.s)}>
+                <span style={{ width: Math.min(22, sz.s * 0.9 + 3), height: Math.min(22, sz.s * 0.9 + 3) }} />
+              </button>
+            ))}
+          </div>
+          <span className="tb-sep" />
+          <div className="tb-group">
+            <button type="button" className="tb-btn" onClick={undo} disabled={!ops.length} aria-label="Deshacer" title="Deshacer (Ctrl+Z)"><Icon name="undo" size={20} /></button>
+            <button type="button" className="tb-btn" onClick={redoFn} disabled={!redo.length} aria-label="Rehacer" title="Rehacer (Ctrl+Shift+Z)"><Icon name="redo" size={20} /></button>
+            <button type="button" className="tb-btn danger" onClick={() => setConfirm(true)} disabled={empty} aria-label="Limpiar lienzo" title="Limpiar"><Icon name="trash" size={20} /></button>
+          </div>
+          <span className="tb-sep" />
+          <div className="tb-group" role="radiogroup" aria-label="Color del lienzo">
+            <span className="tb-label">Lienzo</span>
+            {BGS.map((bgc) => (
+              <button key={bgc.c} type="button" role="radio" aria-checked={bg === bgc.c} aria-label={`Lienzo ${bgc.n}`} className="swatch sm" style={{ '--sw': bgc.c }} onClick={() => setBg(bgc.c)} />
+            ))}
+          </div>
+        </div>
+
+        <div className={`draw-board ${onDark ? 'on-dark' : ''}`} ref={wrapRef} style={{ background: bg }}>
+          <canvas
+            ref={canvasRef}
+            width={W}
+            height={H}
+            className={`draw-canvas tool-${tool}`}
+            onPointerDown={onDown}
+            onPointerMove={onMove}
+            onPointerUp={onUp}
+            onPointerCancel={onUp}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
+              if (tool === 'text' && (e.key === 'Enter' || e.key === ' ')) {
                 e.preventDefault();
-                commitText();
-              } else if (e.key === 'Escape') setTextBox(null);
+                openText(W / 2 - 160, H / 2);
+              }
             }}
-            onBlur={commitText}
+            tabIndex={0}
+            role="img"
+            aria-label={`Lienzo de dibujo para la postal de ${recipientName}. ${empty ? 'Vacío.' : 'Con dibujo.'} Con la herramienta de texto, Enter agrega un texto.`}
           />
-        )}
-      </div>
-
-      <div className="toolbar" role="toolbar" aria-label="Herramientas de dibujo">
-        <div className="tb-group" role="radiogroup" aria-label="Herramienta">
-          {[
-            ['pen', 'pen', 'Lápiz (P)'],
-            ['eraser', 'eraser', 'Goma (E)'],
-            ['text', 'text', 'Texto (T)'],
-          ].map(([id, icon, label]) => (
-            <button key={id} type="button" role="radio" aria-checked={tool === id} className="tb-btn" onClick={() => setTool(id)} title={label} aria-label={label}>
-              <Icon name={icon} size={20} />
-            </button>
-          ))}
-        </div>
-        <span className="tb-sep" />
-        <div className="tb-group" role="radiogroup" aria-label="Color">
-          {COLORS.map((c) => (
-            <button key={c.c} type="button" role="radio" aria-checked={color === c.c} aria-label={c.n} className="swatch" style={{ '--sw': c.c }} onClick={() => { setColor(c.c); if (tool === 'eraser') setTool('pen'); }} />
-          ))}
-        </div>
-        <span className="tb-sep" />
-        <div className="tb-group" role="radiogroup" aria-label="Grosor">
-          {SIZES.map((s) => (
-            <button key={s.s} type="button" role="radio" aria-checked={size === s.s} aria-label={s.n} className="tb-btn size-btn" onClick={() => setSize(s.s)}>
-              <span style={{ width: Math.min(22, s.s * 0.9 + 3), height: Math.min(22, s.s * 0.9 + 3) }} />
-            </button>
-          ))}
-        </div>
-        <span className="tb-sep" />
-        <div className="tb-group">
-          <button type="button" className="tb-btn" onClick={undo} disabled={!ops.length} aria-label="Deshacer" title="Deshacer (Ctrl+Z)"><Icon name="undo" size={20} /></button>
-          <button type="button" className="tb-btn" onClick={redoFn} disabled={!redo.length} aria-label="Rehacer" title="Rehacer (Ctrl+Shift+Z)"><Icon name="redo" size={20} /></button>
-          <button type="button" className="tb-btn danger" onClick={() => setConfirm(true)} disabled={empty} aria-label="Limpiar lienzo" title="Limpiar"><Icon name="trash" size={20} /></button>
+          {empty && !textBox && (
+            <p className="draw-empty" aria-hidden="true">
+              {tool === 'text' ? 'Tocá donde quieras escribir' : 'Dibujá acá. Nadie te va a evaluar.'}
+            </p>
+          )}
+          {textBox && (
+            <textarea
+              ref={textRef}
+              className="draw-textbox"
+              autoFocus
+              rows={1}
+              value={textBox.value}
+              aria-label="Texto para agregar al dibujo. Enter para confirmar, Escape para cancelar."
+              placeholder="Escribí…"
+              style={{
+                left: `${(textBox.x / W) * 100}%`,
+                top: `${(textBox.y / H) * 100}%`,
+                color,
+                '--fs': Math.max(28, size * 3.2) / W,
+              }}
+              onChange={(e) => setTextBox((t) => ({ ...t, value: e.target.value }))}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  commitText();
+                } else if (e.key === 'Escape') setTextBox(null);
+              }}
+              onBlur={commitText}
+            />
+          )}
         </div>
       </div>
 

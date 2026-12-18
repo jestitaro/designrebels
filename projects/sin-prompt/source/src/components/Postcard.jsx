@@ -17,7 +17,7 @@ export function PostcardBack({ body, senderName, recipientName, recipientRole })
           <span>2026</span>
         </div>
         <div className="pc-postmark" aria-hidden="true">
-          SIN PROMPT
+          HECHO A MANO
           <br />
           QS · 2026
         </div>

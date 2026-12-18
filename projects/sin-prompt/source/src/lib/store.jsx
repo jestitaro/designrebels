@@ -67,8 +67,8 @@ export function StoreProvider({ children }) {
     };
   }, [toast]);
 
-  const signInAs = useCallback(async (pid) => {
-    const { participant } = await api.signInAs(pid);
+  const signInWithCode = useCallback(async (code) => {
+    const { participant } = await api.signInWithCode(code);
     setMe(participant);
     await refreshMine(api);
     await refreshTree(api);
@@ -96,8 +96,7 @@ export function StoreProvider({ children }) {
 
   const progress = useMemo(() => {
     const destino = messages.sent.find((m) => m.slot === 'destino') || null;
-    const eleccion = messages.sent.find((m) => m.slot === 'eleccion') || null;
-    return { destino, eleccion, done: !!destino && !!eleccion };
+    return { destino, done: !!destino };
   }, [messages]);
 
   const unread = messages.received.filter((m) => !m.read).length;
@@ -105,7 +104,7 @@ export function StoreProvider({ children }) {
   const value = {
     api, ready, isDemo: IS_DEMO, me, participants, assignment, messages, tree, progress, unread,
     toasts, toast, lastPiece, setLastPiece,
-    signInAs, signOut, sendPostcard, markRead, refreshMine, refreshTree,
+    signInWithCode, signOut, sendPostcard, markRead, refreshMine, refreshTree,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -3,7 +3,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '../lib/store.jsx';
 import { navigate } from '../lib/router.js';
 import { firstName } from '../config/participants.js';
-import PersonPicker from '../components/PersonPicker.jsx';
 import LegoHero from '../components/LegoHero.jsx';
 import Icon from '../components/Icon.jsx';
 
@@ -102,85 +101,57 @@ function PromptPrelude({ onDone }) {
 }
 
 function Identify({ onDone }) {
-  const { participants, signInAs, isDemo, api, toast } = useStore();
-  const [sel, setSel] = useState(null);
+  const { signInWithCode, toast } = useStore();
+  const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
-  const [email, setEmail] = useState('');
-  const [sent, setSent] = useState(false);
   const [err, setErr] = useState('');
-
-  if (!isDemo) {
-    return (
-      <form
-        className="identify"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          setErr('');
-          if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return setErr('Ese mail no parece válido.');
-          setBusy(true);
-          try {
-            await api.signInWithEmail(email);
-            setSent(true);
-          } catch (x) {
-            setErr(x.message);
-          } finally {
-            setBusy(false);
-          }
-        }}
-      >
-        <p className="eyebrow">Identificación</p>
-        <h2 className="h2">¿Quién sos?</h2>
-        {sent ? (
-          <p className="lead">Te mandamos un link a <strong>{email}</strong>. Abrilo desde este dispositivo y volvés directo acá.</p>
-        ) : (
-          <>
-            <p className="lead">Entrá con tu mail de QuartzSales. Así nadie puede escribir en tu nombre.</p>
-            <label className="field">
-              <span>Tu mail</span>
-              <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!err} aria-describedby={err ? 'mail-err' : undefined} />
-            </label>
-            {err && <p id="mail-err" className="field-error">{err}</p>}
-            <button className="btn btn-primary" disabled={busy}>{busy ? 'Enviando…' : 'Mandame el link'}</button>
-          </>
-        )}
-      </form>
-    );
-  }
-
   return (
-    <div className="identify">
-      <p className="eyebrow">Identificación</p>
-      <h2 className="h2">¿Quién sos?</h2>
-      <p className="lead">Buscá tu nombre en el equipo. <span className="muted">En la demo alcanza con elegirlo; en la versión real se entra con link al mail.</span></p>
-      <PersonPicker people={participants} value={sel} onChange={setSel} autoFocus />
+    <form
+      className="identify"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setErr('');
+        if (code.replace(/[^a-z0-9]/gi, '').length < 8) return setErr('Pegá el código completo que te llegó con tu link.');
+        setBusy(true);
+        try {
+          const p = await signInWithCode(code);
+          toast(`Hola, ${firstName(p.name)}.`, 'success');
+          onDone(p);
+        } catch (x) {
+          setErr(x.message);
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <p className="eyebrow">Tu acceso</p>
+      <h2 className="h2">Entrá con tu link personal.</h2>
+      <p className="lead">Cada persona del equipo recibió un link propio. Si lo abriste y estás acá, pegá el código que viene en ese mensaje.</p>
+      <label className="field">
+        <span>Tu código</span>
+        <input
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          placeholder="xxxx-xxxx-xxxx-xxxx"
+          autoComplete="one-time-code"
+          autoCapitalize="none"
+          spellCheck={false}
+          aria-invalid={!!err}
+          aria-describedby={err ? 'code-err' : undefined}
+        />
+      </label>
+      {err && <p id="code-err" className="field-error">{err}</p>}
       <div className="identify-actions">
-        <button
-          type="button"
-          className="btn btn-primary btn-lg"
-          disabled={!sel || busy}
-          onClick={async () => {
-            setBusy(true);
-            try {
-              const p = await signInAs(sel);
-              toast(`Hola, ${firstName(p.name)}.`, 'success');
-              onDone(p);
-            } catch (x) {
-              toast(x.message, 'error');
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          {busy ? 'Un segundo…' : sel ? 'Continuar' : 'Elegí tu nombre'}
-          <Icon name="arrow" />
+        <button className="btn btn-primary btn-lg" disabled={busy}>
+          {busy ? 'Un segundo…' : 'Continuar'} <Icon name="arrow" />
         </button>
       </div>
-    </div>
+    </form>
   );
 }
 
 export default function Intro({ gateMessage }) {
-  const { me, participants, progress, tree } = useStore();
+  const { me, progress } = useStore();
   const reduce = useReducedMotion();
   const seen = useMemo(() => {
     try {
@@ -202,7 +173,7 @@ export default function Intro({ gateMessage }) {
     setStage('ready');
   };
 
-  const nextStep = () => (!progress.destino ? '/destino' : !progress.eleccion ? '/elegir' : '/recorrido');
+  const nextStep = () => (!progress.destino ? '/destino' : '/recorrido');
 
   const start = () => {
     if (me) navigate(nextStep());
@@ -212,7 +183,6 @@ export default function Intro({ gateMessage }) {
     }
   };
 
-  const total = participants.length * 2;
 
   return (
     <section className="hero" aria-labelledby="hero-h">
@@ -229,12 +199,19 @@ export default function Intro({ gateMessage }) {
         <div className="hero-grid wrap">
           <div className="hero-copy" id="hero-h">
             <motion.p className="eyebrow" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }}>
-              QuartzSales · Fin de año 2026
+              Hoy, una postal de fin de año
             </motion.p>
-            <AssembledTitle lines={['Este año,', 'sin prompt.']} play={!seen} />
+            <AssembledTitle lines={['Hágalo', 'usted mismo.']} play={!seen} />
             <motion.div className="hero-sub" initial={reduce ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: seen ? 0.1 : 1.1, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}>
-              <p className="lead">Le pedimos de todo a la inteligencia artificial. Pero hay cosas que todavía vale la pena escribir nosotros mismos.</p>
-              <p>Este fin de año, regalale unos minutos de tu tiempo a alguien de QuartzSales.</p>
+              <p className="lead">Vamos a necesitar:</p>
+              <ul className="recipe">
+                <li><strong>10 minutos</strong> para escribirle a alguien del equipo.</li>
+                <li><strong>2 kg de paciencia</strong> por si no anda la landing.</li>
+                <li><strong>Una pizca</strong> de creatividad.</li>
+                <li><strong>Cero asistencia</strong> de ChatGPT / Claude / Gemini.</li>
+                <li><strong>Ganas</strong> de hacer reír a alguien. O no.</li>
+              </ul>
+              <p className="recipe-go">Manos a la obra.</p>
               {gateMessage && <p className="gate-note" role="status">{gateMessage}</p>}
               <div className="hero-cta">
                 <button type="button" className="btn btn-primary btn-lg" onClick={start}>
@@ -249,11 +226,6 @@ export default function Intro({ gateMessage }) {
             <LegoHero dropIn={!seen} />
           </motion.div>
 
-          <motion.dl className="hero-meta" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: seen ? 0.2 : 1.6 }}>
-            <div><dt>Personas</dt><dd>{participants.length}</dd></div>
-            <div><dt>Postales</dt><dd>{total}</dd></div>
-            <div><dt>Prompts</dt><dd>0</dd></div>
-          </motion.dl>
         </div>
       )}
 
@@ -263,7 +235,7 @@ export default function Intro({ gateMessage }) {
             <Identify
               onDone={() => {
                 // Si venía de una sección protegida, la guarda se levanta sola.
-                if (!gateMessage) navigate('/destino');
+                if (!gateMessage) navigate(nextStep());
               }}
             />
           </motion.div>

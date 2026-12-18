@@ -108,7 +108,7 @@ export function drawBack(ctx, x, y, { body, senderName, recipientName, recipient
   ctx.font = '600 15px "JetBrains Mono"';
   ctx.fillStyle = 'rgba(112,37,224,0.75)';
   ctx.textAlign = 'center';
-  ctx.fillText('SIN PROMPT', 880, 326);
+  ctx.fillText('HECHO A MANO', 880, 326);
   ctx.fillText('QS · 2026', 880, 348);
   ctx.textAlign = 'left';
 

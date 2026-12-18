@@ -947,7 +947,7 @@ code {
   padding-top: 4vh;
 }
 .hero-title {
-  font-size: clamp(3.4rem, 10.4vw, 10.5rem);
+  font-size: clamp(3.2rem, 8.2vw, 8.4rem);
   line-height: 0.9;
   letter-spacing: -0.065em;
   font-weight: 600;
@@ -2020,6 +2020,13 @@ a.jrow:hover {
 }
 .write-meta p {
   margin: 0;
+}
+.chanta {
+  margin: 0;
+  font-weight: 700;
+  color: #c8102e;
+  font-size: 1.05rem;
+  animation: shake 0.45s;
 }
 .count {
   font-family: var(--mono);
@@ -3572,4 +3579,337 @@ a.jrow:hover {
     scroll-behavior: auto !important;
   }
 
+}
+
+/* ═══ Creador: pasos a la derecha ═══════════════════════════════════════ */
+.creator-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.creator-content {
+  min-width: 0;
+}
+@media (min-width: 1080px) {
+  .creator-body {
+    grid-template-columns: minmax(0, 1fr) 190px;
+    gap: 40px;
+    align-items: start;
+  }
+  .creator-steps {
+    order: 2;
+    position: sticky;
+    top: 110px;
+  }
+  .creator-steps .stepper {
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+  .creator-steps .stepper li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-radius: 0;
+    background: none;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .creator-steps .stepper li .mono-label {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid var(--line);
+    background: var(--white);
+    color: var(--muted);
+    flex: none;
+    position: relative;
+    z-index: 1;
+  }
+  .creator-steps .stepper li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 16px;
+    top: 46px;
+    bottom: -12px;
+    width: 2px;
+    background: var(--line);
+  }
+  .creator-steps .stepper li.is-current {
+    color: var(--navy);
+    background: none;
+  }
+  .creator-steps .stepper li.is-current .mono-label {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: var(--white);
+  }
+  .creator-steps .stepper li.is-done {
+    color: var(--navy);
+  }
+  .creator-steps .stepper li.is-done .mono-label {
+    background: var(--lilac);
+    border-color: var(--lilac);
+    color: var(--white);
+  }
+  .creator-steps .stepper li.is-done:not(:last-child)::after {
+    background: var(--lilac);
+  }
+  .creator-steps .stepper li .step-label {
+    display: inline !important;
+  }
+}
+
+/* ═══ Editor de dibujo: herramientas a la izquierda ═════════════════════ */
+.draw-main {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.toolbar.is-vertical {
+  position: sticky;
+  top: 96px;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  border-radius: 28px;
+  padding: 10px 8px;
+  gap: 4px;
+  justify-self: start;
+}
+.toolbar.is-vertical .tb-group {
+  flex-direction: column;
+}
+.toolbar.is-vertical .tb-sep {
+  width: 28px;
+  height: 1px;
+  margin: 4px 0;
+  display: block;
+}
+.toolbar.is-vertical .swatch {
+  margin: 3px 0;
+}
+.tb-label {
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 2px;
+}
+.toolbar .swatch.sm {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.3);
+}
+.toolbar .swatch.sm[aria-checked='true'] {
+  box-shadow: 0 0 0 3px var(--navy), 0 0 0 5px var(--white);
+}
+.draw .human-prompt {
+  max-width: none;
+}
+.draw .draw-board {
+  max-width: calc((100svh - 330px) * 1.5);
+  justify-self: start;
+}
+@media (max-width: 720px) {
+  .draw-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .toolbar.is-vertical {
+    order: 2;
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    justify-self: stretch;
+    border-radius: 24px;
+  }
+  .toolbar.is-vertical .tb-group {
+    flex-direction: row;
+  }
+  .toolbar.is-vertical .tb-sep {
+    display: none;
+  }
+  .tb-label {
+    margin: 0 4px 0 8px;
+  }
+  .draw .draw-board {
+    max-width: none;
+  }
+}
+
+/* ═══ Home: receta ═══════════════════════════════════════════════════════ */
+.recipe {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  max-width: 34em;
+}
+.recipe li {
+  position: relative;
+  padding-left: 26px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.recipe li strong {
+  color: var(--navy);
+  font-weight: 600;
+}
+.recipe li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.5em;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 2px solid var(--violet);
+}
+.recipe-go {
+  font-weight: 600;
+  font-size: 1.15rem;
+  color: var(--navy) !important;
+  margin: 0 0 20px !important;
+}
+
+/* ═══ Mis saludos ════════════════════════════════════════════════════════ */
+.cards-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 24px;
+}
+.new-card {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  border-radius: 14px;
+  border: 2px dashed rgba(112, 37, 224, 0.45);
+  background: rgba(255, 255, 255, 0.6);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  padding: 16px;
+  text-align: center;
+  color: var(--navy);
+  transition: border-color 0.2s, background-color 0.2s, transform 0.3s var(--ease);
+}
+.new-card:hover {
+  border-color: var(--violet);
+  background: var(--white);
+  transform: translateY(-3px);
+}
+.new-plus {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--violet);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 1.8rem;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.new-card span:last-child {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.cards-grid .sent-card {
+  width: 100%;
+}
+.sent-meta {
+  display: grid;
+  gap: 2px;
+}
+.sent-meta strong {
+  color: var(--navy);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.sent-meta span {
+  font-size: 0.82rem;
+}
+.destiny-card {
+  display: grid;
+  gap: 4px;
+  padding: 22px 24px;
+  margin-bottom: 28px;
+  border-radius: 22px;
+  background: var(--navy);
+  color: #fff;
+  text-decoration: none;
+  max-width: 560px;
+}
+.destiny-card .mono-label {
+  color: var(--lilac);
+}
+.destiny-card strong {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.destiny-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--lilac);
+  font-weight: 600;
+}
+.choose-go {
+  margin-top: 24px;
+}
+.free-to {
+  background: var(--white);
+  border-radius: 24px;
+  padding: 24px;
+}
+.free-to .field {
+  max-width: none;
+}
+.field em {
+  font-style: normal;
+  font-weight: 400;
+}
+
+/* Editor compacto: entra casi completo en desktop */
+@media (min-width: 721px) {
+  .creator-head { margin-bottom: 18px; }
+  .creator-head .h1, .creator-head .h2 { font-size: clamp(2rem, 3.4vw, 3rem); }
+  .draw .human-prompt { padding-top: 10px; padding-bottom: 10px; margin-bottom: 12px; }
+  .toolbar.is-vertical {
+    display: grid;
+    grid-template-columns: repeat(2, 36px);
+    justify-items: center;
+    align-content: start;
+    gap: 2px 4px;
+    padding: 10px;
+    border-radius: 22px;
+  }
+  .toolbar.is-vertical .tb-group { display: contents; }
+  .toolbar.is-vertical .tb-sep, .toolbar.is-vertical .tb-label { grid-column: 1 / -1; }
+  .toolbar.is-vertical .tb-sep { width: 100%; }
+  .toolbar.is-vertical .swatch { margin: 2px 0; }
+  .draw .draw-board { max-width: min(100%, calc((100svh - 400px) * 1.5)); }
+}
+/* Mobile: el CTA de "¿Para quién es?" va después de la lista/formulario */
+@media (max-width: 860px) {
+  .choose { display: flex; flex-direction: column; }
+  .choose-copy { display: contents; }
+  .choose-copy .choose-go { order: 3; align-self: stretch; justify-content: center; margin-top: 20px; }
+  .choose-list { order: 2; }
 }
