@@ -194,34 +194,39 @@ export async function buildPostcardHtml(msg) {
 <style>
 ${fonts}
 *{box-sizing:border-box}
+:root{--u:min(.92vw,7.6px)}
 html,body{margin:0;min-height:100%}
 body{background:${RED} radial-gradient(90% 60% at 50% 35%,rgba(255,255,255,.16),rgba(0,0,0,.18));color:#fff;font-family:Poppins,'Helvetica Neue',Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 16px 36px;min-height:100vh;gap:22px}
 .top{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.85;text-align:center}
 #flip{position:absolute;opacity:0;pointer-events:none}
-.card{display:block;width:min(92vw,760px);aspect-ratio:3/2;perspective:1600px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.inner{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
-#flip:checked+.card .inner{transform:rotateY(180deg)}
-.face{display:block;position:absolute;inset:0;border-radius:2.2cqw;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 30px 60px -20px rgba(40,0,10,.6);background:#fff;container-type:inline-size}
-.card{container-type:inline-size}
+.card{display:block;width:calc(100*var(--u));height:calc(66.667*var(--u));perspective:1600px;-webkit-perspective:1600px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.inner{display:block;position:relative;width:100%;height:100%;transition:transform .9s cubic-bezier(.45,0,.2,1);-webkit-transition:-webkit-transform .9s cubic-bezier(.45,0,.2,1)}
+#flip:checked+.card .inner{transform:rotateY(180deg);-webkit-transform:rotateY(180deg)}
+/* Sin backface-visibility (falla en el visor de iOS): las caras se intercambian a mitad del giro */
+.front{visibility:visible;transition:visibility 0s linear .45s}
+.back{visibility:hidden;transition:visibility 0s linear .45s}
+#flip:checked+.card .front{visibility:hidden}
+#flip:checked+.card .back{visibility:visible}
+.face{display:block;position:absolute;top:0;left:0;right:0;bottom:0;border-radius:calc(2.2*var(--u));overflow:hidden;box-shadow:0 30px 60px -20px rgba(40,0,10,.6);background:#fff;}
 .front img{width:100%;height:100%;object-fit:cover;display:block}
-.back{transform:rotateY(180deg);color:#130D5D;display:grid;grid-template-columns:1.65fr 1fr;background:#fff repeating-linear-gradient(0deg,transparent 0 calc(7cqw - 1px),rgba(19,13,93,.035) calc(7cqw - 1px) 7cqw)}
-.msg,.addr,.sign{display:flex}.sign{display:block}.msg{padding:6cqw 4.5cqw 5cqw 6cqw;border-right:1.5px solid rgba(19,13,93,.1);display:flex;flex-direction:column;overflow:auto}
-.msg p{margin:0;font-size:${size}cqw;line-height:1.5;overflow-wrap:anywhere}
-.sign{margin-top:auto;padding-top:2cqw;color:#7025E0;font-weight:600;font-size:2.6cqw}
-.addr{position:relative;padding:5cqw 4.5cqw;display:flex;flex-direction:column}
-.stamp{align-self:flex-end;width:12cqw;aspect-ratio:4/5;border-radius:.8cqw;background:linear-gradient(135deg,#3C9FF1,#463DE1 50%,#7025E0);color:#fff;display:grid;place-items:center;align-content:center;gap:.8cqw;font-weight:700;font-size:2.2cqw;outline:.6cqw dotted #fff;outline-offset:-.9cqw}
-.tri{width:0;height:0;border-left:2.6cqw solid transparent;border-right:2.6cqw solid transparent;border-bottom:4.4cqw solid #fff}
-.to{margin-top:auto;display:grid;gap:.6cqw}
-.to small{font-family:'JetBrains Mono',monospace;font-size:1.5cqw;letter-spacing:.12em;color:rgba(19,13,93,.6)}
-.to strong{font-size:3.2cqw;line-height:1.15;border-bottom:1px solid rgba(19,13,93,.15);padding-bottom:1cqw}
-.to span{font-size:2cqw;color:rgba(19,13,93,.6)}
+.back{transform:scaleX(-1);-webkit-transform:scaleX(-1);color:#130D5D;display:grid;grid-template-columns:1.65fr 1fr;background:#fff repeating-linear-gradient(0deg,transparent 0 calc(calc(7*var(--u)) - 1px),rgba(19,13,93,.035) calc(calc(7*var(--u)) - 1px) calc(7*var(--u)))}
+.msg,.addr,.sign{display:flex}.sign{display:block}.msg{padding:calc(6*var(--u)) calc(4.5*var(--u)) calc(5*var(--u)) calc(6*var(--u));border-right:1.5px solid rgba(19,13,93,.1);display:flex;flex-direction:column;overflow:auto}
+.msg p{margin:0;font-size:calc(${size}*var(--u));line-height:1.5;overflow-wrap:anywhere}
+.sign{margin-top:auto;padding-top:calc(2*var(--u));color:#7025E0;font-weight:600;font-size:calc(2.6*var(--u))}
+.addr{position:relative;padding:calc(5*var(--u)) calc(4.5*var(--u));display:flex;flex-direction:column}
+.stamp{align-self:flex-end;width:calc(12*var(--u));height:calc(15*var(--u));border-radius:calc(.8*var(--u));background:linear-gradient(135deg,#3C9FF1,#463DE1 50%,#7025E0);color:#fff;display:grid;place-items:center;align-content:center;gap:calc(.8*var(--u));font-weight:700;font-size:calc(2.2*var(--u));outline:calc(.6*var(--u)) dotted #fff;outline-offset:calc(-.9*var(--u))}
+.tri{width:0;height:0;border-left:calc(2.6*var(--u)) solid transparent;border-right:calc(2.6*var(--u)) solid transparent;border-bottom:calc(4.4*var(--u)) solid #fff}
+.to{margin-top:auto;display:grid;gap:calc(.6*var(--u))}
+.to small{font-family:'JetBrains Mono',monospace;font-size:calc(1.5*var(--u));letter-spacing:.12em;color:rgba(19,13,93,.6)}
+.to strong{font-size:calc(3.2*var(--u));line-height:1.15;border-bottom:1px solid rgba(19,13,93,.15);padding-bottom:calc(1*var(--u))}
+.to span{font-size:calc(2*var(--u));color:rgba(19,13,93,.6)}
 .hint{font-size:14px;opacity:.9;display:flex;gap:8px;align-items:center}
 .hint b{font-weight:600}
 h1{margin:6px 0 0;font-size:clamp(34px,8vw,64px);letter-spacing:-.04em;line-height:1;text-align:center}
 .sub{margin:0;opacity:.9;text-align:center;font-size:clamp(15px,3.6vw,20px)}
 .foot{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;opacity:.7;text-transform:uppercase}
-@media (max-width:560px){.back{grid-template-columns:1fr .62fr}.msg p{font-size:${(size * 1.35).toFixed(2)}cqw}.sign{font-size:3.6cqw}.stamp{width:15cqw;font-size:2.8cqw}.to strong{font-size:4cqw}.to span,.to small{font-size:2.6cqw}}
-@media (prefers-reduced-motion:reduce){.inner{transition:none}}
+@media (max-width:560px){.back{grid-template-columns:1fr .62fr}.msg p{font-size:calc(${(size * 1.35).toFixed(2)}*var(--u))}.sign{font-size:calc(3.6*var(--u))}.stamp{width:calc(15*var(--u));height:calc(18.75*var(--u));font-size:calc(2.8*var(--u))}.to strong{font-size:calc(4*var(--u))}.to span,.to small{font-size:calc(2.6*var(--u))}}
+@media (prefers-reduced-motion:reduce){.inner,.front,.back{transition:none}}
 </style>
 </head>
 <body>
