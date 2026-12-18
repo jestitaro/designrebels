@@ -431,7 +431,7 @@ export default function Creator({ slot }) {
           <h1 className="h2">
             Para <span className="accent">{recipient.name}</span>
           </h1>
-          <p className="muted">{recipient.role}</p>
+          {recipient.role && <p className="muted">{recipient.role}</p>}
         </div>
       </header>
       <div className="creator-body">
