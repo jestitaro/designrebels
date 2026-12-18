@@ -3915,3 +3915,19 @@ a.jrow:hover {
 }
 
 .hero-title .char.is-accent { color: var(--violet); }
+
+/* Contraseña con botón mostrar/ocultar */
+.pass-wrap { position: relative; display: block; }
+.pass-wrap input { width: 100%; padding-right: 52px; }
+.pass-eye {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+  color: var(--muted); background: transparent; border: 0; cursor: pointer;
+}
+.pass-eye:hover { background: rgba(112, 37, 224, 0.08); color: var(--navy); }
+.pass-eye:focus-visible { outline: 2px solid var(--violet); outline-offset: 1px; }
+.identify .field input { width: 100%; box-sizing: border-box; }
+@media (max-width: 560px) {
+  .identify-actions { flex-direction: column-reverse; align-items: stretch; gap: 10px; }
+  .identify-actions .btn { width: 100%; justify-content: center; margin: 0; }
+}

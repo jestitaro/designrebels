@@ -112,6 +112,7 @@ function Identify({ onDone }) {
   const [hasPass, setHasPass] = useState(false);
   const [pass, setPass] = useState('');
   const [pass2, setPass2] = useState('');
+  const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const person = participants.find((p) => p.id === pid);
@@ -169,12 +170,13 @@ function Identify({ onDone }) {
           <p className="lead">
             {hasPass
               ? 'Poné la contraseña que creaste la primera vez.'
-              : 'Inventá una contraseña para que nadie entre con tu nombre. Que sea simple y que NO sea una que uses en otro lado: algo como arbolito2026 alcanza.'}
+              : 'Inventá una contraseña simple que no uses en ningún otro lado: es solo para esta landing, para que nadie entre con tu nombre.'}
           </p>
           <label className="field">
             <span>Contraseña</span>
+            <span className="pass-wrap">
             <input
-              type="password"
+              type={show ? 'text' : 'password'}
               value={pass}
               onChange={(e) => setPass(e.target.value)}
               autoComplete={hasPass ? 'current-password' : 'new-password'}
@@ -182,11 +184,15 @@ function Identify({ onDone }) {
               aria-invalid={!!err}
               aria-describedby={err ? 'pass-err' : undefined}
             />
+            <button type="button" className="pass-eye" onClick={() => setShow((v) => !v)} aria-pressed={show} aria-label={show ? 'Ocultar contraseña' : 'Mostrar contraseña'} title={show ? 'Ocultar contraseña' : 'Mostrar contraseña'}>
+              <Icon name={show ? 'eyeOff' : 'eye'} size={20} />
+            </button>
+            </span>
           </label>
           {!hasPass && (
             <label className="field">
               <span>Repetila</span>
-              <input type="password" value={pass2} onChange={(e) => setPass2(e.target.value)} autoComplete="new-password" />
+              <input type={show ? 'text' : 'password'} value={pass2} onChange={(e) => setPass2(e.target.value)} autoComplete="new-password" />
             </label>
           )}
           {hasPass && <p className="muted small">¿No te la acordás? Pedile a Jésica que te la resetee.</p>}
