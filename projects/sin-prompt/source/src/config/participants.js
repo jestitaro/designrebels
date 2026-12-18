@@ -32,10 +32,10 @@ export const PARTICIPANTS = [
   { id: 'qs-eugenio-balbastro', name: 'Eugenio Balbastro Fages', role: '', roleKey: '' },
   { id: 'qs-lucrecia-moralejo', name: 'Lucrecia Moralejo', role: '', roleKey: '' },
   { id: 'qs-mariana-azua', name: 'Mariana Azúa', role: '', roleKey: '' },
-  // Sumados después del sorteo (late): se escriben entre ellos para no
-  // cambiarle el destino a nadie que ya lo descubrió.
-  { id: 'qs-ciro-cerruti', name: 'Ciro Cerruti', role: '', roleKey: '', late: true },
-  { id: 'qs-guillermo-de-mitri', name: 'Guillermo De Mitri', role: '', roleKey: '', late: true },
+  // Sumados después del sorteo (late): cada uno entra a la rueda después de
+  // `after`, que pasa a escribirle a él. Julieta → Guillermo → Mayra → Ciro → Sebastián.
+  { id: 'qs-guillermo-de-mitri', name: 'Guillermo De Mitri', role: '', roleKey: '', late: true, after: 'qs-julieta-piccioni' },
+  { id: 'qs-ciro-cerruti', name: 'Ciro Cerruti', role: '', roleKey: '', late: true, after: 'qs-mayra-milanesio' },
 ];
 
 // Quien ve el seguimiento del destino (quién recibió y quién no).
