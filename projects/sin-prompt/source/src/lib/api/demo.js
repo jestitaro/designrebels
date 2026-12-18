@@ -4,7 +4,7 @@
 // Lo compartido (Postales públicas y ranking) va a Supabase si está
 // configurado (config/backend.js); el servidor valida el código personal y
 // mide el tiempo del juego (ver supabase/schema.sql).
-import { PARTICIPANTS, DEMO_ASSIGNMENT_SEED } from '../../config/participants.js';
+import { PARTICIPANTS, DEMO_ASSIGNMENT_SEED, ADMIN_ID } from '../../config/participants.js';
 import { buildAssignments } from '../assign.js';
 import { POSTCARDS } from '../../config/postcards.js';
 import { HAS_REMOTE, rpc } from './remote.js';
@@ -34,10 +34,11 @@ function save() {
   }
 }
 
-const assignments = buildAssignments(
-  PARTICIPANTS.map((p) => p.id),
-  DEMO_ASSIGNMENT_SEED,
-);
+// El sorteo original queda fijo; los que se suman tarde arman su propio ciclo.
+const assignments = {
+  ...buildAssignments(PARTICIPANTS.filter((p) => !p.late).map((p) => p.id), DEMO_ASSIGNMENT_SEED),
+  ...buildAssignments(PARTICIPANTS.filter((p) => p.late).map((p) => p.id), DEMO_ASSIGNMENT_SEED),
+};
 const byId = (id) => PARTICIPANTS.find((p) => p.id === id);
 
 // ── Helpers de forma ────────────────────────────────────────────────────────
@@ -78,6 +79,20 @@ async function remote(fn, args = {}, withCode = true) {
   }
 }
 
+/** Avisa al servidor si ya hizo (o borró) su saludo del destino: solo eso, sin contenido. */
+async function syncDestino() {
+  if (!HAS_REMOTE || !db.meId || !db.token) return;
+  const done = db.messages.some((m) => m.senderId === db.meId && m.slot === 'destino');
+  if (db.destinoSynced?.[db.meId] === done) return;
+  try {
+    await remote('set_destino_done', { p_done: done });
+    db.destinoSynced = { ...db.destinoSynced, [db.meId]: done };
+    save();
+  } catch {
+    /* es solo para el seguimiento: no frena a nadie */
+  }
+}
+
 function requireMe() {
   if (!db.meId) throw new ApiError('Primero decinos quién sos.', 'auth');
   return db.meId;
@@ -100,6 +115,7 @@ export const demoApi = {
   },
 
   async getSession() {
+    syncDestino();
     return db.meId ? { participant: byId(db.meId) } : null;
   },
 
@@ -119,6 +135,7 @@ export const demoApi = {
     }
     db.meId = pid;
     save();
+    syncDestino();
     return { participant: byId(pid) };
   },
 
@@ -187,6 +204,7 @@ export const demoApi = {
     }
     const msg = {
       id: remoteId || uid(),
+      remoteId,
       slot,
       senderId: me,
       recipientId: recipientId || null,
@@ -201,7 +219,68 @@ export const demoApi = {
     };
     db.messages.push(msg);
     save();
+    if (slot === 'destino') await syncDestino();
     return publicShape(msg);
+  },
+
+  /** Compartir en Postales o volver a dejarla privada. Solo las propias. */
+  async setVisibility(id, isPublic) {
+    const me = requireMe();
+    const m = db.messages.find((x) => x.id === id && x.senderId === me);
+    if (!m) throw new ApiError('Esa postal no es tuya.');
+    const was = m.visibility === 'public';
+    if (was === isPublic) return publicShape(m);
+    if (HAS_REMOTE) {
+      if (isPublic) {
+        m.remoteId = await remote('publish_postcard', {
+          p_slot: m.slot,
+          p_recipient_id: m.recipientId || null,
+          p_recipient_name: m.recipientId ? null : m.recipientName,
+          p_recipient_role: m.recipientId ? null : m.recipientRole || '',
+          p_kind: m.kind,
+          p_design_id: m.kind === 'design' ? m.designId : null,
+          p_drawing: m.kind === 'drawing' ? m.drawing : null,
+          p_body: m.body,
+        });
+      } else {
+        await remote('unpublish_postcard', { p_id: m.remoteId || m.id });
+        m.remoteId = null;
+      }
+    }
+    m.visibility = isPublic ? 'public' : 'private';
+    save();
+    return publicShape(m);
+  },
+
+  /** Borra una postal propia (y la saca de Postales si estaba compartida). */
+  async deletePostcard(id) {
+    const me = requireMe();
+    const m = db.messages.find((x) => x.id === id && x.senderId === me);
+    if (!m) throw new ApiError('Esa postal no es tuya.');
+    if (HAS_REMOTE && m.visibility === 'public') await remote('unpublish_postcard', { p_id: m.remoteId || m.id });
+    db.messages = db.messages.filter((x) => x !== m);
+    delete db.read[id];
+    save();
+    if (m.slot === 'destino') await syncDestino();
+  },
+
+  /** Solo Jésica: a quién le toca cada uno y quién ya hizo su saludo del destino. */
+  async getDestinoStatus() {
+    const me = requireMe();
+    if (me !== ADMIN_ID) throw new ApiError('Esto lo ve solo Jésica.');
+    let done = new Map();
+    if (HAS_REMOTE) {
+      const rows = await remote('destino_status');
+      done = new Map(rows.map((r) => [r.participant_id, r.done_at]));
+    } else {
+      db.messages.filter((m) => m.slot === 'destino').forEach((m) => done.set(m.senderId, m.createdAt));
+    }
+    return PARTICIPANTS.map((p) => ({
+      giver: p,
+      receiver: byId(assignments[p.id]),
+      done: done.has(p.id),
+      at: done.get(p.id) || null,
+    }));
   },
 
   async getTree() {

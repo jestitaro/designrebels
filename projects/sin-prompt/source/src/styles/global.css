@@ -3182,6 +3182,59 @@ a.jrow:hover {
 .dialog.viewer .postcard {
   max-width: 100%;
 }
+/* Gestionar una postal propia: compartir/ocultar y eliminar */
+.manage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.manage-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.manage-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.manage-confirm {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+.manage-confirm p {
+  margin: 0;
+  color: var(--muted);
+}
+.manage-confirm strong {
+  color: var(--ink);
+}
+.btn-text-danger {
+  background: transparent;
+  color: var(--danger);
+  border-color: transparent;
+}
+.btn-text-danger:hover:not(:disabled) {
+  background: rgba(196, 33, 74, 0.08);
+}
+@media (max-width: 560px) {
+  .manage-row,
+  .manage-row .btn {
+    width: 100%;
+  }
+  .manage-row .btn {
+    justify-content: center;
+  }
+}
 
 /* ═══ Recibidas ══════════════════════════════════════════════════════════ */
 .mailbox-head {
@@ -3993,4 +4046,80 @@ a.jrow:hover {
   .draw-actions .row { display: flex; width: 100%; gap: 8px; }
   .draw-actions .row .btn { flex: 0 0 auto; }
   .draw-actions .row .btn-primary { flex: 1; justify-content: center; }
+}
+
+/* ═══ Seguimiento del destino (solo Jésica) ═══════════════════════════════ */
+.control-head {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  margin-bottom: 40px;
+}
+.control-head .lead {
+  max-width: 60ch;
+  margin: 0;
+}
+.control-sub {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 32px 0 12px;
+}
+.control-sub span {
+  font-size: 0.8rem;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  color: var(--muted);
+}
+.control-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 10px;
+}
+.control-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+.control-row.is-pending {
+  border-color: rgba(196, 33, 74, 0.35);
+}
+.control-who {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.control-who span {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.control-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: var(--danger);
+  background: rgba(196, 33, 74, 0.08);
+}
+.control-badge.is-done {
+  color: #1d7a4c;
+  background: rgba(29, 122, 76, 0.1);
+}
+.control-empty {
+  color: var(--muted);
 }

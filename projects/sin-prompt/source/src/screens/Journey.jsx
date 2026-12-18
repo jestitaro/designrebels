@@ -11,9 +11,41 @@ import { DownloadOptions } from './Creator.jsx';
 
 /** Mis saludos: todas las postales que hice y una para empezar otra. */
 export default function Journey() {
-  const { me, assignment, progress, messages } = useStore();
+  const { me, assignment, progress, messages, setVisibility, deletePostcard, toast } = useStore();
   const [view, setView] = useState(null);
   const [flip, setFlip] = useState(false);
+  const [busy, setBusy] = useState(null);
+  const [askDelete, setAskDelete] = useState(false);
+  const open = (m) => { setFlip(false); setAskDelete(false); setView(m); };
+  const close = () => { if (!busy) setView(null); };
+
+  const toggleShare = async () => {
+    const toPublic = view.visibility !== 'public';
+    setBusy('share');
+    try {
+      const m = await setVisibility(view.id, toPublic);
+      setView(m);
+      toast(toPublic ? 'Listo, ahora se ve en Postales.' : 'Listo, ya no se ve en Postales.', 'success');
+    } catch (e) {
+      toast(e.message || 'No pudimos cambiarla. Probá de nuevo.', 'error');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const remove = async () => {
+    setBusy('delete');
+    try {
+      await deletePostcard(view.id);
+      setView(null);
+      toast('Postal eliminada.', 'success');
+    } catch (e) {
+      toast(e.message || 'No pudimos eliminarla. Probá de nuevo.', 'error');
+    } finally {
+      setBusy(null);
+      setAskDelete(false);
+    }
+  };
   const sent = [...messages.sent].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   return (
@@ -44,7 +76,7 @@ export default function Journey() {
         </li>
         {sent.map((m, i) => (
           <motion.li key={m.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.04 * i }}>
-            <button type="button" className="sent-card" onClick={() => { setFlip(false); setView(m); }}>
+            <button type="button" className="sent-card" onClick={() => open(m)}>
               <PostcardArt designId={m.designId} drawing={m.drawing} />
               <span className="sent-meta">
                 <strong>Para {m.recipient?.name}</strong>
@@ -58,15 +90,41 @@ export default function Journey() {
         ))}
       </ul>
 
-      <Dialog open={!!view} onClose={() => setView(null)} labelledBy="sent-view" wide className="viewer">
+      <Dialog open={!!view} onClose={close} labelledBy="sent-view" wide className="viewer">
         {view && (
           <>
             <h2 id="sent-view" className="sr-only">Postal para {view.recipient?.name}</h2>
             <Postcard designId={view.designId} drawing={view.drawing} body={view.body} senderName={me.name} recipientName={view.recipient?.name} recipientRole={view.recipient?.role} flipped={flip} onFlip={() => setFlip((f) => !f)} />
             <DownloadOptions msg={{ ...view, sender: view.sender || me }} compact />
+            <div className="manage" aria-live="polite">
+              {askDelete ? (
+                <div className="manage-confirm" role="group" aria-label="Confirmar eliminación">
+                  <p><strong>¿Eliminar esta postal?</strong> {view.visibility === 'public' ? 'También desaparece de Postales. ' : ''}No se puede deshacer.</p>
+                  <div className="manage-row">
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => setAskDelete(false)} disabled={!!busy} autoFocus>Cancelar</button>
+                    <button type="button" className="btn btn-danger btn-sm" onClick={remove} disabled={!!busy}>{busy === 'delete' ? 'Eliminando…' : 'Sí, eliminar'}</button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <span className="manage-status">
+                    <Icon name={view.visibility === 'public' ? 'globe' : 'lock'} size={16} />
+                    {view.visibility === 'public' ? 'Compartida en Postales' : 'Solo para ustedes'}
+                  </span>
+                  <div className="manage-row">
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={toggleShare} disabled={!!busy}>
+                      {busy === 'share' ? 'Guardando…' : view.visibility === 'public' ? 'Dejar de compartir' : 'Compartir en Postales'}
+                    </button>
+                    <button type="button" className="btn btn-text-danger btn-sm" onClick={() => setAskDelete(true)} disabled={!!busy}>
+                      <Icon name="trash" size={16} /> Eliminar
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
             <div className="dialog-actions">
               <button type="button" className="btn btn-ghost" onClick={() => setFlip((f) => !f)}><Icon name="flip" /> Dar vuelta</button>
-              <button type="button" className="btn btn-primary" onClick={() => setView(null)} data-autofocus>Cerrar</button>
+              <button type="button" className="btn btn-primary" onClick={close} data-autofocus>Cerrar</button>
             </div>
           </>
         )}

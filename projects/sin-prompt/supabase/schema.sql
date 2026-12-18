@@ -15,6 +15,9 @@
 create extension if not exists pgcrypto with schema extensions;
 
 drop function if exists public.publish_postcard(text, text, text, text, text, text, text, text, text);
+drop function if exists public.unpublish_postcard(text, uuid);
+drop function if exists public.set_destino_done(text, boolean);
+drop function if exists public.destino_status(text);
 drop function if exists public.start_game(text);
 drop function if exists public.finish_game(text, uuid);
 drop function if exists public.gallery(int);
@@ -22,7 +25,7 @@ drop function if exists public.leaderboard();
 drop function if exists public._who(text);
 drop function if exists public.has_password(text);
 drop function if exists public.login(text, text);
-drop table if exists public.postcards, public.game_runs, public.scores, public.access_codes,
+drop table if exists public.destino_done, public.postcards, public.game_runs, public.scores, public.access_codes,
   public.sessions, public.login_failures, public.credentials, public.participants cascade;
 
 create table public.participants (id text primary key);
@@ -154,6 +157,16 @@ begin
   return new_id;
 end $$;
 
+-- Saca una postal de Postales. Solo la borra si es de quien la pide.
+create function public.unpublish_postcard(p_token text, p_id uuid) returns boolean
+language plpgsql volatile security definer set search_path = public, extensions as $$
+declare me text := _who(p_token); n int;
+begin
+  delete from postcards where id = p_id and sender_id = me;
+  get diagnostics n = row_count;
+  return n > 0;
+end $$;
+
 create function public.gallery(p_limit int default 200) returns table (
   id uuid, sender_id text, slot text, recipient_id text, recipient_name text, recipient_role text,
   kind text, design_id text, drawing text, body text, created_at timestamptz
@@ -195,9 +208,10 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 revoke all on function public.login(text, text), public.publish_postcard(text, text, text, text, text, text, text, text, text),
-  public.start_game(text), public.finish_game(text, uuid) from public;
+  public.unpublish_postcard(text, uuid), public.start_game(text), public.finish_game(text, uuid) from public;
 grant execute on function public.has_password(text), public.login(text, text) to anon;
 grant execute on function public.publish_postcard(text, text, text, text, text, text, text, text, text) to anon;
+grant execute on function public.unpublish_postcard(text, uuid) to anon;
 grant execute on function public.gallery(int), public.leaderboard() to anon;
 grant execute on function public.start_game(text), public.finish_game(text, uuid) to anon;
 
@@ -221,5 +235,46 @@ insert into public.participants (id) values
   ('qs-mayra-milanesio'),
   ('qs-eugenio-balbastro'),
   ('qs-lucrecia-moralejo'),
-  ('qs-mariana-azua')
+  ('qs-mariana-azua'),
+  ('qs-ciro-cerruti'),
+  ('qs-guillermo-de-mitri')
 on conflict do nothing;
+
+-- ── Seguimiento del destino ─────────────────────────────────────────────────
+-- Solo guarda QUIÉN ya hizo su saludo del destino (nada del contenido).
+create table if not exists public.destino_done (
+  participant_id text primary key references public.participants(id) on delete cascade,
+  done_at timestamptz not null default now()
+);
+alter table public.destino_done enable row level security;
+revoke all on public.destino_done from public, anon, authenticated;
+
+-- Los que ya compartieron su postal del destino cuentan como hechos.
+insert into public.destino_done (participant_id, done_at)
+select sender_id, min(created_at) from public.postcards where slot = 'destino' group by sender_id
+on conflict do nothing;
+
+create or replace function public.set_destino_done(p_token text, p_done boolean) returns void
+language plpgsql volatile security definer set search_path = public, extensions as $$
+declare me text := _who(p_token);
+begin
+  if p_done then
+    insert into destino_done (participant_id) values (me) on conflict do nothing;
+  else
+    delete from destino_done where participant_id = me;
+  end if;
+end $$;
+
+-- Solo Jésica puede ver el seguimiento.
+create or replace function public.destino_status(p_token text)
+returns table (participant_id text, done_at timestamptz)
+language plpgsql stable security definer set search_path = public, extensions as $$
+begin
+  if _who(p_token) <> 'qs-jesica-titaro' then
+    raise exception 'Esto lo ve solo Jésica.' using errcode = 'P0001';
+  end if;
+  return query select d.participant_id, d.done_at from destino_done d;
+end $$;
+
+revoke all on function public.set_destino_done(text, boolean), public.destino_status(text) from public;
+grant execute on function public.set_destino_done(text, boolean), public.destino_status(text) to anon;
