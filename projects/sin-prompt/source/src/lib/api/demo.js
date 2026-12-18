@@ -1,15 +1,15 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// ADAPTADOR DEMO
-// Todo se guarda en localStorage de ESTE navegador. No se comparte con nadie.
-// Replica las validaciones que en producción hace el servidor (ver
-// supabase/schema.sql) para que la experiencia se comporte igual, pero no
-// reemplaza esa seguridad: en demo cualquiera puede elegir cualquier nombre.
-// ─────────────────────────────────────────────────────────────────────────────
+// ADAPTADOR
+// Lo personal (sesión, borradores, postales privadas) vive en el navegador.
+// Lo compartido (Postales públicas y ranking) va a Supabase si está
+// configurado (config/backend.js); el servidor valida el código personal y
+// mide el tiempo del juego (ver supabase/schema.sql).
 import { PARTICIPANTS, DEMO_ASSIGNMENT_SEED } from '../../config/participants.js';
-import { buildAssignments, seededShuffle } from '../assign.js';
+import { buildAssignments } from '../assign.js';
 import { POSTCARDS } from '../../config/postcards.js';
 import { ACCESS_HASHES } from '../../config/accessCodes.js';
 import { sha256 } from '../sha256.js';
+import { HAS_REMOTE, rpc } from './remote.js';
 
 const KEY = 'sinprompt.local.v3';
 const MIN_BODY = 12;
@@ -25,7 +25,7 @@ function load() {
   } catch {
     /* almacenamiento bloqueado: seguimos en memoria */
   }
-  return { meId: null, messages: [], runs: {}, scores: {}, seededFor: [], seededWorld: false, read: {} };
+  return { meId: null, code: null, messages: [], runs: {}, scores: {}, read: {} };
 }
 let db = load();
 function save() {
@@ -40,87 +40,7 @@ const assignments = buildAssignments(
   PARTICIPANTS.map((p) => p.id),
   DEMO_ASSIGNMENT_SEED,
 );
-const giverOf = (receiverId) => Object.keys(assignments).find((g) => assignments[g] === receiverId);
 const byId = (id) => PARTICIPANTS.find((p) => p.id === id);
-
-// ── Datos de ejemplo ────────────────────────────────────────────────────────
-const SAMPLE_BODIES = [
-  'No sé si te lo dije alguna vez, pero cada vez que algo se rompía un viernes, vos ya lo estabas mirando antes de que yo terminara de escribir el mensaje. Gracias por eso. Y perdón por los viernes.',
-  'Este año aprendí que "lo vemos después", dicho por vos, significa "ya está resuelto". Gracias por la paciencia y por los audios de cuatro minutos que siempre valieron la pena.',
-  'Te debo como tres cafés y una explicación de por qué se cayó staging en marzo. Lo primero te lo pago en enero. Lo segundo, nunca.',
-  'Trabajar con vos hace que los lunes parezcan martes. No es mucho, pero es algo. Felices fiestas.',
-  'Gracias por preguntar "¿y esto para qué le sirve a la gente?" justo cuando todos estábamos enamorados de una idea mala.',
-  'Me salvaste una demo, dos entregas y un mal día. El mal día fue el más importante.',
-  'Que el 2027 te traiga menos urgencias "rapiditas" y más mates largos. Gracias por bancar cada cosa que llegó un jueves a las 17:58.',
-  'Escribo esto sin autocorrector emocional: sos de las personas que hacen que esto se sienta un equipo y no un organigrama.',
-  'Gracias por explicarme lo mismo tres veces sin cambiar la cara. Bueno, la tercera un poquito.',
-  'No tengo una frase linda preparada. Tengo un año entero de cosas que salieron bien porque estabas vos. Con eso alcanza.',
-];
-
-function makeSample({ sender, recipient, slot, i, visibility }) {
-  const roleCards = POSTCARDS.filter((c) => c.roles.includes(byId(recipient)?.roleKey));
-  const pool = roleCards.length ? roleCards : POSTCARDS;
-  const card = pool[i % pool.length];
-  return {
-    id: 'sample-' + uid(),
-    slot,
-    senderId: sender,
-    recipientId: recipient,
-    kind: 'design',
-    designId: card.id,
-    drawing: null,
-    body: SAMPLE_BODIES[i % SAMPLE_BODIES.length],
-    visibility,
-    createdAt: new Date(Date.now() - (i + 2) * 3600e3 * 7).toISOString(),
-    isSample: true,
-  };
-}
-
-function seedWorld(meId) {
-  if (db.seededWorld) return;
-  const others = seededShuffle(
-    PARTICIPANTS.map((p) => p.id).filter((id) => id !== meId),
-    'muestra',
-  );
-  const msgs = [];
-  // 6 saludos "del destino" coherentes con el sorteo (sin que el remitente sea yo).
-  others.slice(0, 6).forEach((sender, i) => {
-    msgs.push(
-      makeSample({ sender, recipient: assignments[sender], slot: 'destino', i, visibility: i % 3 === 2 ? 'private' : 'public' }),
-    );
-  });
-  // 3 saludos elegidos libremente.
-  others.slice(6, 9).forEach((sender, i) => {
-    const recipient = others[(i + 2) % others.length] === sender ? others[0] : others[(i + 2) % others.length];
-    msgs.push(makeSample({ sender, recipient, slot: 'eleccion', i: i + 6, visibility: 'public' }));
-  });
-  db.messages.push(...msgs);
-  // Ranking de ejemplo.
-  const times = [38420, 44910, 47280, 52630, 58100, 63770, 71240];
-  others.slice(2, 9).forEach((pid, i) => {
-    db.scores[pid] = { ms: times[i], isSample: true, at: new Date().toISOString() };
-  });
-  db.seededWorld = true;
-}
-
-function seedReceived(meId) {
-  if (db.seededFor.includes(meId)) return;
-  const already = db.messages.filter((m) => m.recipientId === meId);
-  const needed = Math.max(0, 2 - already.length);
-  const giver = giverOf(meId);
-  const extra = [];
-  if (needed > 0 && !db.messages.some((m) => m.senderId === giver && m.slot === 'destino')) {
-    extra.push(makeSample({ sender: giver, recipient: meId, slot: 'destino', i: 7, visibility: 'private' }));
-  }
-  if (needed - extra.length > 0) {
-    const sender = PARTICIPANTS.map((p) => p.id).find(
-      (id) => id !== meId && id !== giver && !db.messages.some((m) => m.senderId === id && m.slot === 'eleccion'),
-    );
-    if (sender) extra.push(makeSample({ sender, recipient: meId, slot: 'eleccion', i: 9, visibility: 'public' }));
-  }
-  db.messages.push(...extra);
-  db.seededFor.push(meId);
-}
 
 // ── Helpers de forma ────────────────────────────────────────────────────────
 const publicShape = (m) => ({
@@ -129,6 +49,31 @@ const publicShape = (m) => ({
   // destinatario del equipo, o uno libre (p. ej. un cliente)
   recipient: byId(m.recipientId) || { id: null, name: m.recipientName, role: m.recipientRole || '' },
 });
+
+const remoteShape = (r) => ({
+  id: r.id,
+  slot: r.slot,
+  senderId: r.sender_id,
+  recipientId: r.recipient_id,
+  sender: byId(r.sender_id),
+  recipient: byId(r.recipient_id) || { id: null, name: r.recipient_name, role: r.recipient_role || '' },
+  kind: r.kind,
+  designId: r.design_id,
+  drawing: r.drawing,
+  body: r.body,
+  visibility: 'public',
+  createdAt: r.created_at,
+});
+
+/** Llama al servidor con el código de la sesión; traduce errores a ApiError. */
+async function remote(fn, args = {}, withCode = true) {
+  if (withCode && !db.code) throw new ApiError('Volvé a entrar con tu link personal.', 'auth');
+  try {
+    return await rpc(fn, withCode ? { p_code: db.code, ...args } : args);
+  } catch (e) {
+    throw new ApiError(e.message);
+  }
+}
 
 function requireMe() {
   if (!db.meId) throw new ApiError('Primero decinos quién sos.', 'auth');
@@ -163,12 +108,14 @@ export const demoApi = {
     const pid = Object.keys(ACCESS_HASHES).find((id) => ACCESS_HASHES[id] === h);
     if (!pid || !byId(pid)) throw new ApiError('Ese código no es válido. Revisá el link que te mandaron.');
     db.meId = pid;
+    db.code = clean;
     save();
     return { participant: byId(pid) };
   },
 
   async signOut() {
     db.meId = null;
+    db.code = null;
     save();
   },
 
@@ -215,8 +162,22 @@ export const demoApi = {
     if (text.length > MAX_BODY) throw new ApiError(`Máximo ${MAX_BODY} caracteres.`);
     if (kind === 'drawing' && !drawing) throw new ApiError('Falta el dibujo.');
     if (kind === 'design' && !POSTCARDS.some((c) => c.id === designId)) throw new ApiError('Elegí una postal.');
+    const isPublic = visibility === 'public';
+    let remoteId = null;
+    if (isPublic && HAS_REMOTE) {
+      remoteId = await remote('publish_postcard', {
+        p_slot: slot,
+        p_recipient_id: recipientId || null,
+        p_recipient_name: recipientId ? null : recipientName.trim(),
+        p_recipient_role: recipientId ? null : (recipientRole || '').trim(),
+        p_kind: kind,
+        p_design_id: kind === 'design' ? designId : null,
+        p_drawing: kind === 'drawing' ? drawing : null,
+        p_body: text,
+      });
+    }
     const msg = {
-      id: uid(),
+      id: remoteId || uid(),
       slot,
       senderId: me,
       recipientId: recipientId || null,
@@ -226,9 +187,8 @@ export const demoApi = {
       designId: kind === 'design' ? designId : null,
       drawing: kind === 'drawing' ? drawing : null,
       body: text,
-      visibility: visibility === 'public' ? 'public' : 'private',
+      visibility: isPublic ? 'public' : 'private',
       createdAt: new Date().toISOString(),
-      isSample: false,
     };
     db.messages.push(msg);
     save();
@@ -248,12 +208,12 @@ export const demoApi = {
         from: m.visibility === 'public' ? byId(m.senderId)?.name : null,
         to: m.visibility === 'public' ? byId(m.recipientId)?.name : null,
         mine: m.senderId === db.meId,
-        isSample: m.isSample,
       }));
     return { total, placed: pieces.length, pieces };
   },
 
   async getGallery() {
+    if (HAS_REMOTE) return (await remote('gallery', { p_limit: 300 }, false)).map(remoteShape);
     await delay(150);
     return db.messages
       .filter((m) => m.visibility === 'public')
@@ -263,6 +223,7 @@ export const demoApi = {
 
   async startGame() {
     const me = requireMe();
+    if (HAS_REMOTE) return { runId: await remote('start_game') };
     const runId = uid();
     db.runs = { [runId]: { pid: me, startedAt: Date.now() } };
     save();
@@ -271,24 +232,35 @@ export const demoApi = {
 
   async finishGame(runId) {
     const me = requireMe();
-    const run = db.runs?.[runId];
-    if (!run || run.pid !== me) throw new ApiError('Esta partida no es válida. Probá de nuevo.');
-    const ms = Date.now() - run.startedAt;
-    delete db.runs[runId];
-    if (ms < 8000) throw new ApiError('Eso fue demasiado rápido para ser humano.');
-    const prev = db.scores[me];
-    const improved = !prev || prev.isSample || ms < prev.ms;
-    if (improved) db.scores[me] = { ms, isSample: false, at: new Date().toISOString() };
-    save();
+    let ms, best, improved;
+    if (HAS_REMOTE) {
+      const [r] = await remote('finish_game', { p_run: runId });
+      ({ ms, best, improved } = r);
+    } else {
+      const run = db.runs?.[runId];
+      if (!run || run.pid !== me) throw new ApiError('Esta partida no es válida. Probá de nuevo.');
+      ms = Date.now() - run.startedAt;
+      delete db.runs[runId];
+      if (ms < 8000) throw new ApiError('Eso fue demasiado rápido para ser humano.');
+      const prev = db.scores[me];
+      improved = !prev || ms < prev.ms;
+      if (improved) db.scores[me] = { ms, at: new Date().toISOString() };
+      best = db.scores[me].ms;
+      save();
+    }
     const board = await this.getLeaderboard();
     const rank = board.findIndex((r) => r.participant.id === me) + 1;
-    return { ms, best: db.scores[me].ms, improved, rank, total: board.length };
+    return { ms, best, improved, rank, total: board.length };
   },
 
   async getLeaderboard() {
+    if (HAS_REMOTE) {
+      const rows = await remote('leaderboard', {}, false);
+      return rows.map((r) => ({ participant: byId(r.participant_id), ms: r.best_ms })).filter((r) => r.participant);
+    }
     await delay(100);
     return Object.entries(db.scores)
-      .map(([pid, s]) => ({ participant: byId(pid), ms: s.ms, isSample: s.isSample }))
+      .map(([pid, s]) => ({ participant: byId(pid), ms: s.ms }))
       .filter((r) => r.participant)
       .sort((a, b) => a.ms - b.ms);
   },

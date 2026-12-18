@@ -28,6 +28,17 @@ writeFileSync(
   `// Hash SHA-256 del código de acceso de cada persona (generado por scripts/gen-codes.mjs).\n// Los códigos en sí NO están en el repo.\nexport const ACCESS_HASHES = ${JSON.stringify(hashes, null, 2)};\n`,
 );
 writeFileSync(
+  new URL('../../supabase/codes.sql', import.meta.url),
+  [
+    '-- Generado por source/scripts/gen-codes.mjs. Solo hashes: los códigos no están acá.',
+    '-- Correr después de schema.sql. Reemplaza los códigos anteriores.',
+    'insert into public.access_codes (participant_id, code_hash) values',
+    Object.entries(hashes).map(([id, h]) => `  ('${id}', '${h}')`).join(',\n'),
+    'on conflict (participant_id) do update set code_hash = excluded.code_hash;',
+    '',
+  ].join('\n'),
+);
+writeFileSync(
   out,
   ['# Links personales · Hágalo usted mismo', '', 'PRIVADO: no subir ni compartir en canales públicos. Cada link identifica a una persona.', '', '| Persona | Link | Código |', '|---|---|---|', ...rows.map(({ p, c }) => `| ${p.name} | ${base}#/entrar?k=${c} | \`${c}\` |`), ''].join('\n'),
 );

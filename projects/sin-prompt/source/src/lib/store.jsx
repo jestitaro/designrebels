@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { getApi, IS_DEMO } from './api/index.js';
+import { getApi, HAS_REMOTE } from './api/index.js';
 
 const Ctx = createContext(null);
 
@@ -102,7 +102,7 @@ export function StoreProvider({ children }) {
   const unread = messages.received.filter((m) => !m.read).length;
 
   const value = {
-    api, ready, isDemo: IS_DEMO, me, participants, assignment, messages, tree, progress, unread,
+    api, ready, shared: HAS_REMOTE, me, participants, assignment, messages, tree, progress, unread,
     toasts, toast, lastPiece, setLastPiece,
     signInWithCode, signOut, sendPostcard, markRead, refreshMine, refreshTree,
   };

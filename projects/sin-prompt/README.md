@@ -16,7 +16,7 @@ Regenerar invalida todos los links anteriores. Es una barrera razonable para un 
 
 ## Datos
 
-Sin backend, todo (postales, Postales compartidas, ranking) vive en el `localStorage` de cada navegador: nada se comparte entre personas. Para que Postales y el ranking sean colectivos hay que conectar Supabase (`supabase/schema.sql`, adaptador `source/src/lib/api/supabase.js`, sin probar y todavía sin el saludo libre).
+Lo personal (sesión, borradores, Mis saludos, postales privadas) vive en el navegador. Lo compartido (Postales publicadas y ranking del juego) va a Supabase cuando `source/src/config/backend.js` tiene URL y clave `anon`; sin eso, todo queda local. Detalle y puesta en marcha en `supabase/README.md`.
 
 ## Recorrido
 

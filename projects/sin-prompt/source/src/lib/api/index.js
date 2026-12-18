@@ -1,20 +1,9 @@
 import { demoApi } from './demo.js';
 
-const URL = import.meta.env.VITE_SUPABASE_URL;
-const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
-
-let apiPromise;
-
-/** Devuelve el adaptador activo: Supabase si está configurado, demo si no. */
+/** Un solo adaptador: lo personal en el navegador, lo compartido en Supabase (si está configurado). */
 export function getApi() {
-  if (!apiPromise) {
-    apiPromise =
-      URL && KEY
-        ? import('./supabase.js').then((m) => m.createSupabaseApi(URL, KEY))
-        : Promise.resolve(demoApi);
-  }
-  return apiPromise;
+  return Promise.resolve(demoApi);
 }
 
-export const IS_DEMO = !(URL && KEY);
+export { HAS_REMOTE } from './remote.js';
 export { ApiError } from './demo.js';
