@@ -3931,3 +3931,17 @@ a.jrow:hover {
   .identify-actions { flex-direction: column-reverse; align-items: stretch; gap: 10px; }
   .identify-actions .btn { width: 100%; justify-content: center; margin: 0; }
 }
+
+/* Nombre del destino: se achica según el largo para no cortarse */
+.reel { height: auto; min-height: 0; }
+.reel .reel-track li,
+.reel .reel-final {
+  font-size: min(clamp(2.8rem, 9vw, 8.5rem), calc((100vw - 40px) * 1.8 / var(--len, 12)));
+  height: 1.25em;
+}
+.reel .reel-track { height: 1.25em; }
+/* Ingresar: el botón fijo solo en la lista de nombres; con la contraseña va en el flujo */
+@media (max-width: 860px) {
+  .identify-actions.is-flow { position: static; }
+}
+.identify-actions.is-flow { margin-top: 28px; }
