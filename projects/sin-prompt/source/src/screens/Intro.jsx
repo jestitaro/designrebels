@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useStore } from '../lib/store.jsx';
 import { navigate } from '../lib/router.js';
 import { firstName } from '../config/participants.js';
@@ -223,9 +223,8 @@ export default function Intro({ gateMessage, openIdentify }) {
       return false;
     }
   }, []);
-  const [stage, setStage] = useState(reduce || seen || gateMessage || openIdentify ? 'ready' : 'prompt');
-  const [identify, setIdentify] = useState(!!gateMessage || !!openIdentify);
-  const panelRef = useRef(null);
+  const [stage, setStage] = useState(reduce || seen ? 'ready' : 'prompt');
+  const loginScreen = !me && (!!gateMessage || !!openIdentify);
 
   const finishIntro = () => {
     try {
@@ -237,19 +236,32 @@ export default function Intro({ gateMessage, openIdentify }) {
   };
 
   useEffect(() => {
-    if (openIdentify) setTimeout(() => panelRef.current?.scrollIntoView({ behavior: 'auto', block: 'start' }), 350);
-  }, [openIdentify]);
+    if (loginScreen) window.scrollTo(0, 0);
+  }, [loginScreen]);
 
   const nextStep = () => (!progress.destino ? '/destino' : '/recorrido');
 
-  const start = () => {
-    if (me) navigate(nextStep());
-    else {
-      setIdentify(true);
-      setTimeout(() => panelRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }), 50);
-    }
-  };
+  const start = () => navigate(me ? nextStep() : '/ingresar');
 
+  // Ingresar: pantalla propia, sin el hero ni scroll.
+  if (loginScreen) {
+    return (
+      <section className="login-screen wrap" aria-label="Ingresar">
+        <motion.div initial={reduce ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}>
+          <a href="#/" className="login-back" onClick={(e) => { e.preventDefault(); navigate('/'); }}>
+            <Icon name="back" size={18} /> Volver
+          </a>
+          {gateMessage && <p className="gate-note" role="status">{gateMessage}</p>}
+          <Identify
+            onDone={() => {
+              // Si venía de una sección protegida, la guarda se levanta sola.
+              if (!gateMessage) navigate(nextStep());
+            }}
+          />
+        </motion.div>
+      </section>
+    );
+  }
 
   return (
     <section className="hero" aria-labelledby="hero-h">
@@ -279,7 +291,6 @@ export default function Intro({ gateMessage, openIdentify }) {
                 <li><strong>Ganas</strong> de hacer reír a alguien. O no.</li>
               </ul>
               <p className="recipe-go">Manos a la obra.</p>
-              {gateMessage && <p className="gate-note" role="status">{gateMessage}</p>}
               <div className="hero-cta">
                 <button type="button" className="btn btn-primary btn-lg" onClick={start}>
                   {me ? `Seguir, ${firstName(me.name)}` : 'Empezar'}
@@ -296,18 +307,6 @@ export default function Intro({ gateMessage, openIdentify }) {
         </div>
       )}
 
-      <AnimatePresence>
-        {identify && !me && stage === 'ready' && (
-          <motion.div ref={panelRef} className="identify-wrap wrap" initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}>
-            <Identify
-              onDone={() => {
-                // Si venía de una sección protegida, la guarda se levanta sola.
-                if (!gateMessage) navigate(nextStep());
-              }}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
     </section>
   );
 }
