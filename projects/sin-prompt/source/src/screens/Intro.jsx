@@ -199,7 +199,7 @@ function Identify({ onDone }) {
         </>
       )}
       {err && <p id="pass-err" className="field-error" role="alert">{err}</p>}
-      <div className="identify-actions">
+      <div className={`identify-actions ${step === 'pass' ? 'is-flow' : ''}`}>
         {step === 'pass' && (
           <button type="button" className="btn btn-ghost" onClick={() => { setStep('who'); setErr(''); }}>
             No soy {firstName(person?.name || '')}

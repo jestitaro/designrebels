@@ -12,7 +12,7 @@ const CW = 1200; // lado de la postal en px (3:2)
 const CH = 800;
 export const RED = '#C8102E';
 export const GREETING = 'Felices fiestas';
-export const GREETING_SUB = 'y que lo que viene lo escribamos a mano.';
+export const GREETING_SUB = 'Y que el 2027 lo escribamos juntos, a mano.';
 
 const slug = (s = '') =>
   s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
