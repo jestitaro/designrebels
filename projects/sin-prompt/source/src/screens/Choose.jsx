@@ -35,7 +35,7 @@ export default function Choose() {
           <button type="button" role="radio" aria-checked={mode === 'equipo'} onClick={() => setMode('equipo')}>Alguien del equipo</button>
           <button type="button" role="radio" aria-checked={mode === 'libre'} onClick={() => setMode('libre')}>Otra persona</button>
         </div>
-        <button type="button" className="btn btn-primary btn-lg choose-go" disabled={!ready} onClick={go}>
+        <button type="button" className={`btn btn-primary btn-lg choose-go ${ready ? "is-ready" : ""}`} disabled={!ready} onClick={go}>
           {label ? `Crear saludo para ${label}` : mode === 'equipo' ? 'Elegí a alguien' : 'Escribí el nombre'}
           <Icon name="arrow" />
         </button>
