@@ -91,6 +91,14 @@ const visibleOps = (ops) => {
 export default function DrawEditor({ initial, onDone, onBack, recipientName }) {
   const canvasRef = useRef(null);
   const wrapRef = useRef(null);
+  const drawRef = useRef(null);
+  // Mobile: acomodar la pantalla para que idea, lienzo y herramientas entren sin scrollear
+  // (scrollear sobre el lienzo dibuja).
+  useEffect(() => {
+    if (!window.matchMedia('(max-width: 720px)').matches) return;
+    const t = setTimeout(() => drawRef.current?.scrollIntoView({ behavior: 'auto', block: 'start' }), 400);
+    return () => clearTimeout(t);
+  }, []);
   const [ops, setOps] = useState(initial?.ops || []);
   const [redo, setRedo] = useState([]);
   const [tool, setTool] = useState('pen');
@@ -225,7 +233,10 @@ export default function DrawEditor({ initial, onDone, onBack, recipientName }) {
   const onDark = bg === '#7025E0' || bg === '#130D5D';
 
   return (
-    <div className="draw">
+    <div className="draw" ref={drawRef}>
+      <button type="button" className="draw-back-m" onClick={onBack}>
+        <Icon name="back" size={18} /> Volver
+      </button>
       <div className="human-prompt" aria-live="polite">
         <span className="mono-label">Inspiración · si no sabés qué dibujar</span>
         <p>Una idea: {HUMAN_PROMPTS[idea]}</p>
@@ -329,8 +340,8 @@ export default function DrawEditor({ initial, onDone, onBack, recipientName }) {
         </div>
       </div>
 
-      <div className="step-actions">
-        <button type="button" className="btn btn-ghost" onClick={onBack}><Icon name="back" /> Volver</button>
+      <div className="step-actions draw-actions">
+        <button type="button" className="btn btn-ghost draw-back-d" onClick={onBack}><Icon name="back" /> Volver</button>
         <div className="row">
           <button type="button" className="btn btn-ghost" onClick={download} disabled={empty}><Icon name="download" /> PNG</button>
           <button type="button" className="btn btn-primary" disabled={empty} onClick={() => onDone({ drawing: exportDataUrl(), ops, bg })}>
