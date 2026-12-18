@@ -4208,3 +4208,42 @@ a.jrow:hover {
 .dialog.viewer-mine .dl-options { margin-top: 14px; }
 .dialog.viewer-mine .manage { margin-top: 12px; padding: 8px 12px; }
 .dialog.viewer-mine .dialog-actions { margin-top: 12px; }
+
+/* Pista del hero: aparece cuando el hover desarma la Q */
+.lego-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  margin: 0;
+  padding: 0.6em 1.1em;
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--violet);
+  box-shadow: var(--shadow-card);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
+}
+.lego-hero[data-mode='explode'] + .lego-hint {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition-delay: 0.25s;
+}
+.lego-hint-touch {
+  display: none;
+}
+@media (hover: none) {
+  .lego-hint-mouse {
+    display: none;
+  }
+  .lego-hint-touch {
+    display: inline;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lego-hint {
+    transition: none;
+  }
+}

@@ -190,6 +190,11 @@ export class LegoScene {
     if (!this.star) {
       this.star = new THREE.Mesh(starGeometry(), new THREE.MeshStandardMaterial({ color: 0xa172ff, emissive: 0x7025e0, emissiveIntensity: 0.35, roughness: 0.3 }));
       this.star.castShadow = true;
+      // pie: la estrella encastra en el remate y gira con el árbol
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.05, 16), this.star.material);
+      stem.position.y = -0.92; // de la base del remate hasta el centro de la estrella
+      stem.castShadow = true;
+      this.star.add(stem);
       this.root.add(this.star);
       this.starHome = new THREE.Vector3();
     }
@@ -363,7 +368,7 @@ export class LegoScene {
       box.expandByPoint(new THREE.Vector3(g.p[0] - g.w / 2, g.p[1] - BRICK_H / 2, g.p[2] - g.d / 2));
       box.expandByPoint(new THREE.Vector3(g.p[0] + g.w / 2, g.p[1] + BRICK_H / 2, g.p[2] + g.d / 2));
     });
-    if (this.star && this.fitMode === 'tree') box.expandByPoint((this.starAnim ? this.starAnim.toP : this.star.position).clone().add(new THREE.Vector3(0, 1.1, 0)));
+    if (this.star && this.fitMode === 'tree') box.expandByPoint((this.starAnim ? this.starAnim.toP : this.star.position).clone().add(new THREE.Vector3(0, 1.15, 0)));
     const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
     const aspect = this.camera.aspect;
@@ -522,7 +527,6 @@ export class LegoScene {
         if (k >= 1) this.starAnim = null;
       }
     }
-    if (this.star) this.star.rotation.y += this.reduce ? 0 : dt * 0.0015;
     this.renderer.render(this.scene, this.camera);
   }
 
