@@ -90,7 +90,7 @@ export default function Journey() {
         ))}
       </ul>
 
-      <Dialog open={!!view} onClose={close} labelledBy="sent-view" wide className="viewer">
+      <Dialog open={!!view} onClose={close} labelledBy="sent-view" wide className="viewer viewer-mine">
         {view && (
           <>
             <h2 id="sent-view" className="sr-only">Postal para {view.recipient?.name}</h2>
