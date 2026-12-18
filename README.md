@@ -20,7 +20,7 @@ Hub de productos, prototipos y herramientas internas creadas por Design Rebels p
 | **Corte, cámara, Claude** (Video Lab) | Landing | [Abrir Video Lab](https://designrebels.pages.dev/projects/video-lab/) | [Ver proyecto](./projects/video-lab/) |
 | **Quiz de Vinos** | Multijugador en vivo | [Abrir trivia](https://designrebels.pages.dev/projects/trivia-vinos/) | [Ver proyecto](./projects/trivia-vinos/) |
 | **e·Saurio Day · Karaoke** | Live · Evento | [Votar](https://designrebels.pages.dev/projects/esaurio-day-vote/) | [Ver proyecto](./projects/esaurio-day-vote/) |
-| **Hágalo usted mismo** (fin de año 2026) | Live · acceso con link personal | [Abrir](https://jestitaro.github.io/designrebels/projects/sin-prompt/) | [Ver proyecto](./projects/sin-prompt/) |
+| **Hágalo usted mismo** (fin de año 2026) | Live · nombre y contraseña | [Abrir](https://jestitaro.github.io/designrebels/projects/sin-prompt/) | [Ver proyecto](./projects/sin-prompt/) |
 
 ## Estructura
 
