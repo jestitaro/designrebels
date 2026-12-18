@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useRoute, navigate } from './lib/router.js';
 import { useStore } from './lib/store.jsx';
 import Nav from './components/Nav.jsx';
@@ -10,12 +10,12 @@ import Reveal from './screens/Reveal.jsx';
 import Choose from './screens/Choose.jsx';
 import Creator from './screens/Creator.jsx';
 import Game from './screens/Game.jsx';
-import Mailbox from './screens/Mailbox.jsx';
+import Gallery from './screens/Gallery.jsx';
 import LegoQ from './screens/LegoQ.jsx';
 
-const DARK = ['/recibidas'];
+const DARK = [];
 // En producción todo requiere sesión; en demo, árbol y galería se pueden mirar sin identificarse.
-const NEEDS_ME = ['/recorrido', '/destino', '/elegir', '/crear/destino', '/crear/eleccion', '/juego', '/recibidas'];
+const NEEDS_ME = ['/recorrido', '/destino', '/elegir', '/crear/destino', '/crear/eleccion', '/juego'];
 
 function screenFor(path) {
   switch (path) {
@@ -25,7 +25,7 @@ function screenFor(path) {
     case '/crear/destino': return <Creator slot="destino" />;
     case '/crear/eleccion': return <Creator slot="eleccion" />;
     case '/juego': return <Game />;
-    case '/recibidas': return <Mailbox />;
+    case '/postales': return <Gallery />;
     case '/lego-q': return <LegoQ />;
     default: return <Intro />;
   }
@@ -33,9 +33,8 @@ function screenFor(path) {
 
 export default function App() {
   const path = useRoute();
-  const { ready, me, unread, toast } = useStore();
+  const { ready, me } = useStore();
   const reduce = useReducedMotion();
-  const notified = useRef(false);
 
   const guarded = !me && NEEDS_ME.includes(path);
   const key = guarded ? '/' : path;
@@ -44,18 +43,10 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
   }, [key]);
 
-  // Aviso discreto de postales recibidas, una vez por sesión.
-  useEffect(() => {
-    if (!ready || !me || notified.current || unread === 0 || path === '/recibidas') return;
-    notified.current = true;
-    const t = setTimeout(() => toast(unread === 1 ? 'Te llegó una postal. Sin apuro: está en Recibidas.' : `Te llegaron ${unread} postales. Sin apuro: están en Recibidas.`), 1800);
-    return () => clearTimeout(t);
-  }, [ready, me, unread, path, toast]);
-
   // Título de la pestaña acompaña la pantalla.
   useEffect(() => {
     const titles = {
-      '/juego': 'Armá el árbol', '/recibidas': 'Recibidas',
+      '/juego': 'Armá el árbol', '/postales': 'Postales',
       '/destino': 'El destino decide', '/elegir': 'Ahora elegís vos', '/recorrido': 'Tu recorrido', '/lego-q': 'La Q en ladrillos',
     };
     document.title = (titles[key] ? titles[key] + ' · ' : '') + 'Este año, sin prompt · QuartzSales';

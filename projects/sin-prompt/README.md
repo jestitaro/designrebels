@@ -1,6 +1,6 @@
 # Este año, sin prompt · QuartzSales 2026
 
-Saludo de fin de año de QuartzSales. Cada persona escribe dos postales (una que asigna el destino, otra que elige), que llegan como cartas a quien las recibe, y hay un minijuego con ranking para armar el árbol contra reloj.
+Saludo de fin de año de QuartzSales. Cada persona escribe dos postales (una que asigna el destino, otra que elige) y las descarga para mandarlas por su cuenta: como postal interactiva en HTML (se da vuelta al tocarla, sin servidor ni internet) o como PDF con frente y dorso tipo Polaroid. Antes de descargar elige si la comparte en la sección Postales. Hay un minijuego de rompecabezas con ranking.
 
 Publicado en `projects/sin-prompt/` (un solo `index.html` autocontenido: también se puede descargar y abrir sin servidor).
 
@@ -22,10 +22,10 @@ En demo nada se comparte entre personas. No es una simulación de datos comparti
 
 1. Bienvenida: un prompt se escribe y se borra (“Mejor no.”), el título se arma con bloques. Identificación.
 2. El destino decide: revelación del destinatario asignado (fijo).
-3. Creador: elegir postal (14 diseños por rol + neutrales, carrusel con vista ampliada) o dibujar (lápiz, goma, texto, colores QS, grosores, deshacer/rehacer, limpiar con confirmación, PNG; mouse, touch y lápiz con presión). Mensaje propio, vista previa con dorso, envío con sobre. Todas las postales son privadas: solo las lee quien las recibe.
+3. Creador: elegir postal (14 diseños por rol + neutrales, carrusel con vista ampliada) o dibujar (lápiz, goma, texto, colores QS, grosores, deshacer/rehacer, limpiar con confirmación, PNG; mouse, touch y lápiz con presión). Mensaje propio, vista previa con dorso, pregunta de si se comparte y descarga en HTML interactivo o PDF (`source/src/lib/postcardExport.jsx`, sin dependencias).
 4. Vos elegís: buscador de personas, cualquier destinatario salvo vos.
-6. Minijuego “Armá el árbol”: 16 piezas y un molde sin marcas por fila (hay que deducir qué combinación de ladrillos completa cada una), encastre por snap, cronómetro, mejor tiempo por persona y acceso directo al ranking desde el resultado.
-7. Recibidas (sobre que se abre, postal que se da vuelta, descarga PNG).
+6. Minijuego “Armá el arbolito”: rompecabezas de 16 piezas con encastres (mismo corte para todos), snap al acercar cada pieza a su lugar, cronómetro, mejor tiempo por persona y acceso directo al ranking.
+7. Postales: las que su autor eligió compartir al descargarlas.
 
 Nav persistente para volver a galería, recibidas o juego en cualquier momento. El progreso y los borradores sobreviven a recargar.
 

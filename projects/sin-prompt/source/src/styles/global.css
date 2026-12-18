@@ -2101,6 +2101,74 @@ a.jrow:hover {
   color: var(--violet);
 }
 
+/* Opciones de descarga */
+.dl-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 24px 0;
+  max-width: 760px;
+}
+.dl-options.is-compact {
+  margin: 16px 0 8px;
+}
+.dl-opt {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+  align-items: center;
+  text-align: left;
+  padding: 18px;
+  border-radius: 20px;
+  border: 1.5px solid var(--line);
+  background: var(--white);
+  color: var(--navy);
+  min-height: 88px;
+  transition: border-color 0.2s, transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+.dl-opt:hover:not(:disabled) {
+  border-color: var(--violet);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px -20px rgba(112, 37, 224, 0.7);
+}
+.dl-opt:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+.dl-ico {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: #c8102e;
+  color: #fff;
+}
+.dl-txt {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.dl-txt strong {
+  font-weight: 600;
+}
+.dl-txt span {
+  font-size: 0.86rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.dl-state {
+  color: var(--violet);
+}
+.sent-next {
+  margin-top: 8px;
+}
+@media (max-width: 640px) {
+  .dl-options {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Nota de envío (reemplaza privacidad) */
 .mail-note {
   display: flex;
@@ -2691,6 +2759,55 @@ a.jrow:hover {
 }
 .slot-row {
   border-radius: 6px;
+}
+/* Rompecabezas */
+.puzzle-board {
+  position: absolute;
+  border-radius: 6px;
+  background-size: cover;
+  opacity: 0.14;
+  outline: 2px dashed rgba(112, 37, 224, 0.4);
+  outline-offset: 3px;
+}
+.stage.playing .puzzle-board,
+.stage.done .puzzle-board {
+  opacity: 0.18;
+}
+.stage.done .puzzle-board {
+  opacity: 1;
+  transition: opacity 0.6s 0.4s;
+}
+.jpiece {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border: 0;
+  padding: 0;
+  background-repeat: no-repeat;
+  background-color: transparent;
+  cursor: grab;
+  touch-action: none;
+  filter: drop-shadow(0 6px 8px rgba(19, 13, 93, 0.35));
+}
+.jpiece:disabled {
+  cursor: default;
+}
+.stage.idle .jpiece {
+  filter: drop-shadow(0 6px 8px rgba(19, 13, 93, 0.35)) saturate(0.6) opacity(0.75);
+}
+.jpiece.is-drag {
+  cursor: grabbing;
+  filter: drop-shadow(0 18px 18px rgba(19, 13, 93, 0.45));
+}
+.jpiece.is-placed {
+  filter: none;
+}
+.jpiece.is-snap {
+  animation: snap 0.45s var(--ease);
+}
+.jpiece:focus-visible {
+  outline: none;
+  filter: drop-shadow(0 0 0 #a172ff) drop-shadow(0 0 4px #7025e0);
 }
 .game-hud {
   display: flex;

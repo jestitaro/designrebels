@@ -10,11 +10,12 @@ import DemoBadge from './DemoBadge.jsx';
 
 const LINKS = [
   { to: '/recorrido', label: 'Mis saludos', n: '01' },
-  { to: '/juego', label: 'Juego', n: '02' },
+  { to: '/postales', label: 'Postales', n: '02' },
+  { to: '/juego', label: 'Juego', n: '03' },
 ];
 
 export default function Nav({ path, dark }) {
-  const { me, unread, signOut, isDemo } = useStore();
+  const { me, signOut, isDemo } = useStore();
   const [menu, setMenu] = useState(false);
   const [who, setWho] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -53,13 +54,6 @@ export default function Nav({ path, dark }) {
         </nav>
 
         <div className="nav-right">
-          {me && (
-            <a href="#/recibidas" onClick={go('/recibidas')} className={`nav-inbox ${unread ? 'has-unread' : ''}`} aria-label={unread ? `Recibidas: ${unread} sin abrir` : 'Postales recibidas'} aria-current={path === '/recibidas' ? 'page' : undefined}>
-              <Icon name="mail" size={20} />
-              <span className="nav-inbox-label">Recibidas</span>
-              {unread > 0 && <span className="badge">{unread}</span>}
-            </a>
-          )}
           {me ? (
             <button type="button" className="nav-me" onClick={() => setWho(true)} aria-label={`Sesión de ${me.name}`}>
               <span className="avatar sm">{initials(me.name)}</span>
@@ -86,7 +80,7 @@ export default function Nav({ path, dark }) {
             transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
           >
             <nav aria-label="Secciones">
-              {[...LINKS, ...(me ? [{ to: '/recibidas', label: unread ? `Recibidas (${unread})` : 'Recibidas', n: '03' }] : [])].map((l, i) => (
+              {[...LINKS, ].map((l, i) => (
                 <motion.a
                   key={l.to}
                   href={`#${l.to}`}

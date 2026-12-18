@@ -8,6 +8,7 @@ import Icon from '../components/Icon.jsx';
 import PostcardArt from '../components/PostcardArt.jsx';
 import Postcard from '../components/Postcard.jsx';
 import Dialog from '../components/Dialog.jsx';
+import { DownloadOptions } from './Creator.jsx';
 
 export default function Journey() {
   const { me, api, assignment, progress, messages } = useStore();
@@ -23,16 +24,16 @@ export default function Journey() {
   const rows = [
     {
       n: '01', title: 'El destino decide', meta: assignment ? `Para ${assignment.name}` : '—',
-      status: progress.destino ? 'Enviada' : 'Pendiente', done: !!progress.destino,
+      status: progress.destino ? 'Lista' : 'Pendiente', done: !!progress.destino,
       to: progress.destino ? null : '/destino', cta: 'Escribir',
     },
     {
       n: '02', title: 'Vos elegís', meta: progress.eleccion ? `Para ${progress.eleccion.recipient?.name}` : 'A quien quieras',
-      status: progress.eleccion ? 'Enviada' : progress.destino ? 'Pendiente' : 'Después del 01', done: !!progress.eleccion,
+      status: progress.eleccion ? 'Lista' : progress.destino ? 'Pendiente' : 'Después del 01', done: !!progress.eleccion,
       to: progress.eleccion ? null : '/elegir', cta: 'Elegir',
     },
-    { n: '03', title: 'Armá el árbol', meta: best != null ? `Tu mejor tiempo: ${formatTime(best)}` : 'Sin partidas todavía', status: 'Ranking', to: '/juego', cta: 'Jugar' },
-    { n: '04', title: 'Recibidas', meta: plural(messages.received.length, 'postal', 'postales'), status: messages.received.some((m) => !m.read) ? 'Sin abrir' : 'Al día', to: '/recibidas', cta: 'Abrir' },
+    { n: '03', title: 'Postales', meta: 'Las que el equipo compartió', status: 'Mirar', to: '/postales', cta: 'Ver' },
+    { n: '04', title: 'Armá el árbol', meta: best != null ? `Tu mejor tiempo: ${formatTime(best)}` : 'Sin partidas todavía', status: 'Ranking', to: '/juego', cta: 'Jugar' },
   ];
 
   return (
@@ -42,7 +43,7 @@ export default function Journey() {
         <h1 id="journey-h" className="h1">
           {pending === 0 ? `Hiciste todo, ${firstName(me.name)}. Gracias.` : pending === 1 ? 'Te queda un saludo.' : 'Dos saludos te esperan.'}
         </h1>
-        <p className="lead">{pending === 0 ? 'Las dos salieron. Ahora: jugar un rato y leer lo que te llegue.' : 'No hay apuro, pero tampoco hay prompt. Escribilos vos.'}</p>
+        <p className="lead">{pending === 0 ? 'Las dos están listas. Descargalas cuando quieras desde acá.' : 'No hay apuro, pero tampoco hay prompt. Escribilos vos.'}</p>
       </header>
 
       <ol className="journey-list">
@@ -63,12 +64,12 @@ export default function Journey() {
 
       {messages.sent.length > 0 && (
         <div className="sent-strip">
-          <h2 className="h3">Tus postales enviadas</h2>
+          <h2 className="h3">Tus postales</h2>
           <div className="sent-cards">
             {messages.sent.map((m) => (
               <button key={m.id} type="button" className="sent-card" onClick={() => { setFlip(false); setView(m); }}>
                 <PostcardArt designId={m.designId} drawing={m.drawing} />
-                <span>Para {m.recipient?.name}</span>
+                <span>Para {m.recipient?.name} · {m.visibility === 'public' ? 'Compartida' : 'Solo para vos dos'}</span>
               </button>
             ))}
           </div>
@@ -80,6 +81,7 @@ export default function Journey() {
           <>
             <h2 id="sent-view" className="sr-only">Postal para {view.recipient?.name}</h2>
             <Postcard designId={view.designId} drawing={view.drawing} body={view.body} senderName={me.name} recipientName={view.recipient?.name} recipientRole={view.recipient?.role} flipped={flip} onFlip={() => setFlip((f) => !f)} />
+            <DownloadOptions msg={{ ...view, sender: view.sender || me }} compact />
             <div className="dialog-actions">
               <button type="button" className="btn btn-ghost" onClick={() => setFlip((f) => !f)}><Icon name="flip" /> Dar vuelta</button>
               <button type="button" className="btn btn-primary" onClick={() => setView(null)} data-autofocus>Cerrar</button>

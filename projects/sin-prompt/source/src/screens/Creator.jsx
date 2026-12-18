@@ -7,7 +7,8 @@ import { orderForRole, getPostcard } from '../config/postcards.js';
 import { safeStorage } from '../lib/format.js';
 import PostcardArt from '../components/PostcardArt.jsx';
 import Postcard from '../components/Postcard.jsx';
-import Envelope from '../components/Envelope.jsx';
+import Dialog from '../components/Dialog.jsx';
+import { downloadPostcardHtml, downloadPostcardPdf } from '../lib/postcardExport.jsx';
 import Icon from '../components/Icon.jsx';
 import DrawEditor from './DrawEditor.jsx';
 
@@ -17,7 +18,7 @@ const STEPS = [
   ['mode', 'Formato'],
   ['art', 'Postal'],
   ['write', 'Mensaje'],
-  ['preview', 'Envío'],
+  ['preview', 'Descarga'],
 ];
 
 function Stepper({ step }) {
@@ -196,7 +197,7 @@ function Write({ draft, recipient, me, onChange, onDone, onBack }) {
 }
 
 // ── Previsualizar + privacidad ──────────────────────────────────────────────
-function Preview({ draft, recipient, me, onBack, onSend, sending }) {
+function Preview({ draft, recipient, me, onBack, onDownload }) {
   const [flipped, setFlipped] = useState(false);
   const reduce = useReducedMotion();
   useEffect(() => {
@@ -223,16 +224,15 @@ function Preview({ draft, recipient, me, onBack, onSend, sending }) {
       </div>
       <div className="preview-side">
         <div className="mail-note">
-          <Icon name="lock" />
+          <Icon name="mail" />
           <p>
-            <strong>Va directo a {firstName(recipient.name)}.</strong>
-            <span>Como una carta: nadie más la lee.</span>
+            <strong>Se la mandás vos.</strong>
+            <span>La descargás y se la pasás a {firstName(recipient.name)} por WhatsApp, Slack o como quieras.</span>
           </p>
         </div>
-        <p className="muted small">Una vez enviada no se puede editar. Como las cartas de verdad.</p>
         <div className="step-actions column">
-          <button type="button" className="btn btn-primary btn-lg" onClick={onSend} disabled={sending}>
-            {sending ? 'Enviando…' : 'Enviar postal'} <Icon name="arrow" />
+          <button type="button" className="btn btn-primary btn-lg" onClick={onDownload}>
+            Descargar postal <Icon name="download" />
           </button>
           <button type="button" className="btn btn-ghost" onClick={onBack}><Icon name="back" /> Editar mensaje</button>
         </div>
@@ -241,67 +241,80 @@ function Preview({ draft, recipient, me, onBack, onSend, sending }) {
   );
 }
 
-// ── Animación: postal al sobre, sobre que se va ─────────────────────────────
-function Sending({ draft, recipient, onDone }) {
-  const reduce = useReducedMotion();
-  const [phase, setPhase] = useState('in');
-  useEffect(() => {
-    if (reduce) {
-      const t = setTimeout(onDone, 600);
-      return () => clearTimeout(t);
+/** Botones de descarga en los dos formatos. */
+export function DownloadOptions({ msg, compact = false }) {
+  const { toast } = useStore();
+  const [busy, setBusy] = useState(null);
+  const [done, setDone] = useState({});
+  const run = async (kind) => {
+    setBusy(kind);
+    try {
+      if (kind === 'html') await downloadPostcardHtml(msg);
+      else await downloadPostcardPdf(msg);
+      setDone((d) => ({ ...d, [kind]: true }));
+    } catch (e) {
+      console.error(e);
+      toast('No pudimos generar el archivo. Probá de nuevo.', 'error');
+    } finally {
+      setBusy(null);
     }
-    const t1 = setTimeout(() => setPhase('close'), 1100);
-    const t2 = setTimeout(() => setPhase('fly'), 1900);
-    const t3 = setTimeout(onDone, 2900);
-    return () => [t1, t2, t3].forEach(clearTimeout);
-  }, [reduce, onDone]);
-
+  };
   return (
-    <div className="sending" role="status" aria-live="assertive">
-      <span className="sr-only">Enviando la postal a {recipient.name}…</span>
-      <motion.div
-        className="sending-env"
-        animate={phase === 'fly' ? { x: '70vw', y: '-60vh', rotate: 14, scale: 0.5, opacity: 0 } : { x: 0, y: 0, rotate: 0, scale: 1, opacity: 1 }}
-        transition={phase === 'fly' ? { duration: 1, ease: [0.6, -0.1, 0.7, 0.4] } : { duration: 0.3 }}
-      >
-        <Envelope open={phase === 'in'} name={recipient.name} reduce={reduce}>
-          <motion.div
-            className="sending-card"
-            initial={{ y: '-95%', rotate: -4 }}
-            animate={{ y: phase === 'in' ? ['-95%', '-95%', '6%'] : '6%', rotate: 0 }}
-            transition={{ duration: 1, times: [0, 0.3, 1], ease: [0.5, 0, 0.2, 1] }}
-          >
-            <PostcardArt designId={draft.designId} drawing={draft.kind === 'drawing' ? draft.drawing : null} />
-          </motion.div>
-        </Envelope>
-      </motion.div>
-      <motion.p className="sending-note" initial={{ opacity: 0 }} animate={{ opacity: phase === 'fly' ? 1 : 0 }}>
-        Allá va.
-      </motion.p>
+    <div className={`dl-options ${compact ? 'is-compact' : ''}`}>
+      <button type="button" className="dl-opt" onClick={() => run('html')} disabled={!!busy}>
+        <span className="dl-ico" aria-hidden="true"><Icon name="flip" /></span>
+        <span className="dl-txt">
+          <strong>{busy === 'html' ? 'Preparando…' : 'Postal interactiva'}</strong>
+          <span>Para WhatsApp o Slack. Al tocarla se da vuelta, sin internet.</span>
+        </span>
+        <span className="dl-state">{done.html ? <Icon name="check" size={18} /> : <Icon name="download" size={18} />}</span>
+      </button>
+      <button type="button" className="dl-opt" onClick={() => run('pdf')} disabled={!!busy}>
+        <span className="dl-ico" aria-hidden="true"><Icon name="grid" /></span>
+        <span className="dl-txt">
+          <strong>{busy === 'pdf' ? 'Preparando…' : 'PDF'}</strong>
+          <span>Frente y dorso en una hoja, con saludo de fiestas.</span>
+        </span>
+        <span className="dl-state">{done.pdf ? <Icon name="check" size={18} /> : <Icon name="download" size={18} />}</span>
+      </button>
     </div>
   );
 }
 
-function Sent({ slot, recipient, msg }) {
+/** Antes de descargar: ¿la ve todo el equipo? */
+function ShareDialog({ open, recipient, onAnswer, onClose }) {
+  return (
+    <Dialog open={open} onClose={onClose} labelledBy="share-h">
+      <p className="eyebrow">Antes de descargarla</p>
+      <h2 id="share-h" className="dialog-title">¿Querés que todos la vean?</h2>
+      <p className="dialog-body">
+        Si decís que sí, también va a aparecer en <strong>Postales</strong>, donde el equipo ve las que se compartieron. Si no, queda entre vos y {firstName(recipient.name)}.
+      </p>
+      <div className="dialog-actions">
+        <button type="button" className="btn btn-ghost" onClick={() => onAnswer(false)} data-autofocus>No, es solo para {firstName(recipient.name)}</button>
+        <button type="button" className="btn btn-primary" onClick={() => onAnswer(true)}>Sí, compartirla</button>
+      </div>
+    </Dialog>
+  );
+}
+
+function Ready({ slot, recipient, msg, shared }) {
   return (
     <motion.div className="sent" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}>
-      <p className="eyebrow">{slot === 'destino' ? 'Saludo 1 de 2' : 'Saludo 2 de 2'} · Enviado</p>
-      <h1 className="h1">Enviada.</h1>
+      <p className="eyebrow">{slot === 'destino' ? 'Saludo 1 de 2' : 'Saludo 2 de 2'} · Lista</p>
+      <h1 className="h1">Lista para mandar.</h1>
       <p className="lead">
-        {firstName(recipient.name)} la va a encontrar cuando entre. Ya está en camino.
+        Descargala y mandásela a {firstName(recipient.name)}.{' '}
+        {shared ? 'Además la vas a encontrar en Postales, con las que compartió el equipo.' : 'Queda entre ustedes dos.'}
       </p>
-      <div className="row">
+      <DownloadOptions msg={msg} />
+      <div className="row sent-next">
         {slot === 'destino' ? (
-          <>
-            <button type="button" className="btn btn-primary btn-lg" onClick={() => navigate('/elegir')}>Seguir con el saludo 2 <Icon name="arrow" /></button>
-            <button type="button" className="btn btn-ghost" onClick={() => navigate('/recorrido')}>Ver mis saludos</button>
-          </>
+          <button type="button" className="btn btn-primary btn-lg" onClick={() => navigate('/elegir')}>Seguir con el saludo 2 <Icon name="arrow" /></button>
         ) : (
-          <>
-            <button type="button" className="btn btn-primary btn-lg" onClick={() => navigate('/juego')}>Ir al juego <Icon name="arrow" /></button>
-            <button type="button" className="btn btn-ghost" onClick={() => navigate('/recorrido')}>Ver mis saludos</button>
-          </>
+          <button type="button" className="btn btn-primary btn-lg" onClick={() => navigate('/juego')}>Ir al juego <Icon name="arrow" /></button>
         )}
+        <button type="button" className="btn btn-ghost" onClick={() => navigate('/recorrido')}>Ver mis saludos</button>
       </div>
     </motion.div>
   );
@@ -313,41 +326,40 @@ export default function Creator({ slot }) {
   const store = useMemo(() => safeStorage(`sinprompt.draft.${me.id}.${slot}`, {}), [me.id, slot]);
   const [draft, setDraft] = useState(() => {
     const saved = store.get();
-    // Si se recargó en pleno envío, volvemos a la vista previa.
     if (saved.step === 'sending' || saved.step === 'sent') saved.step = 'preview';
-    return { step: 'mode', kind: 'design', designId: null, drawing: null, drawState: null, body: '', visibility: 'private', ...saved };
+    return { step: 'mode', kind: 'design', designId: null, drawing: null, drawState: null, body: '', ...saved };
   });
-  const [sending, setSending] = useState(false);
-  const [sentMsg, setSentMsg] = useState(null);
-  const pending = useRef(null);
+  const [asking, setAsking] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [readyMsg, setReadyMsg] = useState(null);
 
   const recipient =
     slot === 'destino' ? assignment : participants.find((p) => p.id === draft.recipientId && p.id !== me.id);
 
-  // Persistir el borrador (sin bloquear si el storage está lleno).
   useEffect(() => {
-    if (!sentMsg) store.set(draft);
-  }, [draft, store, sentMsg]);
+    if (!readyMsg) store.set(draft);
+  }, [draft, store, readyMsg]);
 
   const set = (patch) => setDraft((d) => ({ ...d, ...patch }));
   const already = slot === 'destino' ? progress.destino : progress.eleccion;
 
-  if (sentMsg && draft.step === 'sent') {
+  if (readyMsg) {
     return (
       <section className="screen creator wrap">
-        <Sent slot={slot} recipient={recipient} msg={sentMsg} />
+        <Ready slot={slot} recipient={recipient} msg={readyMsg} shared={readyMsg.visibility === 'public'} />
       </section>
     );
   }
 
-  if (already && draft.step !== 'sending') {
+  if (already) {
     return (
       <section className="screen center wrap">
         <p className="eyebrow">{slot === 'destino' ? 'Saludo 1' : 'Saludo 2'}</p>
-        <h1 className="h1">Este saludo ya salió.</h1>
-        <p className="lead">Le escribiste a {already.recipient?.name}. Si querés escribir más, hacelo en persona: también cuenta.</p>
-        <div className="row">
-          <button type="button" className="btn btn-primary btn-lg" onClick={() => navigate('/recorrido')}>Ver mi recorrido <Icon name="arrow" /></button>
+        <h1 className="h1">Este saludo ya está listo.</h1>
+        <p className="lead">Le escribiste a {already.recipient?.name}. Podés volver a descargarla cuando quieras.</p>
+        <DownloadOptions msg={already} />
+        <div className="row sent-next">
+          <button type="button" className="btn btn-primary btn-lg" onClick={() => navigate('/recorrido')}>Ver mis saludos <Icon name="arrow" /></button>
         </div>
       </section>
     );
@@ -358,57 +370,43 @@ export default function Creator({ slot }) {
     return null;
   }
 
-  const send = async () => {
-    setSending(true);
-    set({ step: 'sending' });
+  // Se guarda al responder si se comparte; después se descarga en el formato que elija.
+  const save = async (shared) => {
+    setAsking(false);
+    setSaving(true);
     try {
-      pending.current = sendPostcard({
+      const msg = await sendPostcard({
         slot,
         recipientId: recipient.id,
         kind: draft.kind,
         designId: draft.kind === 'design' ? draft.designId : null,
         drawing: draft.kind === 'drawing' ? draft.drawing : null,
         body: draft.body,
-        visibility: 'private',
+        visibility: shared ? 'public' : 'private',
       });
-      await pending.current;
-    } catch (e) {
-      toast(e.message || 'No se pudo enviar. Tu borrador sigue acá.', 'error');
-      set({ step: 'preview' });
-      setSending(false);
-    }
-  };
-
-  const afterAnimation = async () => {
-    try {
-      const msg = await pending.current;
       store.clear();
-      setSentMsg(msg);
-      set({ step: 'sent' });
-    } catch {
-      /* el error ya se mostró */
+      setReadyMsg({ ...msg, sender: msg.sender || me, recipient: msg.recipient || recipient });
+      if (shared) toast('Listo: después la vas a encontrar en Postales.', 'success');
+    } catch (e) {
+      toast(e.message || 'No se pudo guardar. Tu borrador sigue acá.', 'error');
     } finally {
-      setSending(false);
+      setSaving(false);
     }
   };
 
   const step = draft.step;
-  const header = (
-    <header className="creator-head">
-      <div>
-        <p className="eyebrow">{slot === 'destino' ? 'Saludo 1 · El destino decide' : 'Saludo 2 · Vos elegís'}</p>
-        <h1 className="h2">
-          Para <span className="accent">{recipient.name}</span>
-        </h1>
-        <p className="muted">{recipient.role}</p>
-      </div>
-      <Stepper step={step} />
-    </header>
-  );
-
   return (
     <section className="screen creator wrap" aria-label={`Crear postal para ${recipient.name}`}>
-      {step !== 'sending' && header}
+      <header className="creator-head">
+        <div>
+          <p className="eyebrow">{slot === 'destino' ? 'Saludo 1 · El destino decide' : 'Saludo 2 · Vos elegís'}</p>
+          <h1 className="h2">
+            Para <span className="accent">{recipient.name}</span>
+          </h1>
+          <p className="muted">{recipient.role}</p>
+        </div>
+        <Stepper step={step} />
+      </header>
       <AnimatePresence mode="wait">
         <motion.div
           key={step}
@@ -451,18 +449,11 @@ export default function Creator({ slot }) {
             />
           )}
           {step === 'preview' && (
-            <Preview
-              draft={draft}
-              me={me}
-              recipient={recipient}
-              sending={sending}
-              onBack={() => set({ step: 'write' })}
-              onSend={send}
-            />
+            <Preview draft={draft} me={me} recipient={recipient} onBack={() => set({ step: 'write' })} onDownload={() => !saving && setAsking(true)} />
           )}
-          {step === 'sending' && <Sending draft={draft} recipient={recipient} onDone={afterAnimation} />}
         </motion.div>
       </AnimatePresence>
+      <ShareDialog open={asking} recipient={recipient} onAnswer={save} onClose={() => setAsking(false)} />
     </section>
   );
 }

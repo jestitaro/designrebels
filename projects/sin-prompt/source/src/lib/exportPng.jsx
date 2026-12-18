@@ -7,7 +7,7 @@ const H = 800;
 const PAD = 100;
 const GAP = 80;
 
-const loadImage = (src) =>
+export const loadImage = (src) =>
   new Promise((res, rej) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
@@ -16,14 +16,14 @@ const loadImage = (src) =>
     img.src = src;
   });
 
-async function frontImage(designId) {
+export async function frontImage(designId) {
   const css = await getEmbeddedFontCss();
   let svg = renderToStaticMarkup(<PostcardArt designId={designId} />);
   svg = svg.replace(/<svg([^>]*)>/, `<svg$1 width="${W}" height="${H}"><defs><style>${css}</style></defs>`);
   return loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
 }
 
-function roundRect(ctx, x, y, w, h, r) {
+export function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
   ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -50,7 +50,7 @@ export function wrapLines(ctx, text, maxWidth) {
   return out;
 }
 
-function drawBack(ctx, x, y, { body, senderName, recipientName, recipientRole }) {
+export function drawBack(ctx, x, y, { body, senderName, recipientName, recipientRole }) {
   ctx.save();
   ctx.translate(x, y);
   roundRect(ctx, 0, 0, W, H, 28);
@@ -121,7 +121,7 @@ function drawBack(ctx, x, y, { body, senderName, recipientName, recipientRole })
   wrapLines(ctx, recipientName, 320).forEach((l, i) => ctx.fillText(l, 820, 520 + i * 48));
   ctx.font = '400 24px Poppins';
   ctx.fillStyle = 'rgba(19,13,93,0.6)';
-  ctx.fillText(recipientRole || '', 820, 640);
+  wrapLines(ctx, recipientRole || '', 320).slice(0, 2).forEach((l, i) => ctx.fillText(l, 820, 640 + i * 30));
   ctx.strokeStyle = 'rgba(19,13,93,0.15)';
   [540, 600, 660].forEach((ly) => {
     ctx.beginPath();
