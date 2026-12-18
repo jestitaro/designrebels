@@ -1,0 +1,277 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// ADAPTADOR
+// Lo personal (sesión, borradores, postales privadas) vive en el navegador.
+// Lo compartido (Postales públicas y ranking) va a Supabase si está
+// configurado (config/backend.js); el servidor valida el código personal y
+// mide el tiempo del juego (ver supabase/schema.sql).
+import { PARTICIPANTS, DEMO_ASSIGNMENT_SEED } from '../../config/participants.js';
+import { buildAssignments } from '../assign.js';
+import { POSTCARDS } from '../../config/postcards.js';
+import { ACCESS_HASHES } from '../../config/accessCodes.js';
+import { sha256 } from '../sha256.js';
+import { HAS_REMOTE, rpc } from './remote.js';
+
+const KEY = 'sinprompt.local.v3';
+const MIN_BODY = 12;
+const MAX_BODY = 600;
+
+const delay = (ms = 220) => new Promise((r) => setTimeout(r, ms));
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    /* almacenamiento bloqueado: seguimos en memoria */
+  }
+  return { meId: null, code: null, messages: [], runs: {}, scores: {}, read: {} };
+}
+let db = load();
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(db));
+  } catch {
+    /* sin persistencia, pero la sesión sigue funcionando */
+  }
+}
+
+const assignments = buildAssignments(
+  PARTICIPANTS.map((p) => p.id),
+  DEMO_ASSIGNMENT_SEED,
+);
+const byId = (id) => PARTICIPANTS.find((p) => p.id === id);
+
+// ── Helpers de forma ────────────────────────────────────────────────────────
+const publicShape = (m) => ({
+  ...m,
+  sender: byId(m.senderId),
+  // destinatario del equipo, o uno libre (p. ej. un cliente)
+  recipient: byId(m.recipientId) || { id: null, name: m.recipientName, role: m.recipientRole || '' },
+});
+
+const remoteShape = (r) => ({
+  id: r.id,
+  slot: r.slot,
+  senderId: r.sender_id,
+  recipientId: r.recipient_id,
+  sender: byId(r.sender_id),
+  recipient: byId(r.recipient_id) || { id: null, name: r.recipient_name, role: r.recipient_role || '' },
+  kind: r.kind,
+  designId: r.design_id,
+  drawing: r.drawing,
+  body: r.body,
+  visibility: 'public',
+  createdAt: r.created_at,
+});
+
+/** Llama al servidor con el código de la sesión; traduce errores a ApiError. */
+async function remote(fn, args = {}, withCode = true) {
+  if (withCode && !db.code) throw new ApiError('Volvé a entrar con tu link personal.', 'auth');
+  try {
+    return await rpc(fn, withCode ? { p_code: db.code, ...args } : args);
+  } catch (e) {
+    throw new ApiError(e.message);
+  }
+}
+
+function requireMe() {
+  if (!db.meId) throw new ApiError('Primero decinos quién sos.', 'auth');
+  return db.meId;
+}
+
+export class ApiError extends Error {
+  constructor(message, code = 'error') {
+    super(message);
+    this.code = code;
+  }
+}
+
+// ── API ─────────────────────────────────────────────────────────────────────
+export const demoApi = {
+  mode: 'demo',
+
+  async listParticipants() {
+    await delay(80);
+    return PARTICIPANTS;
+  },
+
+  async getSession() {
+    return db.meId ? { participant: byId(db.meId) } : null;
+  },
+
+  /** Identificación con el código personal (solo se comparan hashes). */
+  async signInWithCode(code) {
+    await delay(200);
+    const clean = String(code || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '').replace(/(.{4})(?=.)/g, '$1-');
+    const h = sha256('sinprompt:' + clean);
+    const pid = Object.keys(ACCESS_HASHES).find((id) => ACCESS_HASHES[id] === h);
+    if (!pid || !byId(pid)) throw new ApiError('Ese código no es válido. Revisá el link que te mandaron.');
+    db.meId = pid;
+    db.code = clean;
+    save();
+    return { participant: byId(pid) };
+  },
+
+  async signOut() {
+    db.meId = null;
+    db.code = null;
+    save();
+  },
+
+  async getMyAssignment() {
+    const me = requireMe();
+    await delay(300);
+    return byId(assignments[me]);
+  },
+
+  async getMyMessages() {
+    const me = requireMe();
+    await delay(120);
+    return {
+      sent: db.messages.filter((m) => m.senderId === me).map(publicShape),
+      received: db.messages
+        .filter((m) => m.recipientId === me)
+        .map((m) => ({ ...publicShape(m), read: !!db.read[m.id] })),
+    };
+  },
+
+  async markRead(messageId) {
+    db.read[messageId] = true;
+    save();
+  },
+
+  async sendPostcard({ slot, recipientId, recipientName, recipientRole, kind, designId, drawing, body, visibility }) {
+    const me = requireMe();
+    await delay(400);
+    const text = (body || '').trim();
+    if (!['destino', 'libre'].includes(slot)) throw new ApiError('Tipo de saludo inválido.');
+    if (recipientId) {
+      if (recipientId === me) throw new ApiError('No podés mandarte una postal a vos.');
+      if (!byId(recipientId)) throw new ApiError('Esa persona no está en el listado.');
+    } else {
+      if (slot === 'destino') throw new ApiError('El saludo del destino va para alguien del equipo.');
+      const n = (recipientName || '').trim();
+      if (n.length < 2 || n.length > 60) throw new ApiError('Escribí el nombre de a quién va la postal.');
+    }
+    if (slot === 'destino' && assignments[me] !== recipientId)
+      throw new ApiError('El destino ya eligió por vos. Este saludo va para otra persona.');
+    if (slot === 'destino' && db.messages.some((m) => m.senderId === me && m.slot === 'destino'))
+      throw new ApiError('El saludo del destino ya está listo.', 'duplicate');
+    if (text.length < MIN_BODY) throw new ApiError(`Escribí al menos ${MIN_BODY} caracteres.`);
+    if (text.length > MAX_BODY) throw new ApiError(`Máximo ${MAX_BODY} caracteres.`);
+    if (kind === 'drawing' && !drawing) throw new ApiError('Falta el dibujo.');
+    if (kind === 'design' && !POSTCARDS.some((c) => c.id === designId)) throw new ApiError('Elegí una postal.');
+    const isPublic = visibility === 'public';
+    let remoteId = null;
+    if (isPublic && HAS_REMOTE) {
+      remoteId = await remote('publish_postcard', {
+        p_slot: slot,
+        p_recipient_id: recipientId || null,
+        p_recipient_name: recipientId ? null : recipientName.trim(),
+        p_recipient_role: recipientId ? null : (recipientRole || '').trim(),
+        p_kind: kind,
+        p_design_id: kind === 'design' ? designId : null,
+        p_drawing: kind === 'drawing' ? drawing : null,
+        p_body: text,
+      });
+    }
+    const msg = {
+      id: remoteId || uid(),
+      slot,
+      senderId: me,
+      recipientId: recipientId || null,
+      recipientName: recipientId ? null : recipientName.trim(),
+      recipientRole: recipientId ? null : (recipientRole || '').trim(),
+      kind,
+      designId: kind === 'design' ? designId : null,
+      drawing: kind === 'drawing' ? drawing : null,
+      body: text,
+      visibility: isPublic ? 'public' : 'private',
+      createdAt: new Date().toISOString(),
+    };
+    db.messages.push(msg);
+    save();
+    return publicShape(msg);
+  },
+
+  async getTree() {
+    await delay(150);
+    const total = PARTICIPANTS.length * 2;
+    const pieces = [...db.messages]
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+      .map((m, i) => ({
+        id: m.id,
+        order: i,
+        visibility: m.visibility,
+        // Las privadas no revelan quién le escribió a quién.
+        from: m.visibility === 'public' ? byId(m.senderId)?.name : null,
+        to: m.visibility === 'public' ? byId(m.recipientId)?.name : null,
+        mine: m.senderId === db.meId,
+      }));
+    return { total, placed: pieces.length, pieces };
+  },
+
+  async getGallery() {
+    if (HAS_REMOTE) return (await remote('gallery', { p_limit: 300 }, false)).map(remoteShape);
+    await delay(150);
+    return db.messages
+      .filter((m) => m.visibility === 'public')
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .map(publicShape);
+  },
+
+  async startGame() {
+    const me = requireMe();
+    if (HAS_REMOTE) return { runId: await remote('start_game') };
+    const runId = uid();
+    db.runs = { [runId]: { pid: me, startedAt: Date.now() } };
+    save();
+    return { runId };
+  },
+
+  async finishGame(runId) {
+    const me = requireMe();
+    let ms, best, improved;
+    if (HAS_REMOTE) {
+      const [r] = await remote('finish_game', { p_run: runId });
+      ({ ms, best, improved } = r);
+    } else {
+      const run = db.runs?.[runId];
+      if (!run || run.pid !== me) throw new ApiError('Esta partida no es válida. Probá de nuevo.');
+      ms = Date.now() - run.startedAt;
+      delete db.runs[runId];
+      if (ms < 8000) throw new ApiError('Eso fue demasiado rápido para ser humano.');
+      const prev = db.scores[me];
+      improved = !prev || ms < prev.ms;
+      if (improved) db.scores[me] = { ms, at: new Date().toISOString() };
+      best = db.scores[me].ms;
+      save();
+    }
+    const board = await this.getLeaderboard();
+    const rank = board.findIndex((r) => r.participant.id === me) + 1;
+    return { ms, best, improved, rank, total: board.length };
+  },
+
+  async getLeaderboard() {
+    if (HAS_REMOTE) {
+      const rows = await remote('leaderboard', {}, false);
+      return rows.map((r) => ({ participant: byId(r.participant_id), ms: r.best_ms })).filter((r) => r.participant);
+    }
+    await delay(100);
+    return Object.entries(db.scores)
+      .map(([pid, s]) => ({ participant: byId(pid), ms: s.ms }))
+      .filter((r) => r.participant)
+      .sort((a, b) => a.ms - b.ms);
+  },
+
+  /** Solo demo: borra todo lo guardado en este navegador. */
+  async resetDemo() {
+    try {
+      localStorage.removeItem(KEY);
+    } catch {
+      /* nada */
+    }
+    db = load();
+  },
+};
