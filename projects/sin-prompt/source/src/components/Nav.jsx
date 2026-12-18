@@ -56,7 +56,7 @@ export default function Nav({ path, dark }) {
               <span className="nav-me-name">{firstName(me.name)}</span>
             </span>
           ) : (
-            <a href="#/" onClick={go('/')} className="btn btn-sm btn-ghost">Identificarme</a>
+            <a href="#/ingresar" onClick={go('/ingresar')} className="btn btn-sm btn-ghost">Identificarme</a>
           )}
           <button type="button" className="nav-menu-btn" aria-expanded={menu} aria-controls="mobile-menu" onClick={() => setMenu((m) => !m)}>
             <Icon name={menu ? 'close' : 'menu'} size={22} />

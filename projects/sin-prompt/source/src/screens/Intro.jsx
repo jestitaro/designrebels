@@ -5,6 +5,7 @@ import { navigate } from '../lib/router.js';
 import { firstName } from '../config/participants.js';
 import LegoHero from '../components/LegoHero.jsx';
 import Icon from '../components/Icon.jsx';
+import PersonPicker from '../components/PersonPicker.jsx';
 
 const PROMPT = 'Escribí un saludo de fin de año para mi equipo. Emotivo pero no cursi. Que suene a mí.';
 const SEEN = 'sinprompt.introSeen';
@@ -105,56 +106,108 @@ function PromptPrelude({ onDone }) {
 }
 
 function Identify({ onDone }) {
-  const { signInWithCode, toast } = useStore();
-  const [code, setCode] = useState('');
+  const { api, participants, signIn, toast } = useStore();
+  const [pid, setPid] = useState(null);
+  const [step, setStep] = useState('who'); // who | pass
+  const [hasPass, setHasPass] = useState(false);
+  const [pass, setPass] = useState('');
+  const [pass2, setPass2] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const person = participants.find((p) => p.id === pid);
+
+  const toPass = async () => {
+    if (!pid) return setErr('Elegí tu nombre de la lista.');
+    setErr('');
+    setBusy(true);
+    try {
+      setHasPass(await api.hasPassword(pid));
+      setPass('');
+      setPass2('');
+      setStep('pass');
+    } catch (x) {
+      setErr(x.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const enter = async () => {
+    setErr('');
+    if (pass.length < 4) return setErr('La contraseña tiene que tener al menos 4 caracteres.');
+    if (!hasPass && pass !== pass2) return setErr('Las dos contraseñas no coinciden.');
+    setBusy(true);
+    try {
+      const p = await signIn(pid, pass);
+      toast(`Hola, ${firstName(p.name)}.`, 'success');
+      onDone(p);
+    } catch (x) {
+      setErr(x.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <form
       className="identify"
-      onSubmit={async (e) => {
+      onSubmit={(e) => {
         e.preventDefault();
-        setErr('');
-        if (code.replace(/[^a-z0-9]/gi, '').length < 8) return setErr('Pegá el código completo que te llegó con tu link.');
-        setBusy(true);
-        try {
-          const p = await signInWithCode(code);
-          toast(`Hola, ${firstName(p.name)}.`, 'success');
-          onDone(p);
-        } catch (x) {
-          setErr(x.message);
-        } finally {
-          setBusy(false);
-        }
+        step === 'who' ? toPass() : enter();
       }}
     >
-      <p className="eyebrow">Tu acceso</p>
-      <h2 className="h2">Entrá con tu link personal.</h2>
-      <p className="lead">Cada persona del equipo recibió un link propio. Si lo abriste y estás acá, pegá el código que viene en ese mensaje.</p>
-      <label className="field">
-        <span>Tu código</span>
-        <input
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          placeholder="xxxx-xxxx-xxxx-xxxx"
-          autoComplete="one-time-code"
-          autoCapitalize="none"
-          spellCheck={false}
-          aria-invalid={!!err}
-          aria-describedby={err ? 'code-err' : undefined}
-        />
-      </label>
-      {err && <p id="code-err" className="field-error">{err}</p>}
+      {step === 'who' ? (
+        <>
+          <p className="eyebrow">Antes de empezar</p>
+          <h2 className="h2">¿Quién sos?</h2>
+          <PersonPicker people={participants} value={pid} onChange={(id) => { setPid(id); setErr(''); }} autoFocus />
+        </>
+      ) : (
+        <>
+          <p className="eyebrow">{hasPass ? 'Tu contraseña' : 'Primera vez'}</p>
+          <h2 className="h2">Hola, {firstName(person?.name || '')}.</h2>
+          <p className="lead">
+            {hasPass
+              ? 'Poné la contraseña que creaste la primera vez.'
+              : 'Inventá una contraseña para que nadie entre con tu nombre. Que sea simple y que NO sea una que uses en otro lado: algo como arbolito2026 alcanza.'}
+          </p>
+          <label className="field">
+            <span>Contraseña</span>
+            <input
+              type="password"
+              value={pass}
+              onChange={(e) => setPass(e.target.value)}
+              autoComplete={hasPass ? 'current-password' : 'new-password'}
+              autoFocus
+              aria-invalid={!!err}
+              aria-describedby={err ? 'pass-err' : undefined}
+            />
+          </label>
+          {!hasPass && (
+            <label className="field">
+              <span>Repetila</span>
+              <input type="password" value={pass2} onChange={(e) => setPass2(e.target.value)} autoComplete="new-password" />
+            </label>
+          )}
+          {hasPass && <p className="muted small">¿No te la acordás? Pedile a Jésica que te la resetee.</p>}
+        </>
+      )}
+      {err && <p id="pass-err" className="field-error" role="alert">{err}</p>}
       <div className="identify-actions">
-        <button className="btn btn-primary btn-lg" disabled={busy}>
-          {busy ? 'Un segundo…' : 'Continuar'} <Icon name="arrow" />
+        {step === 'pass' && (
+          <button type="button" className="btn btn-ghost" onClick={() => { setStep('who'); setErr(''); }}>
+            No soy {firstName(person?.name || '')}
+          </button>
+        )}
+        <button className="btn btn-primary btn-lg" disabled={busy || (step === 'who' && !pid)}>
+          {busy ? 'Un segundo…' : step === 'who' ? 'Continuar' : hasPass ? 'Entrar' : 'Crear y entrar'} <Icon name="arrow" />
         </button>
       </div>
     </form>
   );
 }
 
-export default function Intro({ gateMessage }) {
+export default function Intro({ gateMessage, openIdentify }) {
   const { me, progress } = useStore();
   const reduce = useReducedMotion();
   const seen = useMemo(() => {
@@ -164,8 +217,8 @@ export default function Intro({ gateMessage }) {
       return false;
     }
   }, []);
-  const [stage, setStage] = useState(reduce || seen || gateMessage ? 'ready' : 'prompt');
-  const [identify, setIdentify] = useState(!!gateMessage);
+  const [stage, setStage] = useState(reduce || seen || gateMessage || openIdentify ? 'ready' : 'prompt');
+  const [identify, setIdentify] = useState(!!gateMessage || !!openIdentify);
   const panelRef = useRef(null);
 
   const finishIntro = () => {
@@ -176,6 +229,10 @@ export default function Intro({ gateMessage }) {
     }
     setStage('ready');
   };
+
+  useEffect(() => {
+    if (openIdentify) setTimeout(() => panelRef.current?.scrollIntoView({ behavior: 'auto', block: 'start' }), 350);
+  }, [openIdentify]);
 
   const nextStep = () => (!progress.destino ? '/destino' : '/recorrido');
 

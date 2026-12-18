@@ -27,31 +27,20 @@ function screenFor(path) {
     case '/juego': return <Game />;
     case '/postales': return <Gallery />;
     case '/lego-q': return <LegoQ />;
+    case '/ingresar': return <Intro openIdentify />;
     default: return <Intro />;
   }
 }
 
 export default function App() {
   const path = useRoute();
-  const { ready, me, signInWithCode, toast } = useStore();
+  const { ready, me } = useStore();
   const reduce = useReducedMotion();
 
-  // Link personal: #/entrar?k=CODIGO → identifica y limpia la URL.
+  // Links personales viejos (#/entrar?k=…): ya no se usan, vuelven al inicio.
   useEffect(() => {
-    if (!ready || path !== '/entrar') return;
-    const k = new URLSearchParams(window.location.hash.split('?')[1] || '').get('k');
-    (async () => {
-      try {
-        if (k) {
-          const p = await signInWithCode(k);
-          toast(`Hola, ${p.name.split(' ')[0]}.`, 'success');
-        }
-      } catch (e) {
-        toast(e.message, 'error');
-      }
-      navigate('/', { replace: true });
-    })();
-  }, [ready, path]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (path === '/entrar') navigate('/', { replace: true });
+  }, [path]);
 
   const guarded = !me && NEEDS_ME.includes(path);
   const key = guarded ? '/' : path;

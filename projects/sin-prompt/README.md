@@ -4,15 +4,11 @@ Saludo de fin de año de QuartzSales. Cada persona recibe del destino a alguien 
 
 Publicado en `projects/sin-prompt/` (un solo `index.html` autocontenido).
 
-## Acceso: links personales
+## Acceso: nombre y contraseña
 
-Cada persona entra con un link personal (`#/entrar?k=CODIGO`) o pegando su código. En el repo solo se guardan los hashes SHA-256 de los códigos (`source/src/config/accessCodes.js`); los links en claro se generan aparte y **no se suben**:
+Cada persona elige su nombre de la lista. La primera vez crea una contraseña (se pide que no sea personal); después la usa para entrar desde cualquier dispositivo. Se guarda con bcrypt en Supabase; 8 intentos fallidos bloquean 15 minutos. Para resetear una: Supabase → Table Editor → `credentials` → borrar la fila de esa persona (cierra también sus sesiones).
 
-```
-cd source && node scripts/gen-codes.mjs /ruta/privada/links-personales.md
-```
-
-Regenerar invalida todos los links anteriores. Es una barrera razonable para un saludo interno, no autenticación fuerte: el código viaja en el link.
+Es una barrera razonable para un saludo interno: el primero que elige un nombre crea su contraseña.
 
 ## Datos
 
