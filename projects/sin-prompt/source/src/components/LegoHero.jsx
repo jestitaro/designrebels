@@ -8,11 +8,13 @@ import { TREE_SLOTS, TREE_TOP } from '../lib/legoTree.js';
 
 // La Q de QuartzSales armada con piezas LEGO reales (ver scripts/build-q.mjs).
 // Se construye pieza por pieza en el orden del manual; el hover la desarma
-// (animación inversa); al tocar una pieza, se arma el arbolito; otro click
-// vuelve a la Q. Sin avisos: se descubre jugando.
+// (animación inversa) y aparece «Hacé clic para armarme»; el click arma el
+// arbolito y otro click vuelve a la Q.
 
 const LDU = 20; // 1 unidad de escena = 1 stud
 const HIDE = [0.001, 0.001, 0.001];
+// la estrella queda clavada sobre el remate (con su pie), no flotando
+const STAR_LIFT = 1.35;
 const PAL_ORDER = ['#3C9FF1', '#3F75EA', '#463DE1', '#5932E0', '#7025E0'];
 
 function randomQuat(rnd, maxAngle) {
@@ -86,7 +88,7 @@ export default function LegoHero({ dropIn = false, variant }) {
         b.row = sl.row;
       });
     const bricks = qb;
-    const starPos = [0, TREE_TOP + 0.8, -0.5];
+    const starPos = [0, TREE_TOP + STAR_LIFT, -0.5];
     const starHidden = [0, TREE_TOP + 5, -0.5];
 
     const go = (mode) => {
@@ -133,7 +135,7 @@ export default function LegoHero({ dropIn = false, variant }) {
         },
         onPick: (b) => {
           if (state.mode === 'logo') go('explode');
-          else if (state.mode === 'explode' && b) go('tree');
+          else if (state.mode === 'explode') go('tree');
           else if (state.mode === 'tree') {
             state.armed = false; // que no se desarme apenas vuelve la Q
             go('logo');
@@ -164,5 +166,13 @@ export default function LegoHero({ dropIn = false, variant }) {
     return () => scene.dispose();
   }, [dropIn, reduce, variant]);
 
-  return <div ref={ref} className="lego-hero" aria-hidden="true" />;
+  return (
+    <>
+      <div ref={ref} className="lego-hero" aria-hidden="true" />
+      <p className="lego-hint mono-label" aria-hidden="true">
+        <span className="lego-hint-mouse">Hacé clic para armarme</span>
+        <span className="lego-hint-touch">Tocá para armarme</span>
+      </p>
+    </>
+  );
 }
