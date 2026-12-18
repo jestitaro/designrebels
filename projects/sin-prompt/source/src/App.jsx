@@ -12,10 +12,11 @@ import Creator from './screens/Creator.jsx';
 import Game from './screens/Game.jsx';
 import Gallery from './screens/Gallery.jsx';
 import LegoQ from './screens/LegoQ.jsx';
+import Control from './screens/Control.jsx';
 
 const DARK = [];
 // En producción todo requiere sesión; en demo, árbol y galería se pueden mirar sin identificarse.
-const NEEDS_ME = ['/recorrido', '/destino', '/elegir', '/crear/destino', '/crear/nuevo', '/juego', '/postales'];
+const NEEDS_ME = ['/recorrido', '/destino', '/elegir', '/crear/destino', '/crear/nuevo', '/juego', '/postales', '/seguimiento'];
 
 function screenFor(path) {
   switch (path) {
@@ -27,6 +28,7 @@ function screenFor(path) {
     case '/juego': return <Game />;
     case '/postales': return <Gallery />;
     case '/lego-q': return <LegoQ />;
+    case '/seguimiento': return <Control />;
     case '/ingresar': return <Intro openIdentify />;
     default: return <Intro />;
   }
@@ -53,7 +55,7 @@ export default function App() {
   useEffect(() => {
     const titles = {
       '/juego': 'Armá el árbol', '/postales': 'Postales',
-      '/destino': 'El destino decide', '/elegir': 'Nuevo saludo', '/recorrido': 'Mis saludos', '/lego-q': 'La Q en ladrillos',
+      '/destino': 'El destino decide', '/elegir': 'Nuevo saludo', '/recorrido': 'Mis saludos', '/lego-q': 'La Q en ladrillos', '/seguimiento': 'Seguimiento',
     };
     document.title = (titles[key] ? titles[key] + ' · ' : '') + 'Hágalo usted mismo · QuartzSales';
   }, [key]);

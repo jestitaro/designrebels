@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { navigate } from '../lib/router.js';
 import { useStore } from '../lib/store.jsx';
-import { firstName, initials } from '../config/participants.js';
+import { ADMIN_ID, firstName, initials } from '../config/participants.js';
 import Icon from './Icon.jsx';
 import iso from '../assets/iso-qs.svg';
 
@@ -14,6 +14,7 @@ const LINKS = [
 
 export default function Nav({ path, dark }) {
   const { me } = useStore();
+  const links = me?.id === ADMIN_ID ? [...LINKS, { to: '/seguimiento', label: 'Seguimiento', n: '04' }] : LINKS;
   const [menu, setMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -42,7 +43,7 @@ export default function Nav({ path, dark }) {
         </a>
 
         <nav className="nav-links" aria-label="Secciones">
-          {LINKS.map((l) => (
+          {links.map((l) => (
             <a key={l.to} href={`#${l.to}`} onClick={go(l.to)} aria-current={active(l.to) ? 'page' : undefined}>
               {l.label}
             </a>
@@ -76,7 +77,7 @@ export default function Nav({ path, dark }) {
             transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
           >
             <nav aria-label="Secciones">
-              {[...LINKS, ].map((l, i) => (
+              {links.map((l, i) => (
                 <motion.a
                   key={l.to}
                   href={`#${l.to}`}

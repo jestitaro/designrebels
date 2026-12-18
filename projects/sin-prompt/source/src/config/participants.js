@@ -31,7 +31,14 @@ export const PARTICIPANTS = [
   { id: 'qs-eugenio-balbastro', name: 'Eugenio Balbastro Fages', role: 'Líder de Proyectos', roleKey: 'projects' },
   { id: 'qs-lucrecia-moralejo', name: 'Lucrecia Moralejo', role: 'Líder de Proyectos', roleKey: 'projects' },
   { id: 'qs-mariana-azua', name: 'Mariana Azúa', role: 'Admin & HR', roleKey: 'people' },
+  // Sumados después del sorteo (late): se escriben entre ellos para no
+  // cambiarle el destino a nadie que ya lo descubrió.
+  { id: 'qs-ciro-cerruti', name: 'Ciro Cerruti', role: '', roleKey: '', late: true },
+  { id: 'qs-guillermo-de-mitri', name: 'Guillermo De Mitri', role: '', roleKey: '', late: true },
 ];
+
+// Quien ve el seguimiento del destino (quién recibió y quién no).
+export const ADMIN_ID = 'qs-jesica-titaro';
 
 // Semilla del sorteo en demo. Cambiarla cambia todas las asignaciones.
 export const DEMO_ASSIGNMENT_SEED = 'quartzsales-fin-de-ano-2026';
