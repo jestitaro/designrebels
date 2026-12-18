@@ -305,7 +305,7 @@ function ShareDialog({ open, recipient, onAnswer, onClose }) {
       <p className="eyebrow">Antes de descargarla</p>
       <h2 id="share-h" className="dialog-title">¿Querés que todos la vean?</h2>
       <p className="dialog-body">
-        Si decís que sí, también va a aparecer en <strong>Postales</strong>, donde el equipo ve las que se compartieron. Si no, queda entre vos y {firstName(recipient.name)}.
+        Si decís que sí, también va a aparecer en <strong>Postales</strong>, donde el equipo ve las que se compartieron. Si no, queda entre vos y {firstName(recipient.name)}: solo vos la ves en Mis saludos, desde cualquier dispositivo.
       </p>
       <div className="dialog-actions">
         <button type="button" className="btn btn-ghost" onClick={() => onAnswer(false)} data-autofocus>No, es solo para {firstName(recipient.name)}</button>
@@ -322,7 +322,7 @@ function Ready({ slot, recipient, msg, shared }) {
       <h1 className="h1">Lista para mandar.</h1>
       <p className="lead">
         Descargala y mandásela a {firstName(recipient.name)}.{' '}
-        {shared ? 'Además la vas a encontrar en Postales, con las que compartió el equipo.' : 'Queda entre ustedes dos.'}
+        {shared ? 'Además la vas a encontrar en Postales, con las que compartió el equipo.' : 'Queda entre ustedes dos, y la tenés en Mis saludos desde cualquier dispositivo.'}
       </p>
       <DownloadOptions msg={msg} />
       <div className="row sent-next">

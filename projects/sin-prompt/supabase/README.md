@@ -1,6 +1,6 @@
 # Backend compartido (Supabase)
 
-Guarda solo lo compartido: las postales que su autor publicó en Postales y los mejores tiempos del rompecabezas. Las postales privadas no salen del navegador de quien las hizo.
+Guarda las postales que su autor publicó en Postales, los mejores tiempos del rompecabezas y las postales privadas (`private_postcards`), que solo puede leer su autor a través de `my_private_postcards` para verlas desde cualquier dispositivo.
 
 ## Puesta en marcha
 

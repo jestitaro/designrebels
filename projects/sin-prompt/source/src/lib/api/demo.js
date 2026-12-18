@@ -1,6 +1,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // ADAPTADOR
-// Lo personal (sesión, borradores, postales privadas) vive en el navegador.
+// Lo personal (sesión, borradores) vive en el navegador. Las postales privadas
+// también se guardan en el servidor (solo las ve su autor) para verlas desde
+// cualquier dispositivo.
 // Lo compartido (Postales públicas y ranking) va a Supabase si está
 // configurado (config/backend.js); el servidor valida el código personal y
 // mide el tiempo del juego (ver supabase/schema.sql).
@@ -93,43 +95,84 @@ async function syncDestino() {
   }
 }
 
+const privateArgs = (m) => ({
+  p_slot: m.slot,
+  p_recipient_id: m.recipientId || null,
+  p_recipient_name: m.recipientId ? null : m.recipientName,
+  p_recipient_role: m.recipientId ? null : m.recipientRole || '',
+  p_kind: m.kind,
+  p_design_id: m.kind === 'design' ? m.designId : null,
+  p_drawing: m.kind === 'drawing' ? m.drawing : null,
+  p_body: m.body,
+});
+
+const fromRow = (r, visibility) => ({
+  id: r.id,
+  remoteId: r.id,
+  slot: r.slot,
+  senderId: db.meId,
+  recipientId: r.recipient_id || null,
+  recipientName: r.recipient_id ? null : r.recipient_name,
+  recipientRole: r.recipient_id ? null : r.recipient_role || '',
+  kind: r.kind,
+  designId: r.design_id,
+  drawing: r.drawing,
+  body: r.body,
+  visibility,
+  createdAt: r.created_at,
+});
+
 /**
- * Trae a Mis saludos las postales propias que están compartidas en el servidor
- * (p. ej. hechas desde el celular). Las privadas viven solo en el navegador
- * donde se hicieron: el servidor nunca guarda su contenido.
+ * Sincroniza Mis saludos con el servidor: trae las compartidas (Postales) y las
+ * privadas de quien entró, sube las privadas que solo estaban en este
+ * navegador y saca las privadas que se borraron desde otro dispositivo.
  */
-async function pullMyShared() {
+async function pullMine() {
   if (!HAS_REMOTE || !db.meId || !db.token) return;
+  const me = db.meId;
+  let changed = false;
+  const hasDestino = () => db.messages.some((m) => m.senderId === me && m.slot === 'destino');
+  const known = () => new Set(db.messages.flatMap((m) => [m.id, m.remoteId]).filter(Boolean));
+
   try {
     const rows = await remote('gallery', { p_limit: 300 }, false);
-    const known = new Set(db.messages.flatMap((m) => [m.id, m.remoteId]).filter(Boolean));
-    let added = 0;
+    const k = known();
     rows
-      .filter((r) => r.sender_id === db.meId && !known.has(r.id))
+      .filter((r) => r.sender_id === me && !k.has(r.id))
       .forEach((r) => {
-        // Un solo saludo del destino por persona.
-        if (r.slot === 'destino' && db.messages.some((m) => m.senderId === db.meId && m.slot === 'destino')) return;
-        db.messages.push({
-          id: r.id,
-          remoteId: r.id,
-          slot: r.slot,
-          senderId: r.sender_id,
-          recipientId: r.recipient_id || null,
-          recipientName: r.recipient_id ? null : r.recipient_name,
-          recipientRole: r.recipient_id ? null : r.recipient_role || '',
-          kind: r.kind,
-          designId: r.design_id,
-          drawing: r.drawing,
-          body: r.body,
-          visibility: 'public',
-          createdAt: r.created_at,
-        });
-        added++;
+        if (r.slot === 'destino' && hasDestino()) return; // uno solo por persona
+        db.messages.push(fromRow(r, 'public'));
+        changed = true;
       });
-    if (added) save();
   } catch {
     /* sin red: se queda con lo local */
   }
+
+  try {
+    // Privadas hechas en este navegador antes de que se guardaran en el servidor.
+    for (const m of db.messages.filter((x) => x.senderId === me && x.visibility !== 'public' && !x.remoteId)) {
+      m.remoteId = await remote('save_private_postcard', { ...privateArgs(m), p_created_at: m.createdAt });
+      changed = true;
+    }
+    const rows = await remote('my_private_postcards');
+    const ids = new Set(rows.map((r) => r.id));
+    // Borradas desde otro dispositivo.
+    const before = db.messages.length;
+    db.messages = db.messages.filter((m) => !(m.senderId === me && m.visibility !== 'public' && m.remoteId && !ids.has(m.remoteId)));
+    if (db.messages.length !== before) changed = true;
+    const k = known();
+    rows
+      .filter((r) => !k.has(r.id))
+      .forEach((r) => {
+        if (r.slot === 'destino' && hasDestino()) return;
+        db.messages.push(fromRow(r, 'private'));
+        changed = true;
+      });
+  } catch {
+    /* servidor sin las privadas todavía o sin red: quedan locales */
+  }
+
+  if (changed) save();
 }
 
 function requireMe() {
@@ -192,7 +235,7 @@ export const demoApi = {
 
   async getMyMessages() {
     const me = requireMe();
-    await pullMyShared();
+    await pullMine();
     return {
       sent: db.messages.filter((m) => m.senderId === me).map(publicShape),
       received: db.messages
@@ -241,6 +284,13 @@ export const demoApi = {
         p_body: text,
       });
     }
+    if (!isPublic && HAS_REMOTE) {
+      try {
+        remoteId = await remote('save_private_postcard', privateArgs({ slot, recipientId, recipientName, recipientRole, kind, designId, drawing, body: text }));
+      } catch {
+        /* queda local; se sube la próxima vez que abra Mis saludos */
+      }
+    }
     const msg = {
       id: remoteId || uid(),
       remoteId,
@@ -270,20 +320,13 @@ export const demoApi = {
     const was = m.visibility === 'public';
     if (was === isPublic) return publicShape(m);
     if (HAS_REMOTE) {
+      const prevId = m.remoteId;
       if (isPublic) {
-        m.remoteId = await remote('publish_postcard', {
-          p_slot: m.slot,
-          p_recipient_id: m.recipientId || null,
-          p_recipient_name: m.recipientId ? null : m.recipientName,
-          p_recipient_role: m.recipientId ? null : m.recipientRole || '',
-          p_kind: m.kind,
-          p_design_id: m.kind === 'design' ? m.designId : null,
-          p_drawing: m.kind === 'drawing' ? m.drawing : null,
-          p_body: m.body,
-        });
+        m.remoteId = await remote('publish_postcard', privateArgs(m));
+        if (prevId) await remote('delete_private_postcard', { p_id: prevId }).catch(() => {});
       } else {
-        await remote('unpublish_postcard', { p_id: m.remoteId || m.id });
-        m.remoteId = null;
+        await remote('unpublish_postcard', { p_id: prevId || m.id });
+        m.remoteId = await remote('save_private_postcard', { ...privateArgs(m), p_created_at: m.createdAt }).catch(() => null);
       }
     }
     m.visibility = isPublic ? 'public' : 'private';
@@ -297,6 +340,7 @@ export const demoApi = {
     const m = db.messages.find((x) => x.id === id && x.senderId === me);
     if (!m) throw new ApiError('Esa postal no es tuya.');
     if (HAS_REMOTE && m.visibility === 'public') await remote('unpublish_postcard', { p_id: m.remoteId || m.id });
+    else if (HAS_REMOTE && m.remoteId) await remote('delete_private_postcard', { p_id: m.remoteId });
     db.messages = db.messages.filter((x) => x !== m);
     delete db.read[id];
     save();

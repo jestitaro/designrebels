@@ -12,7 +12,7 @@ Es una barrera razonable para un saludo interno: el primero que elige un nombre 
 
 ## Datos
 
-Lo personal (sesión, borradores, Mis saludos, postales privadas) vive en el navegador. Lo compartido (Postales publicadas y ranking del juego) va a Supabase cuando `source/src/config/backend.js` tiene URL y clave `anon`; sin eso, todo queda local. Detalle y puesta en marcha en `supabase/README.md`.
+Lo personal (sesión y borradores) vive en el navegador. Mis saludos se sincroniza con Supabase: las postales privadas se guardan en `private_postcards` y solo las ve su autor, desde cualquier dispositivo. Lo compartido (Postales publicadas y ranking del juego) también va a Supabase cuando `source/src/config/backend.js` tiene URL y clave `anon`; sin eso, todo queda local. Detalle y puesta en marcha en `supabase/README.md`.
 
 ## Recorrido
 

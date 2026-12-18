@@ -16,6 +16,9 @@ create extension if not exists pgcrypto with schema extensions;
 
 drop function if exists public.publish_postcard(text, text, text, text, text, text, text, text, text);
 drop function if exists public.unpublish_postcard(text, uuid);
+drop function if exists public.save_private_postcard(text, text, text, text, text, text, text, text, text, timestamptz);
+drop function if exists public.my_private_postcards(text);
+drop function if exists public.delete_private_postcard(text, uuid);
 drop function if exists public.set_destino_done(text, boolean);
 drop function if exists public.destino_status(text);
 drop function if exists public.start_game(text);
@@ -25,7 +28,7 @@ drop function if exists public.leaderboard();
 drop function if exists public._who(text);
 drop function if exists public.has_password(text);
 drop function if exists public.login(text, text);
-drop table if exists public.destino_done, public.postcards, public.game_runs, public.scores, public.access_codes,
+drop table if exists public.private_postcards, public.destino_done, public.postcards, public.game_runs, public.scores, public.access_codes,
   public.sessions, public.login_failures, public.credentials, public.participants cascade;
 
 create table public.participants (id text primary key);
@@ -278,3 +281,72 @@ end $$;
 
 revoke all on function public.set_destino_done(text, boolean), public.destino_status(text) from public;
 grant execute on function public.set_destino_done(text, boolean), public.destino_status(text) to anon;
+
+-- ── Postales privadas en cualquier dispositivo ─────────────────────────────
+-- Las privadas se guardan acá para que su autor las vea desde cualquier
+-- dispositivo. Nadie más las lee: no tienen acceso directo y las funciones
+-- solo devuelven las de quien pide.
+create table if not exists public.private_postcards (
+  id             uuid primary key default gen_random_uuid(),
+  sender_id      text not null references public.participants(id) on delete cascade,
+  slot           text not null check (slot in ('destino', 'libre')),
+  recipient_id   text,
+  recipient_name text,
+  recipient_role text,
+  kind           text not null check (kind in ('design', 'drawing')),
+  design_id      text,
+  drawing        text,
+  body           text not null check (char_length(body) between 1 and 600),
+  created_at     timestamptz not null default now(),
+  check (drawing is null or char_length(drawing) < 3000000)
+);
+create index if not exists private_postcards_sender on public.private_postcards (sender_id, created_at);
+alter table public.private_postcards enable row level security;
+revoke all on public.private_postcards from public, anon, authenticated;
+
+create or replace function public.save_private_postcard(
+  p_token text, p_slot text, p_recipient_id text, p_recipient_name text, p_recipient_role text,
+  p_kind text, p_design_id text, p_drawing text, p_body text, p_created_at timestamptz default null
+) returns uuid
+language plpgsql volatile security definer set search_path = public, extensions as $$
+declare me text := _who(p_token); new_id uuid;
+begin
+  if (select count(*) from private_postcards where sender_id = me and created_at > now() - interval '1 minute') >= 20 then
+    raise exception 'Muchas postales seguidas. Esperá un minuto.' using errcode = 'P0001';
+  end if;
+  insert into private_postcards (sender_id, slot, recipient_id, recipient_name, recipient_role, kind, design_id, drawing, body, created_at)
+  values (me, p_slot, nullif(p_recipient_id, ''),
+          case when coalesce(p_recipient_id, '') = '' then left(trim(p_recipient_name), 60) end,
+          case when coalesce(p_recipient_id, '') = '' then left(trim(coalesce(p_recipient_role, '')), 60) end,
+          p_kind, case when p_kind = 'design' then p_design_id end,
+          case when p_kind = 'drawing' then p_drawing end, trim(p_body),
+          coalesce(least(p_created_at, now()), now()))
+  returning id into new_id;
+  return new_id;
+end $$;
+
+create or replace function public.my_private_postcards(p_token text) returns table (
+  id uuid, slot text, recipient_id text, recipient_name text, recipient_role text,
+  kind text, design_id text, drawing text, body text, created_at timestamptz
+)
+language plpgsql stable security definer set search_path = public, extensions as $$
+declare me text := _who(p_token);
+begin
+  return query select p.id, p.slot, p.recipient_id, p.recipient_name, p.recipient_role,
+    p.kind, p.design_id, p.drawing, p.body, p.created_at
+  from private_postcards p where p.sender_id = me order by p.created_at;
+end $$;
+
+create or replace function public.delete_private_postcard(p_token text, p_id uuid) returns boolean
+language plpgsql volatile security definer set search_path = public, extensions as $$
+declare me text := _who(p_token); n int;
+begin
+  delete from private_postcards where id = p_id and sender_id = me;
+  get diagnostics n = row_count;
+  return n > 0;
+end $$;
+
+revoke all on function public.save_private_postcard(text, text, text, text, text, text, text, text, text, timestamptz),
+  public.my_private_postcards(text), public.delete_private_postcard(text, uuid) from public;
+grant execute on function public.save_private_postcard(text, text, text, text, text, text, text, text, text, timestamptz),
+  public.my_private_postcards(text), public.delete_private_postcard(text, uuid) to anon;
