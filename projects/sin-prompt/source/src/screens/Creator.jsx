@@ -359,6 +359,16 @@ export default function Creator({ slot }) {
   const set = (patch) => setDraft((d) => ({ ...d, ...patch }));
   const already = slot === 'destino' ? progress.destino : null;
 
+  // Al cambiar de paso, volver arriba: si no, el paso nuevo arranca debajo de la barra.
+  const firstStep = useRef(true);
+  useEffect(() => {
+    if (firstStep.current) {
+      firstStep.current = false;
+      return;
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [draft.step]);
+
   if (readyMsg) {
     return (
       <section className="screen creator wrap">
@@ -413,15 +423,6 @@ export default function Creator({ slot }) {
   };
 
   const step = draft.step;
-  // Al cambiar de paso, volver arriba: si no, el paso nuevo arranca debajo de la barra.
-  const firstStep = useRef(true);
-  useEffect(() => {
-    if (firstStep.current) {
-      firstStep.current = false;
-      return;
-    }
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [step]);
   return (
     <section className="screen creator wrap" aria-label={`Crear postal para ${recipient.name}`}>
       <header className="creator-head">
