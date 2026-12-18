@@ -4153,3 +4153,42 @@ a.jrow:hover {
   -webkit-box-orient: vertical;
   line-height: 1.25;
 }
+
+/* Ingresar en desktop: todo entra en el alto de la ventana, sin scroll */
+@media (min-width: 861px) {
+  .login-screen {
+    min-height: 0;
+    padding-top: 76px;
+    padding-bottom: 16px;
+  }
+  .login-screen .login-back { margin-bottom: 6px; padding-top: 4px; padding-bottom: 4px; }
+  .login-screen .gate-note { margin: 0 0 8px; }
+  .login-screen .identify { padding: clamp(20px, 3.2vh, 32px) clamp(24px, 3vw, 40px); }
+  .login-screen .identify.is-who {
+    display: grid;
+    grid-template-columns: 1fr minmax(300px, 420px);
+    column-gap: 24px;
+    align-items: end;
+  }
+  .login-screen .identify.is-who > .eyebrow { grid-column: 1; margin-bottom: 4px; }
+  .login-screen .identify.is-who > .h2 { grid-column: 1; margin: 0; font-size: clamp(2rem, 4.4vh, 2.8rem); }
+  .login-screen .identify.is-who > .picker { display: contents; }
+  .login-screen .identify.is-who .picker-search { grid-column: 2; grid-row: 1 / span 2; align-self: end; min-height: 48px; }
+  .login-screen .identify.is-who .picker-list {
+    grid-column: 1 / -1;
+    margin-top: clamp(12px, 2vh, 20px);
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    max-height: none;
+    overflow: visible;
+  }
+  .login-screen .identify.is-who .person { min-height: 0; height: clamp(48px, 6.6vh, 60px); padding: 6px 10px; border-radius: 14px; }
+  .login-screen .identify.is-who .person .avatar { width: 32px; height: 32px; font-size: 0.72rem; flex: none; }
+  .login-screen .identify.is-who .person-txt strong { font-size: 0.92rem; }
+  .login-screen .identify.is-who > .field-error,
+  .login-screen .identify.is-who > .identify-actions { grid-column: 1 / -1; }
+  .login-screen .identify.is-who > .identify-actions { margin-top: clamp(12px, 2vh, 20px); }
+  .login-screen .identify.is-who .identify-actions .btn-lg { min-height: 48px; padding-top: 0; padding-bottom: 0; }
+}
+@media (min-width: 861px) and (max-height: 720px) {
+  .login-screen .identify.is-who .picker-list { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+}
