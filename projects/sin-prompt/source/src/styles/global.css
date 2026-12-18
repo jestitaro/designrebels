@@ -4247,3 +4247,24 @@ a.jrow:hover {
     transition: none;
   }
 }
+
+/* Seguimiento: "Escribe → Recibe", siempre en ese orden */
+.control-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); }
+.control-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+.control-person { display: grid; gap: 1px; min-width: 0; }
+.control-person small {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.control-person strong { font-size: 0.95rem; line-height: 1.25; }
+.control-arrow { color: var(--violet); flex: none; }

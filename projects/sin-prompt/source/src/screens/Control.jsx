@@ -1,7 +1,26 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useStore } from '../lib/store.jsx';
-import { ADMIN_ID, firstName } from '../config/participants.js';
+import { ADMIN_ID } from '../config/participants.js';
 import Icon from '../components/Icon.jsx';
+
+const you = (p) => (p.id === ADMIN_ID ? ' (vos)' : '');
+
+/** Quién escribe → a quién: siempre en ese orden, con etiqueta. */
+function Pair({ giver, receiver }) {
+  return (
+    <span className="control-pair">
+      <span className="control-person">
+        <small>Escribe</small>
+        <strong>{giver.name}{you(giver)}</strong>
+      </span>
+      <Icon name="arrow" size={18} className="control-arrow" />
+      <span className="control-person">
+        <small>Recibe</small>
+        <strong>{receiver.name}{you(receiver)}</strong>
+      </span>
+    </span>
+  );
+}
 
 const fmt = (iso) =>
   new Date(iso).toLocaleString('es-AR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -39,7 +58,7 @@ export default function Control() {
     );
   }
 
-  const pending = (rows || []).filter((r) => !r.done).sort((a, b) => a.receiver.name.localeCompare(b.receiver.name));
+  const pending = (rows || []).filter((r) => !r.done).sort((a, b) => a.giver.name.localeCompare(b.giver.name));
   const done = (rows || []).filter((r) => r.done).sort((a, b) => b.at.localeCompare(a.at));
   const total = rows?.length || 0;
 
@@ -69,10 +88,7 @@ export default function Control() {
             <ul className="control-list">
               {pending.map((r) => (
                 <li key={r.giver.id} className="control-row is-pending">
-                  <span className="control-who">
-                    <strong>{r.receiver.name}</strong>
-                    <span>Le escribe {r.giver.name}{r.giver.id === ADMIN_ID ? ' (vos)' : ''}</span>
-                  </span>
+                  <Pair giver={r.giver} receiver={r.receiver} />
                   <span className="control-badge">Pendiente</span>
                 </li>
               ))}
@@ -86,11 +102,8 @@ export default function Control() {
             <ul className="control-list">
               {done.map((r) => (
                 <li key={r.giver.id} className="control-row">
-                  <span className="control-who">
-                    <strong>{r.receiver.name}</strong>
-                    <span>De {firstName(r.giver.name)} · {fmt(r.at)}</span>
-                  </span>
-                  <span className="control-badge is-done"><Icon name="check" size={14} /> Hecho</span>
+                  <Pair giver={r.giver} receiver={r.receiver} />
+                  <span className="control-badge is-done" title={fmt(r.at)}><Icon name="check" size={14} /> {fmt(r.at)}</span>
                 </li>
               ))}
             </ul>
