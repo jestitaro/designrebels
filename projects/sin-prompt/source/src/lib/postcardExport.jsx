@@ -200,16 +200,17 @@ body{background:${RED} radial-gradient(90% 60% at 50% 35%,rgba(255,255,255,.16),
 .top{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.85;text-align:center}
 #flip{position:absolute;opacity:0;pointer-events:none}
 .card{display:block;width:calc(100*var(--u));height:calc(66.667*var(--u));perspective:1600px;-webkit-perspective:1600px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.inner{display:block;position:relative;width:100%;height:100%;transition:transform .9s cubic-bezier(.45,0,.2,1);-webkit-transition:-webkit-transform .9s cubic-bezier(.45,0,.2,1)}
-#flip:checked+.card .inner{transform:rotateY(180deg);-webkit-transform:rotateY(180deg)}
-/* Sin backface-visibility (falla en el visor de iOS): las caras se intercambian a mitad del giro */
-.front{visibility:visible;transition:visibility 0s linear .45s}
-.back{visibility:hidden;transition:visibility 0s linear .45s}
-#flip:checked+.card .front{visibility:hidden}
-#flip:checked+.card .back{visibility:visible}
+.inner{display:block;position:relative;width:100%;height:100%}
+/* Giro en dos tiempos, sin backface-visibility ni retrasos de visibilidad (iOS):
+   la cara que sale gira hasta quedar de canto y recién ahí entra la otra. */
+.front,.back{-webkit-transform-origin:50% 50%;transform-origin:50% 50%}
+.front{-webkit-transform:perspective(1600px) rotateY(0deg);transform:perspective(1600px) rotateY(0deg);-webkit-transition:-webkit-transform .32s cubic-bezier(.2,.7,.3,1) .32s;transition:transform .32s cubic-bezier(.2,.7,.3,1) .32s}
+.back{-webkit-transform:perspective(1600px) rotateY(-90deg);transform:perspective(1600px) rotateY(-90deg);-webkit-transition:-webkit-transform .32s cubic-bezier(.7,0,.8,.3);transition:transform .32s cubic-bezier(.7,0,.8,.3)}
+#flip:checked+.card .front{-webkit-transform:perspective(1600px) rotateY(90deg);transform:perspective(1600px) rotateY(90deg);-webkit-transition:-webkit-transform .32s cubic-bezier(.7,0,.8,.3);transition:transform .32s cubic-bezier(.7,0,.8,.3)}
+#flip:checked+.card .back{-webkit-transform:perspective(1600px) rotateY(0deg);transform:perspective(1600px) rotateY(0deg);-webkit-transition:-webkit-transform .32s cubic-bezier(.2,.7,.3,1) .32s;transition:transform .32s cubic-bezier(.2,.7,.3,1) .32s}
 .face{display:block;position:absolute;top:0;left:0;right:0;bottom:0;border-radius:calc(2.2*var(--u));overflow:hidden;box-shadow:0 30px 60px -20px rgba(40,0,10,.6);background:#fff;}
 .front img{width:100%;height:100%;object-fit:cover;display:block}
-.back{transform:scaleX(-1);-webkit-transform:scaleX(-1);color:#130D5D;display:grid;grid-template-columns:1.65fr 1fr;background:#fff repeating-linear-gradient(0deg,transparent 0 calc(calc(7*var(--u)) - 1px),rgba(19,13,93,.035) calc(calc(7*var(--u)) - 1px) calc(7*var(--u)))}
+.back{color:#130D5D;display:grid;grid-template-columns:1.65fr 1fr;background:#fff repeating-linear-gradient(0deg,transparent 0 calc(calc(7*var(--u)) - 1px),rgba(19,13,93,.035) calc(calc(7*var(--u)) - 1px) calc(7*var(--u)))}
 .msg,.addr,.sign{display:flex}.sign{display:block}.msg{padding:calc(6*var(--u)) calc(4.5*var(--u)) calc(5*var(--u)) calc(6*var(--u));border-right:1.5px solid rgba(19,13,93,.1);display:flex;flex-direction:column;overflow:auto}
 .msg p{margin:0;font-size:calc(${size}*var(--u));line-height:1.5;overflow-wrap:anywhere}
 .sign{margin-top:auto;padding-top:calc(2*var(--u));color:#7025E0;font-weight:600;font-size:calc(2.6*var(--u))}
