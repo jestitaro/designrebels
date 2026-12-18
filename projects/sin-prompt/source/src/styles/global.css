@@ -4195,3 +4195,16 @@ a.jrow:hover {
 
 /* Ingresar: aire entre "No soy…" y "Entrar" */
 .identify-actions { gap: 12px; }
+
+/* Ver una postal propia: la postal se achica para que el modal entre sin scroll */
+.dialog.viewer-mine {
+  width: min(720px, 100%);
+  padding: clamp(16px, 2.6vh, 32px) clamp(20px, 3vw, 36px);
+}
+.dialog.viewer-mine .postcard {
+  width: min(100%, 640px, max(240px, calc((100svh - 400px) * 1.5)));
+  margin-inline: auto;
+}
+.dialog.viewer-mine .dl-options { margin-top: 14px; }
+.dialog.viewer-mine .manage { margin-top: 12px; padding: 8px 12px; }
+.dialog.viewer-mine .dialog-actions { margin-top: 12px; }
