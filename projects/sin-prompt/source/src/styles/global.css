@@ -3945,3 +3945,20 @@ a.jrow:hover {
   .identify-actions.is-flow { position: static; }
 }
 .identify-actions.is-flow { margin-top: 28px; }
+/* Mobile: al elegir a alguien, el CTA flota abajo (no hay que scrollear hasta el final) */
+@media (max-width: 860px) {
+  .choose-copy .choose-go.is-ready {
+    position: sticky;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    z-index: 6;
+    box-shadow: 0 18px 40px -10px rgba(19, 13, 93, 0.6);
+    animation: cta-pop 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+@keyframes cta-pop {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .choose-copy .choose-go.is-ready { animation: none; }
+}
