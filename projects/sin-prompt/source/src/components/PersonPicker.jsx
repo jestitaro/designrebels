@@ -8,7 +8,7 @@ const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
  * Selector de personas con buscador. Navegable con teclado (radiogroup):
  * Tab entra a la lista, flechas recorren, Enter/Espacio elige.
  */
-export default function PersonPicker({ people, value, onChange, exclude = [], label = 'Buscá por nombre o rol', disabledIds = {}, autoFocus }) {
+export default function PersonPicker({ people, value, onChange, exclude = [], label = 'Buscá tu nombre', disabledIds = {}, autoFocus }) {
   const [q, setQ] = useState('');
   const id = useId();
   const list = useMemo(() => {
@@ -52,7 +52,7 @@ export default function PersonPicker({ people, value, onChange, exclude = [], la
       </label>
       <div className="picker-list" role="radiogroup" aria-label="Personas de QuartzSales">
         {list.length === 0 && (
-          <p className="empty-inline">Nadie con ese nombre por acá. ¿Probás con el apellido o el rol?</p>
+          <p className="empty-inline">Nadie con ese nombre por acá. ¿Probás con el apellido?</p>
         )}
         {list.map((p, i) => {
           const selected = value === p.id;
