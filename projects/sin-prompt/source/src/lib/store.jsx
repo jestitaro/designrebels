@@ -67,8 +67,8 @@ export function StoreProvider({ children }) {
     };
   }, [toast]);
 
-  const signInWithCode = useCallback(async (code) => {
-    const { participant } = await api.signInWithCode(code);
+  const signIn = useCallback(async (pid, password) => {
+    const { participant } = await api.signIn(pid, password);
     setMe(participant);
     await refreshMine(api);
     await refreshTree(api);
@@ -104,7 +104,7 @@ export function StoreProvider({ children }) {
   const value = {
     api, ready, shared: HAS_REMOTE, me, participants, assignment, messages, tree, progress, unread,
     toasts, toast, lastPiece, setLastPiece,
-    signInWithCode, signOut, sendPostcard, markRead, refreshMine, refreshTree,
+    signIn, signOut, sendPostcard, markRead, refreshMine, refreshTree,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

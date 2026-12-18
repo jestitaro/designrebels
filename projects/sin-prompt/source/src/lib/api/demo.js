@@ -7,11 +7,9 @@
 import { PARTICIPANTS, DEMO_ASSIGNMENT_SEED } from '../../config/participants.js';
 import { buildAssignments } from '../assign.js';
 import { POSTCARDS } from '../../config/postcards.js';
-import { ACCESS_HASHES } from '../../config/accessCodes.js';
-import { sha256 } from '../sha256.js';
 import { HAS_REMOTE, rpc } from './remote.js';
 
-const KEY = 'sinprompt.local.v3';
+const KEY = 'sinprompt.local.v4';
 const MIN_BODY = 12;
 const MAX_BODY = 600;
 
@@ -25,7 +23,7 @@ function load() {
   } catch {
     /* almacenamiento bloqueado: seguimos en memoria */
   }
-  return { meId: null, code: null, messages: [], runs: {}, scores: {}, read: {} };
+  return { meId: null, token: null, messages: [], runs: {}, scores: {}, read: {} };
 }
 let db = load();
 function save() {
@@ -67,10 +65,15 @@ const remoteShape = (r) => ({
 
 /** Llama al servidor con el código de la sesión; traduce errores a ApiError. */
 async function remote(fn, args = {}, withCode = true) {
-  if (withCode && !db.code) throw new ApiError('Volvé a entrar con tu link personal.', 'auth');
+  if (withCode && !db.token) throw new ApiError('Tu sesión venció. Volvé a entrar.', 'auth');
   try {
-    return await rpc(fn, withCode ? { p_code: db.code, ...args } : args);
+    return await rpc(fn, withCode ? { p_token: db.token, ...args } : args);
   } catch (e) {
+    if (/sesión venció/.test(e.message)) {
+      db.meId = null;
+      db.token = null;
+      save();
+    }
     throw new ApiError(e.message);
   }
 }
@@ -100,22 +103,28 @@ export const demoApi = {
     return db.meId ? { participant: byId(db.meId) } : null;
   },
 
-  /** Identificación con el código personal (solo se comparan hashes). */
-  async signInWithCode(code) {
-    await delay(200);
-    const clean = String(code || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '').replace(/(.{4})(?=.)/g, '$1-');
-    const h = sha256('sinprompt:' + clean);
-    const pid = Object.keys(ACCESS_HASHES).find((id) => ACCESS_HASHES[id] === h);
-    if (!pid || !byId(pid)) throw new ApiError('Ese código no es válido. Revisá el link que te mandaron.');
+  /** ¿Esta persona ya creó su contraseña? (para mostrar "creá" o "ingresá"). */
+  async hasPassword(pid) {
+    if (!HAS_REMOTE) return false;
+    return !!(await remote('has_password', { p_pid: pid }, false));
+  },
+
+  /** Nombre + contraseña. La primera vez la crea; después la verifica (en el servidor). */
+  async signIn(pid, password) {
+    if (!byId(pid)) throw new ApiError('Elegí tu nombre de la lista.');
+    if (HAS_REMOTE) {
+      const [r] = await remote('login', { p_pid: pid, p_pass: password }, false);
+      if (!r?.token) throw new ApiError(r?.error || 'No pudimos entrar. Probá de nuevo.');
+      db.token = r.token;
+    }
     db.meId = pid;
-    db.code = clean;
     save();
     return { participant: byId(pid) };
   },
 
   async signOut() {
     db.meId = null;
-    db.code = null;
+    db.token = null;
     save();
   },
 
