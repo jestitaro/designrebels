@@ -36,11 +36,14 @@ function save() {
   }
 }
 
-// El sorteo original queda fijo; los que se suman tarde arman su propio ciclo.
-const assignments = {
-  ...buildAssignments(PARTICIPANTS.filter((p) => !p.late).map((p) => p.id), DEMO_ASSIGNMENT_SEED),
-  ...buildAssignments(PARTICIPANTS.filter((p) => p.late).map((p) => p.id), DEMO_ASSIGNMENT_SEED),
-};
+// El sorteo original queda fijo. Los que se suman tarde entran a la rueda en
+// el eslabón de un dador: dador → nuevo → a quien le tocaba al dador. Así solo
+// cambia el destino de ese dador y nadie queda sin saludo.
+const assignments = buildAssignments(PARTICIPANTS.filter((p) => !p.late).map((p) => p.id), DEMO_ASSIGNMENT_SEED);
+for (const p of PARTICIPANTS.filter((x) => x.late)) {
+  assignments[p.id] = assignments[p.after];
+  assignments[p.after] = p.id;
+}
 const byId = (id) => PARTICIPANTS.find((p) => p.id === id);
 
 // ── Helpers de forma ────────────────────────────────────────────────────────
