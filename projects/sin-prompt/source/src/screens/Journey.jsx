@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { useStore } from '../lib/store.jsx';
 import { navigate } from '../lib/router.js';
-import { firstName } from '../config/participants.js';
+import { shortName } from '../config/participants.js';
 import Icon from '../components/Icon.jsx';
 import PostcardArt from '../components/PostcardArt.jsx';
 import Postcard from '../components/Postcard.jsx';
@@ -53,7 +53,7 @@ export default function Journey() {
       <header className="journey-head">
         <p className="eyebrow">Mis saludos</p>
         <h1 id="journey-h" className="h1">
-          {sent.length === 0 ? `Todavía no hiciste ninguna, ${firstName(me.name)}.` : sent.length === 1 ? 'Tu primera postal.' : `${sent.length} postales hechas a mano.`}
+          {sent.length === 0 ? `Todavía no hiciste ninguna, ${shortName(me)}.` : sent.length === 1 ? 'Tu primera postal.' : `${sent.length} postales hechas a mano.`}
         </h1>
         <p className="lead">Hacé todas las que quieras. Cada una se descarga para mandarla por WhatsApp, Slack o mail.</p>
       </header>

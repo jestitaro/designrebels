@@ -2,7 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useMemo, useState } from 'react';
 import { useStore } from '../lib/store.jsx';
 import { navigate } from '../lib/router.js';
-import { firstName } from '../config/participants.js';
+import { shortName } from '../config/participants.js';
 import LegoHero from '../components/LegoHero.jsx';
 import Icon from '../components/Icon.jsx';
 import PersonPicker from '../components/PersonPicker.jsx';
@@ -140,7 +140,7 @@ function Identify({ onDone }) {
     setBusy(true);
     try {
       const p = await signIn(pid, pass);
-      toast(`Hola, ${firstName(p.name)}.`, 'success');
+      toast(`Hola, ${shortName(p)}.`, 'success');
       onDone(p);
     } catch (x) {
       setErr(x.message);
@@ -166,7 +166,7 @@ function Identify({ onDone }) {
       ) : (
         <>
           <p className="eyebrow">{hasPass ? 'Tu contraseña' : 'Primera vez'}</p>
-          <h2 className="h2">Hola, {firstName(person?.name || '')}.</h2>
+          <h2 className="h2">Hola, {shortName(person)}.</h2>
           <p className="lead">
             {hasPass
               ? 'Poné la contraseña que creaste la primera vez.'
@@ -202,7 +202,7 @@ function Identify({ onDone }) {
       <div className={`identify-actions ${step === 'pass' ? 'is-flow' : ''}`}>
         {step === 'pass' && (
           <button type="button" className="btn btn-ghost" onClick={() => { setStep('who'); setErr(''); }}>
-            No soy {firstName(person?.name || '')}
+            No soy {shortName(person)}
           </button>
         )}
         <button className="btn btn-primary btn-lg" disabled={busy || (step === 'who' && !pid)}>
@@ -293,7 +293,7 @@ export default function Intro({ gateMessage, openIdentify }) {
               <p className="recipe-go">Manos a la obra.</p>
               <div className="hero-cta">
                 <button type="button" className="btn btn-primary btn-lg" onClick={start}>
-                  {me ? `Seguir, ${firstName(me.name)}` : 'Empezar'}
+                  {me ? `Seguir, ${shortName(me)}` : 'Empezar'}
                   <Icon name="arrow" />
                 </button>
               </div>
