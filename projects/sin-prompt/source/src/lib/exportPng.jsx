@@ -99,19 +99,6 @@ export function drawBack(ctx, x, y, { body, senderName, recipientName, recipient
   ctx.closePath();
   ctx.fill();
 
-  // matasellos
-  ctx.strokeStyle = 'rgba(112,37,224,0.55)';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(880, 330, 70, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.font = '600 15px "JetBrains Mono"';
-  ctx.fillStyle = 'rgba(112,37,224,0.75)';
-  ctx.textAlign = 'center';
-  ctx.fillText('HECHO A MANO', 880, 326);
-  ctx.fillText('QS · 2026', 880, 348);
-  ctx.textAlign = 'left';
-
   // destinatario
   ctx.fillStyle = 'rgba(19,13,93,0.55)';
   ctx.font = '600 18px "JetBrains Mono"';

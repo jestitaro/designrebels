@@ -16,11 +16,6 @@ export function PostcardBack({ body, senderName, recipientName, recipientRole })
           <span className="pc-stamp-tri" />
           <span>2026</span>
         </div>
-        <div className="pc-postmark" aria-hidden="true">
-          HECHO A MANO
-          <br />
-          QS · 2026
-        </div>
         <div className="pc-to">
           <span className="mono-label">Para</span>
           <strong>{recipientName}</strong>
