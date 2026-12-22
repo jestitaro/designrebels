@@ -31,6 +31,7 @@ export default function Control() {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [marks, setMarks] = useState(undefined);
   const isAdmin = me?.id === ADMIN_ID;
 
   const load = useCallback(async () => {
@@ -38,6 +39,7 @@ export default function Control() {
     setError('');
     try {
       setRows(await api.getDestinoStatus());
+      setMarks(await api.getAssistedMarks().catch(() => undefined));
     } catch (e) {
       setError(e.message || 'No pudimos cargar el seguimiento.');
     } finally {
@@ -90,6 +92,29 @@ export default function Control() {
                 <li key={r.giver.id} className="control-row is-pending">
                   <Pair giver={r.giver} receiver={r.receiver} />
                   <span className="control-badge">Pendiente</span>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <h2 className="control-sub">Posibles ayuditas 👀 <span>{marks?.length || 0}</span></h2>
+          <p className="control-note">
+            Saludos donde el texto apareció de golpe, sin que nadie tipee. Puede ser una IA o una extensión, pero también alguien que dictó: tomalo como sospecha.
+          </p>
+          {marks === null ? (
+            <p className="control-empty">Todavía no está activado: falta correr el script 4 en Supabase.</p>
+          ) : marks === undefined ? (
+            <p className="control-empty">No pudimos cargar esta parte. Probá con Actualizar.</p>
+          ) : marks.length === 0 ? (
+            <p className="control-empty">Por ahora, todos escribieron con sus propios dedos.</p>
+          ) : (
+            <ul className="control-list">
+              {marks.map((r, i) => (
+                <li key={`${r.giver.id}-${r.at}-${i}`} className="control-row is-spotted">
+                  <Pair giver={r.giver} receiver={r.receiver} />
+                  <span className="control-badge is-spotted" title={fmt(r.at)}>
+                    Posible · {r.slot === 'destino' ? 'destino' : 'libre'} · {fmt(r.at)}
+                  </span>
                 </li>
               ))}
             </ul>

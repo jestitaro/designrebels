@@ -2028,6 +2028,13 @@ a.jrow:hover {
   font-size: 1.05rem;
   animation: shake 0.45s;
 }
+.spotted {
+  margin: 0;
+  font-weight: 600;
+  color: var(--violet);
+  font-size: 1rem;
+  animation: shake 0.45s;
+}
 .count {
   font-family: var(--mono);
   font-size: 0.78rem;
@@ -4122,6 +4129,19 @@ a.jrow:hover {
 }
 .control-empty {
   color: var(--muted);
+}
+.control-note {
+  margin: -4px 0 12px;
+  max-width: 60ch;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.control-row.is-spotted {
+  border-color: rgba(112, 37, 224, 0.35);
+}
+.control-badge.is-spotted {
+  color: var(--violet);
+  background: rgba(112, 37, 224, 0.1);
 }
 
 /* Ingresar: pantalla propia (no sección debajo del hero) */

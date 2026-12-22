@@ -14,6 +14,8 @@ import DrawEditor from './DrawEditor.jsx';
 
 const MIN = 12;
 const MAX = 600;
+// Si de un saque aparecen más caracteres que esto, no lo tipeó nadie (o lo dictó).
+const BURST = 30;
 const STEPS = [
   ['mode', 'Formato'],
   ['art', 'Postal'],
@@ -143,7 +145,21 @@ function CardPick({ recipient, value, onChange, onDone, onBack }) {
 function Write({ draft, recipient, me, onChange, onDone, onBack }) {
   const [touched, setTouched] = useState(false);
   const [caught, setCaught] = useState(0);
+  const [spotted, setSpotted] = useState(0);
   const len = draft.body.trim().length;
+  // Texto que aparece de golpe o lo escribe un script (extensiones, autocompletar):
+  // no se frena, pero queda la marca y Jésica lo ve en Seguimiento.
+  const handleChange = (e) => {
+    const value = e.target.value;
+    const ev = e.nativeEvent || {};
+    const added = value.length - draft.body.length;
+    const burst = ev.isTrusted === false || added >= BURST;
+    if (!value.trim()) onChange(value, { assisted: false });
+    else if (burst && added > 0) {
+      onChange(value, { assisted: true });
+      setSpotted((n) => n + 1);
+    } else onChange(value);
+  };
   // Sin pegar: se escribe a mano. Si intenta pegar o arrastrar texto, lo frenamos.
   const block = (e) => {
     e.preventDefault();
@@ -154,6 +170,11 @@ function Write({ draft, recipient, me, onChange, onDone, onBack }) {
     const t = setTimeout(() => setCaught(0), 4500);
     return () => clearTimeout(t);
   }, [caught]);
+  useEffect(() => {
+    if (!spotted) return undefined;
+    const t = setTimeout(() => setSpotted(0), 7000);
+    return () => clearTimeout(t);
+  }, [spotted]);
   const tooShort = len < MIN;
   return (
     <div className="write">
@@ -174,7 +195,7 @@ function Write({ draft, recipient, me, onChange, onDone, onBack }) {
           autoCorrect="on"
           spellCheck
           placeholder={`Hola ${firstName(recipient.name)}, este año…`}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={handleChange}
           onPaste={block}
           onDrop={block}
           onBeforeInput={(e) => {
@@ -186,8 +207,19 @@ function Write({ draft, recipient, me, onChange, onDone, onBack }) {
           aria-invalid={touched && tooShort}
         />
         <div className="write-meta">
-          <p id="msg-help" className={caught ? 'chanta' : touched && tooShort ? 'field-error' : 'muted small'} key={caught} aria-live="assertive">
-            {caught ? 'No seas chanta, escribilo, dale!' : touched && tooShort ? `Un poquito más: mínimo ${MIN} caracteres.` : ''}
+          <p
+            id="msg-help"
+            className={caught ? 'chanta' : spotted ? 'spotted' : touched && tooShort ? 'field-error' : 'muted small'}
+            key={`${caught}-${spotted}`}
+            aria-live="assertive"
+          >
+            {caught
+              ? 'No seas chanta, escribilo, dale!'
+              : spotted
+                ? 'Mmm, esto no lo escribiste vos 👀 Seguí nomás, pero Jésica se va a enterar.'
+                : touched && tooShort
+                  ? `Un poquito más: mínimo ${MIN} caracteres.`
+                  : ''}
           </p>
           <span id="msg-count" className={`count ${len > MAX - 40 ? 'is-near' : ''}`} aria-live="polite">
             {len}/{MAX}
@@ -411,6 +443,7 @@ export default function Creator({ slot }) {
         drawing: draft.kind === 'drawing' ? draft.drawing : null,
         body: draft.body,
         visibility: shared ? 'public' : 'private',
+        assisted: !!draft.assisted,
       });
       store.clear();
       setReadyMsg({ ...msg, sender: msg.sender || me, recipient: msg.recipient || recipient });
@@ -475,7 +508,7 @@ export default function Creator({ slot }) {
               draft={draft}
               me={me}
               recipient={recipient}
-              onChange={(body) => set({ body })}
+              onChange={(body, flags) => set({ body, ...flags })}
               onBack={() => set({ step: draft.kind === 'drawing' ? 'draw' : 'pick' })}
               onDone={() => set({ step: 'preview' })}
             />
