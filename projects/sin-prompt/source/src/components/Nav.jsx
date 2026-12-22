@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { navigate } from '../lib/router.js';
 import { useStore } from '../lib/store.jsx';
-import { ADMIN_ID, firstName, initials } from '../config/participants.js';
+import { ADMIN_ID, shortName, initials } from '../config/participants.js';
 import Icon from './Icon.jsx';
 import iso from '../assets/iso-qs.svg';
 
@@ -54,7 +54,7 @@ export default function Nav({ path, dark }) {
           {me ? (
             <span className="nav-me" title={me.name}>
               <span className="avatar sm">{initials(me.name)}</span>
-              <span className="nav-me-name">{firstName(me.name)}</span>
+              <span className="nav-me-name">{shortName(me)}</span>
             </span>
           ) : (
             <a href="#/ingresar" onClick={go('/ingresar')} className="btn btn-sm btn-ghost">Ingresar</a>

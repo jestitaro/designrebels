@@ -2,7 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../lib/store.jsx';
 import { navigate } from '../lib/router.js';
-import { firstName } from '../config/participants.js';
+import { shortName } from '../config/participants.js';
 import PostcardArt from '../components/PostcardArt.jsx';
 import Postcard from '../components/Postcard.jsx';
 import Dialog from '../components/Dialog.jsx';
@@ -114,7 +114,7 @@ export default function Gallery() {
               <figcaption>
                 <span className="mono-label">{String(i + 1).padStart(2, '0')}</span>
                 <span>
-                  De <strong>{firstName(m.sender?.name)}</strong> para <strong>{firstName(m.recipient?.name)}</strong>
+                  De <strong>{shortName(m.sender)}</strong> para <strong>{shortName(m.recipient)}</strong>
                 </span>
                 {m.isSample && <span className="tag">Ejemplo</span>}
               </figcaption>

@@ -54,3 +54,11 @@ export const initials = (name = '') =>
     .toUpperCase();
 
 export const firstName = (name = '') => name.split(/\s+/)[0] || name;
+
+// Nombre para mostrar en corto: a la gente del equipo la llamamos por el nombre
+// de pila; a quien se cargó a mano ("Otra persona") con lo que se escribió,
+// completo, porque puede ser un apodo de varias palabras ("La Esaurioneta").
+export const shortName = (person) => {
+  const name = (person?.name || '').trim();
+  return person?.id ? firstName(name) : name;
+};

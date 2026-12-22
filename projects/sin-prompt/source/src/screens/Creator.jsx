@@ -2,7 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '../lib/store.jsx';
 import { navigate } from '../lib/router.js';
-import { firstName } from '../config/participants.js';
+import { shortName } from '../config/participants.js';
 import { orderForRole, getPostcard } from '../config/postcards.js';
 import { safeStorage } from '../lib/format.js';
 import PostcardArt from '../components/PostcardArt.jsx';
@@ -183,7 +183,7 @@ function Write({ draft, recipient, me, onChange, onDone, onBack }) {
       </div>
       <div className="write-form">
         <label htmlFor="msg" className="write-label">
-          Tu mensaje para <strong>{firstName(recipient.name)}</strong>
+          Tu mensaje para <strong>{shortName(recipient)}</strong>
         </label>
         <textarea
           id="msg"
@@ -194,7 +194,7 @@ function Write({ draft, recipient, me, onChange, onDone, onBack }) {
           autoComplete="off"
           autoCorrect="on"
           spellCheck
-          placeholder={`Hola ${firstName(recipient.name)}, este año…`}
+          placeholder={`Hola ${shortName(recipient)}, este año…`}
           onChange={handleChange}
           onPaste={block}
           onDrop={block}
@@ -276,7 +276,7 @@ function Preview({ draft, recipient, me, onBack, onDownload }) {
           <Icon name="mail" />
           <p>
             <strong>Se la mandás vos.</strong>
-            <span>La descargás y se la pasás a {firstName(recipient.name)} por WhatsApp, Slack o como quieras.</span>
+            <span>La descargás y se la pasás a {shortName(recipient)} por WhatsApp, Slack o como quieras.</span>
           </p>
         </div>
         <div className="step-actions column">
@@ -337,10 +337,10 @@ function ShareDialog({ open, recipient, onAnswer, onClose }) {
       <p className="eyebrow">Antes de descargarla</p>
       <h2 id="share-h" className="dialog-title">¿Querés que todos la vean?</h2>
       <p className="dialog-body">
-        Si decís que sí, también va a aparecer en <strong>Postales</strong>, donde el equipo ve las que se compartieron. Si no, queda entre vos y {firstName(recipient.name)}: solo vos la ves en Mis saludos, desde cualquier dispositivo.
+        Si decís que sí, también va a aparecer en <strong>Postales</strong>, donde el equipo ve las que se compartieron. Si no, queda entre vos y {shortName(recipient)}: solo vos la ves en Mis saludos, desde cualquier dispositivo.
       </p>
       <div className="dialog-actions">
-        <button type="button" className="btn btn-ghost" onClick={() => onAnswer(false)} data-autofocus>No, es solo para {firstName(recipient.name)}</button>
+        <button type="button" className="btn btn-ghost" onClick={() => onAnswer(false)} data-autofocus>No, es solo para {shortName(recipient)}</button>
         <button type="button" className="btn btn-primary" onClick={() => onAnswer(true)}>Sí, compartirla</button>
       </div>
     </Dialog>
@@ -353,7 +353,7 @@ function Ready({ slot, recipient, msg, shared }) {
       <p className="eyebrow">{slot === 'destino' ? 'El destino decide' : 'Nuevo saludo'} · Lista</p>
       <h1 className="h1">Lista para mandar.</h1>
       <p className="lead">
-        Descargala y mandásela a {firstName(recipient.name)}.{' '}
+        Descargala y mandásela a {shortName(recipient)}.{' '}
         {shared ? 'Además la vas a encontrar en Postales, con las que compartió el equipo.' : 'Queda entre ustedes dos, y la tenés en Mis saludos desde cualquier dispositivo.'}
       </p>
       <DownloadOptions msg={msg} />

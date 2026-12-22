@@ -6,7 +6,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import { drawBack, frontImage, loadImage, roundRect } from './exportPng.jsx';
 import { getEmbeddedFontCss, loadFonts } from './fonts.js';
-import { firstName } from '../config/participants.js';
+import { shortName } from '../config/participants.js';
 
 const CW = 1200; // lado de la postal en px (3:2)
 const CH = 800;
@@ -76,9 +76,15 @@ function polaroid(ctx, src, cx, cy, w, angle, caption) {
   ctx.fillRect(-fw / 2 + pad - 2, -fh / 2 + pad - 2, w + 4, ph + 4);
   ctx.drawImage(src, -fw / 2 + pad, -fh / 2 + pad, w, ph);
   ctx.fillStyle = '#130D5D';
-  ctx.font = `600 ${Math.round(w * 0.04)}px Poppins`;
   ctx.textBaseline = 'middle';
-  ctx.fillText(caption, -fw / 2 + pad, fh / 2 - w * 0.065);
+  // los nombres libres pueden ser largos: achicamos la letra hasta que entre
+  let size = Math.round(w * 0.04);
+  ctx.font = `600 ${size}px Poppins`;
+  while (size > w * 0.022 && ctx.measureText(caption).width > w) {
+    size -= 1;
+    ctx.font = `600 ${size}px Poppins`;
+  }
+  ctx.fillText(caption, -fw / 2 + pad, fh / 2 - w * 0.065, w);
   ctx.restore();
 }
 
@@ -109,8 +115,8 @@ function drawPdfPage(ctx, W, H, front, back, msg) {
 
   // las dos postales, inclinadas
   const pw = W * 0.54;
-  polaroid(ctx, front, W * 0.42, H * 0.285, pw, -5, `Para ${firstName(msg.recipient?.name)}`);
-  polaroid(ctx, back, W * 0.58, H * 0.65, pw, 4, `De ${firstName(msg.sender?.name)}`);
+  polaroid(ctx, front, W * 0.42, H * 0.285, pw, -5, `Para ${shortName(msg.recipient)}`);
+  polaroid(ctx, back, W * 0.58, H * 0.65, pw, 4, `De ${shortName(msg.sender)}`);
 
   // saludo
   ctx.fillStyle = '#FFFFFF';
@@ -173,7 +179,7 @@ export async function downloadPostcardPdf(msg) {
   drawPdfPage(page.getContext('2d'), W, H, front, back, msg);
   const blob = await new Promise((res) => page.toBlob(res, 'image/jpeg', 0.9));
   const bytes = new Uint8Array(await blob.arrayBuffer());
-  save(new Blob([jpegToPdf(bytes, W, H)], { type: 'application/pdf' }), `postal-para-${slug(firstName(msg.recipient?.name))}.pdf`);
+  save(new Blob([jpegToPdf(bytes, W, H)], { type: 'application/pdf' }), `postal-para-${slug(shortName(msg.recipient))}.pdf`);
 }
 
 // ── HTML autónomo ───────────────────────────────────────────────────────────
@@ -190,7 +196,7 @@ export async function buildPostcardHtml(msg) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Una postal para ${esc(firstName(to))} · QuartzSales</title>
+<title>Una postal para ${esc(shortName(msg.recipient))} · QuartzSales</title>
 <style>
 ${fonts}
 *{box-sizing:border-box}
@@ -255,5 +261,5 @@ h1{margin:6px 0 0;font-size:clamp(34px,8vw,64px);letter-spacing:-.04em;line-heig
 
 export async function downloadPostcardHtml(msg) {
   const html = await buildPostcardHtml(msg);
-  save(new Blob([html], { type: 'text/html' }), `postal-para-${slug(firstName(msg.recipient?.name))}.html`);
+  save(new Blob([html], { type: 'text/html' }), `postal-para-${slug(shortName(msg.recipient))}.html`);
 }

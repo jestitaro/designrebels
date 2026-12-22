@@ -2,7 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useMemo, useState } from 'react';
 import { useStore } from '../lib/store.jsx';
 import { navigate } from '../lib/router.js';
-import { firstName } from '../config/participants.js';
+import { shortName } from '../config/participants.js';
 import { seededShuffle } from '../lib/assign.js';
 import { safeStorage } from '../lib/format.js';
 import Icon from '../components/Icon.jsx';
@@ -97,7 +97,7 @@ export default function Reveal() {
                   {assignment.role && <p className="role-chip">{assignment.role}</p>}
                   {progress.destino ? (
                     <>
-                      <p className="lead">Ya tenés lista la postal para {firstName(assignment.name)}. Podés hacer todas las que quieras.</p>
+                      <p className="lead">Ya tenés lista la postal para {shortName(assignment)}. Podés hacer todas las que quieras.</p>
                       <div className="row">
                         <button type="button" className="btn btn-primary btn-lg" onClick={() => navigate('/recorrido')}>
                           Ver mis saludos

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useStore } from '../lib/store.jsx';
 import { navigate } from '../lib/router.js';
-import { firstName } from '../config/participants.js';
+import { shortName } from '../config/participants.js';
 import { safeStorage } from '../lib/format.js';
 import PersonPicker from '../components/PersonPicker.jsx';
 import Icon from '../components/Icon.jsx';
@@ -17,7 +17,7 @@ export default function Choose() {
   const [role, setRole] = useState(saved.freeRecipient?.role || '');
   const selected = participants.find((p) => p.id === sel);
   const ready = mode === 'equipo' ? !!selected : name.trim().length >= 2;
-  const label = mode === 'equipo' ? (selected ? firstName(selected.name) : null) : name.trim() || null;
+  const label = mode === 'equipo' ? (selected ? shortName(selected) : null) : name.trim() || null;
 
   const go = () => {
     // un borrador nuevo por cada saludo
