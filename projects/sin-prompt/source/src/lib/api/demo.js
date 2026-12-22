@@ -80,7 +80,7 @@ async function remote(fn, args = {}, withCode = true) {
       db.token = null;
       save();
     }
-    throw new ApiError(e.message);
+    throw new ApiError(e.message, e.code === 'PGRST202' ? 'missing' : 'error');
   }
 }
 
@@ -252,7 +252,7 @@ export const demoApi = {
     save();
   },
 
-  async sendPostcard({ slot, recipientId, recipientName, recipientRole, kind, designId, drawing, body, visibility }) {
+  async sendPostcard({ slot, recipientId, recipientName, recipientRole, kind, designId, drawing, body, visibility, assisted = false }) {
     const me = requireMe();
     await delay(400);
     const text = (body || '').trim();
@@ -310,6 +310,16 @@ export const demoApi = {
       createdAt: new Date().toISOString(),
     };
     db.messages.push(msg);
+    if (assisted) {
+      const mark = { slot, recipientId: msg.recipientId, recipientName: msg.recipientName, at: msg.createdAt };
+      if (HAS_REMOTE) {
+        await remote('mark_assisted', { p_slot: slot, p_recipient_id: mark.recipientId, p_recipient_name: mark.recipientName }).catch(() => {
+          /* es solo un guiño: si falla, la postal igual se guarda */
+        });
+      } else {
+        db.assisted = [...(db.assisted || []), { senderId: me, ...mark }];
+      }
+    }
     save();
     if (slot === 'destino') await syncDestino();
     return publicShape(msg);
@@ -367,6 +377,38 @@ export const demoApi = {
       done: done.has(p.id),
       at: done.get(p.id) || null,
     }));
+  },
+
+  /**
+   * Solo Jésica: saludos cuyo texto apareció de golpe (extensión, script o dictado).
+   * Es una sospecha, no una prueba. Devuelve null si falta correr el script 4.
+   */
+  async getAssistedMarks() {
+    const me = requireMe();
+    if (me !== ADMIN_ID) throw new ApiError('Esto lo ve solo Jésica.');
+    let rows;
+    if (HAS_REMOTE) {
+      try {
+        rows = (await remote('assisted_marks')).map((r) => ({
+          senderId: r.participant_id,
+          recipientId: r.recipient_id,
+          recipientName: r.recipient_name,
+          slot: r.slot,
+          at: r.marked_at,
+        }));
+      } catch (e) {
+        if (e.code === 'missing') return null;
+        throw e;
+      }
+    } else rows = db.assisted || [];
+    return rows
+      .map((r) => ({
+        giver: byId(r.senderId) || { id: r.senderId, name: r.senderId },
+        receiver: byId(r.recipientId) || { id: null, name: r.recipientName || 'Alguien de afuera' },
+        slot: r.slot,
+        at: r.at,
+      }))
+      .sort((a, b) => b.at.localeCompare(a.at));
   },
 
   async getTree() {

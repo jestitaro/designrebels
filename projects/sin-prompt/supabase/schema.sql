@@ -350,3 +350,44 @@ revoke all on function public.save_private_postcard(text, text, text, text, text
   public.my_private_postcards(text), public.delete_private_postcard(text, uuid) from public;
 grant execute on function public.save_private_postcard(text, text, text, text, text, text, text, text, text, timestamptz),
   public.my_private_postcards(text), public.delete_private_postcard(text, uuid) to anon;
+
+-- ═══ Script 4: posibles ayuditas ═══
+create table if not exists public.assisted_marks (
+  id             uuid primary key default gen_random_uuid(),
+  participant_id text not null references public.participants(id) on delete cascade,
+  slot           text not null check (slot in ('destino', 'libre')),
+  recipient_id   text references public.participants(id) on delete set null,
+  recipient_name text check (char_length(recipient_name) <= 60),
+  marked_at      timestamptz not null default now()
+);
+alter table public.assisted_marks enable row level security;
+revoke all on public.assisted_marks from public, anon, authenticated;
+
+create or replace function public.mark_assisted(p_token text, p_slot text, p_recipient_id text, p_recipient_name text)
+returns void
+language plpgsql volatile security definer set search_path = public, extensions as $$
+declare me text := _who(p_token);
+begin
+  if (select count(*) from assisted_marks where participant_id = me and marked_at > now() - interval '1 minute') >= 10 then
+    return;
+  end if;
+  insert into assisted_marks (participant_id, slot, recipient_id, recipient_name)
+  values (me, p_slot,
+          case when exists (select 1 from participants where id = p_recipient_id) then p_recipient_id end,
+          left(nullif(trim(p_recipient_name), ''), 60));
+end $$;
+
+-- Solo Jésica puede ver las marcas.
+create or replace function public.assisted_marks(p_token text)
+returns table (participant_id text, slot text, recipient_id text, recipient_name text, marked_at timestamptz)
+language plpgsql stable security definer set search_path = public, extensions as $$
+begin
+  if _who(p_token) <> 'qs-jesica-titaro' then
+    raise exception 'Esto lo ve solo Jésica.' using errcode = 'P0001';
+  end if;
+  return query select a.participant_id, a.slot, a.recipient_id, a.recipient_name, a.marked_at
+    from assisted_marks a order by a.marked_at desc;
+end $$;
+
+revoke all on function public.mark_assisted(text, text, text, text), public.assisted_marks(text) from public;
+grant execute on function public.mark_assisted(text, text, text, text), public.assisted_marks(text) to anon;
