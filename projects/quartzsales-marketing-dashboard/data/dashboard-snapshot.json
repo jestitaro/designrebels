@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-22T16:35:16.141Z",
-  "group": "C",
+  "generatedAt": "2026-12-23T16:26:07.250Z",
+  "group": "A",
   "own": {
     "linkedin": {
-      "followers": 2880,
+      "followers": 2878,
       "employees": "11-50",
       "posts30d": 1,
-      "lastSynced": "2026-12-22T16:34:59.282Z",
+      "lastSynced": "2026-12-23T16:25:30.136Z",
       "syncStatus": "ok",
       "syncError": null
     },
@@ -55,7 +55,7 @@
         "Brasil",
         "Series B"
       ],
-      "lastSynced": "2026-12-20T15:09:39.894Z",
+      "lastSynced": "2026-12-23T16:25:42.474Z",
       "syncStatus": "ok",
       "syncError": null,
       "posts": [],
@@ -96,7 +96,7 @@
         "Argentina",
         "IA imagen"
       ],
-      "lastSynced": "2026-12-20T15:09:52.270Z",
+      "lastSynced": "2026-12-23T16:25:50.668Z",
       "syncStatus": "ok",
       "syncError": null,
       "posts": [],
@@ -178,7 +178,7 @@
         "LATAM",
         "Auditoría"
       ],
-      "lastSynced": "2026-12-20T15:10:02.941Z",
+      "lastSynced": "2026-12-23T16:26:07.250Z",
       "syncStatus": "ok",
       "syncError": null,
       "posts": [
