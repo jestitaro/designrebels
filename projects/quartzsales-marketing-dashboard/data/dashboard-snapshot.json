@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-23T16:26:07.250Z",
-  "group": "A",
+  "generatedAt": "2026-12-24T16:15:43.462Z",
+  "group": "B",
   "own": {
     "linkedin": {
-      "followers": 2878,
+      "followers": 2877,
       "employees": "11-50",
       "posts30d": 1,
-      "lastSynced": "2026-12-23T16:25:30.136Z",
+      "lastSynced": "2026-12-24T16:15:14.272Z",
       "syncStatus": "ok",
       "syncError": null
     },
@@ -212,7 +212,7 @@
       "gradEnd": "#ef4444",
       "size": "150-250",
       "stats": {
-        "followers": "9.0K",
+        "followers": "9.1K",
         "posts_mes": 12,
         "engagement": "2.1",
         "funding": "~$18M"
@@ -236,7 +236,7 @@
         "CPG",
         "Field Sales"
       ],
-      "lastSynced": "2026-12-21T18:46:27.537Z",
+      "lastSynced": "2026-12-24T16:15:21.856Z",
       "syncStatus": "ok",
       "syncError": null,
       "posts": [
@@ -286,7 +286,7 @@
         "Visión IA",
         "SoftBank"
       ],
-      "lastSynced": "2026-12-21T18:46:35.656Z",
+      "lastSynced": "2026-12-24T16:15:30.251Z",
       "syncStatus": "ok",
       "syncError": null,
       "posts": [
@@ -336,7 +336,7 @@
         "LATAM",
         "Operación tienda"
       ],
-      "lastSynced": "2026-12-21T18:46:45.184Z",
+      "lastSynced": "2026-12-24T16:15:39.010Z",
       "syncStatus": "ok",
       "syncError": null
     },
