@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-24T16:15:43.462Z",
-  "group": "B",
+  "generatedAt": "2026-12-25T16:23:28.404Z",
+  "group": "C",
   "own": {
     "linkedin": {
-      "followers": 2877,
+      "followers": 2878,
       "employees": "11-50",
       "posts30d": 1,
-      "lastSynced": "2026-12-24T16:15:14.272Z",
+      "lastSynced": "2026-12-25T16:23:12.262Z",
       "syncStatus": "ok",
       "syncError": null
     },
@@ -423,7 +423,7 @@
       "gradEnd": "#d97706",
       "size": "11-50",
       "stats": {
-        "followers": "556",
+        "followers": "557",
         "posts_mes": 4,
         "engagement": "1.8",
         "funding": "Sin datos"
@@ -447,7 +447,7 @@
         "CPG",
         "Analytics"
       ],
-      "lastSynced": "2026-12-22T16:35:12.846Z",
+      "lastSynced": "2026-12-25T16:23:22.337Z",
       "syncStatus": "ok",
       "syncError": null
     },
