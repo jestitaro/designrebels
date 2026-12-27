@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-26T15:36:38.322Z",
-  "group": "A",
+  "generatedAt": "2026-12-27T15:58:47.773Z",
+  "group": "B",
   "own": {
     "linkedin": {
       "followers": 2878,
       "employees": "11-50",
       "posts30d": 1,
-      "lastSynced": "2026-12-26T15:36:06.861Z",
+      "lastSynced": "2026-12-27T15:58:16.780Z",
       "syncStatus": "ok",
       "syncError": null
     },
@@ -236,7 +236,7 @@
         "CPG",
         "Field Sales"
       ],
-      "lastSynced": "2026-12-24T16:15:21.856Z",
+      "lastSynced": "2026-12-27T15:58:25.544Z",
       "syncStatus": "ok",
       "syncError": null,
       "posts": [
@@ -286,7 +286,7 @@
         "Visión IA",
         "SoftBank"
       ],
-      "lastSynced": "2026-12-24T16:15:30.251Z",
+      "lastSynced": "2026-12-27T15:58:34.219Z",
       "syncStatus": "ok",
       "syncError": null,
       "posts": [
@@ -336,7 +336,7 @@
         "LATAM",
         "Operación tienda"
       ],
-      "lastSynced": "2026-12-24T16:15:39.010Z",
+      "lastSynced": "2026-12-27T15:58:43.026Z",
       "syncStatus": "ok",
       "syncError": null
     },
