@@ -4,10 +4,9 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../../config/backend.js';
 export const HAS_REMOTE = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
 
 export class RemoteError extends Error {
-  constructor(message, known, code) {
+  constructor(message, known) {
     super(message);
     this.known = known; // true: mensaje pensado para mostrar tal cual
-    this.code = code; // PGRST202 = la función todavía no existe en Supabase
   }
 }
 
@@ -30,7 +29,7 @@ export async function rpc(fn, args = {}) {
   if (!res.ok) {
     // P0001 = errores escritos por nosotros en schema.sql
     const known = data?.code === 'P0001';
-    throw new RemoteError(known ? data.message : 'El servidor no pudo guardar esto. Probá de nuevo.', known, data?.code);
+    throw new RemoteError(known ? data.message : 'El servidor no pudo guardar esto. Probá de nuevo.', known);
   }
   return data;
 }

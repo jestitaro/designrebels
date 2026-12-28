@@ -2,7 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '../lib/store.jsx';
 import { navigate } from '../lib/router.js';
-import { shortName } from '../config/participants.js';
+import { firstName } from '../config/participants.js';
 import { orderForRole, getPostcard } from '../config/postcards.js';
 import { safeStorage } from '../lib/format.js';
 import PostcardArt from '../components/PostcardArt.jsx';
@@ -14,8 +14,6 @@ import DrawEditor from './DrawEditor.jsx';
 
 const MIN = 12;
 const MAX = 600;
-// Si de un saque aparecen más caracteres que esto, no lo tipeó nadie (o lo dictó).
-const BURST = 30;
 const STEPS = [
   ['mode', 'Formato'],
   ['art', 'Postal'],
@@ -145,21 +143,7 @@ function CardPick({ recipient, value, onChange, onDone, onBack }) {
 function Write({ draft, recipient, me, onChange, onDone, onBack }) {
   const [touched, setTouched] = useState(false);
   const [caught, setCaught] = useState(0);
-  const [spotted, setSpotted] = useState(0);
   const len = draft.body.trim().length;
-  // Texto que aparece de golpe o lo escribe un script (extensiones, autocompletar):
-  // no se frena, pero queda la marca y Jésica lo ve en Seguimiento.
-  const handleChange = (e) => {
-    const value = e.target.value;
-    const ev = e.nativeEvent || {};
-    const added = value.length - draft.body.length;
-    const burst = ev.isTrusted === false || added >= BURST;
-    if (!value.trim()) onChange(value, { assisted: false });
-    else if (burst && added > 0) {
-      onChange(value, { assisted: true });
-      setSpotted((n) => n + 1);
-    } else onChange(value);
-  };
   // Sin pegar: se escribe a mano. Si intenta pegar o arrastrar texto, lo frenamos.
   const block = (e) => {
     e.preventDefault();
@@ -170,11 +154,6 @@ function Write({ draft, recipient, me, onChange, onDone, onBack }) {
     const t = setTimeout(() => setCaught(0), 4500);
     return () => clearTimeout(t);
   }, [caught]);
-  useEffect(() => {
-    if (!spotted) return undefined;
-    const t = setTimeout(() => setSpotted(0), 7000);
-    return () => clearTimeout(t);
-  }, [spotted]);
   const tooShort = len < MIN;
   return (
     <div className="write">
@@ -183,7 +162,7 @@ function Write({ draft, recipient, me, onChange, onDone, onBack }) {
       </div>
       <div className="write-form">
         <label htmlFor="msg" className="write-label">
-          Tu mensaje para <strong>{shortName(recipient)}</strong>
+          Tu mensaje para <strong>{firstName(recipient.name)}</strong>
         </label>
         <textarea
           id="msg"
@@ -194,8 +173,8 @@ function Write({ draft, recipient, me, onChange, onDone, onBack }) {
           autoComplete="off"
           autoCorrect="on"
           spellCheck
-          placeholder={`Hola ${shortName(recipient)}, este año…`}
-          onChange={handleChange}
+          placeholder={`Hola ${firstName(recipient.name)}, este año…`}
+          onChange={(e) => onChange(e.target.value)}
           onPaste={block}
           onDrop={block}
           onBeforeInput={(e) => {
@@ -207,19 +186,8 @@ function Write({ draft, recipient, me, onChange, onDone, onBack }) {
           aria-invalid={touched && tooShort}
         />
         <div className="write-meta">
-          <p
-            id="msg-help"
-            className={caught ? 'chanta' : spotted ? 'spotted' : touched && tooShort ? 'field-error' : 'muted small'}
-            key={`${caught}-${spotted}`}
-            aria-live="assertive"
-          >
-            {caught
-              ? 'No seas chanta, escribilo, dale!'
-              : spotted
-                ? 'Mmm, esto no lo escribiste vos 👀 Seguí nomás, pero Jésica se va a enterar.'
-                : touched && tooShort
-                  ? `Un poquito más: mínimo ${MIN} caracteres.`
-                  : ''}
+          <p id="msg-help" className={caught ? 'chanta' : touched && tooShort ? 'field-error' : 'muted small'} key={caught} aria-live="assertive">
+            {caught ? 'No seas chanta, escribilo, dale!' : touched && tooShort ? `Un poquito más: mínimo ${MIN} caracteres.` : ''}
           </p>
           <span id="msg-count" className={`count ${len > MAX - 40 ? 'is-near' : ''}`} aria-live="polite">
             {len}/{MAX}
@@ -276,7 +244,7 @@ function Preview({ draft, recipient, me, onBack, onDownload }) {
           <Icon name="mail" />
           <p>
             <strong>Se la mandás vos.</strong>
-            <span>La descargás y se la pasás a {shortName(recipient)} por WhatsApp, Slack o como quieras.</span>
+            <span>La descargás y se la pasás a {firstName(recipient.name)} por WhatsApp, Slack o como quieras.</span>
           </p>
         </div>
         <div className="step-actions column">
@@ -337,10 +305,10 @@ function ShareDialog({ open, recipient, onAnswer, onClose }) {
       <p className="eyebrow">Antes de descargarla</p>
       <h2 id="share-h" className="dialog-title">¿Querés que todos la vean?</h2>
       <p className="dialog-body">
-        Si decís que sí, también va a aparecer en <strong>Postales</strong>, donde el equipo ve las que se compartieron. Si no, queda entre vos y {shortName(recipient)}: solo vos la ves en Mis saludos, desde cualquier dispositivo.
+        Si decís que sí, también va a aparecer en <strong>Postales</strong>, donde el equipo ve las que se compartieron. Si no, queda entre vos y {firstName(recipient.name)}.
       </p>
       <div className="dialog-actions">
-        <button type="button" className="btn btn-ghost" onClick={() => onAnswer(false)} data-autofocus>No, es solo para {shortName(recipient)}</button>
+        <button type="button" className="btn btn-ghost" onClick={() => onAnswer(false)} data-autofocus>No, es solo para {firstName(recipient.name)}</button>
         <button type="button" className="btn btn-primary" onClick={() => onAnswer(true)}>Sí, compartirla</button>
       </div>
     </Dialog>
@@ -353,8 +321,8 @@ function Ready({ slot, recipient, msg, shared }) {
       <p className="eyebrow">{slot === 'destino' ? 'El destino decide' : 'Nuevo saludo'} · Lista</p>
       <h1 className="h1">Lista para mandar.</h1>
       <p className="lead">
-        Descargala y mandásela a {shortName(recipient)}.{' '}
-        {shared ? 'Además la vas a encontrar en Postales, con las que compartió el equipo.' : 'Queda entre ustedes dos, y la tenés en Mis saludos desde cualquier dispositivo.'}
+        Descargala y mandásela a {firstName(recipient.name)}.{' '}
+        {shared ? 'Además la vas a encontrar en Postales, con las que compartió el equipo.' : 'Queda entre ustedes dos.'}
       </p>
       <DownloadOptions msg={msg} />
       <div className="row sent-next">
@@ -443,7 +411,6 @@ export default function Creator({ slot }) {
         drawing: draft.kind === 'drawing' ? draft.drawing : null,
         body: draft.body,
         visibility: shared ? 'public' : 'private',
-        assisted: !!draft.assisted,
       });
       store.clear();
       setReadyMsg({ ...msg, sender: msg.sender || me, recipient: msg.recipient || recipient });
@@ -464,7 +431,7 @@ export default function Creator({ slot }) {
           <h1 className="h2">
             Para <span className="accent">{recipient.name}</span>
           </h1>
-          {recipient.role && <p className="muted">{recipient.role}</p>}
+          <p className="muted">{recipient.role}</p>
         </div>
       </header>
       <div className="creator-body">
@@ -508,7 +475,7 @@ export default function Creator({ slot }) {
               draft={draft}
               me={me}
               recipient={recipient}
-              onChange={(body, flags) => set({ body, ...flags })}
+              onChange={(body) => set({ body })}
               onBack={() => set({ step: draft.kind === 'drawing' ? 'draw' : 'pick' })}
               onDone={() => set({ step: 'preview' })}
             />

@@ -1890,6 +1890,24 @@ a.jrow:hover {
   border-right: 2.6cqw solid transparent;
   border-bottom: 4.4cqw solid #fff;
 }
+.pc-postmark {
+  position: absolute;
+  top: 9cqw;
+  right: 14cqw;
+  width: 12cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 0.35cqw solid rgba(112, 37, 224, 0.5);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 1.2cqw;
+  font-weight: 600;
+  line-height: 1.3;
+  color: rgba(112, 37, 224, 0.75);
+  transform: rotate(-14deg);
+}
 .pc-to {
   margin-top: auto;
   display: grid;
@@ -1932,6 +1950,9 @@ a.jrow:hover {
   }
   .pc-sign {
     font-size: 3.6cqw;
+  }
+  .pc-postmark {
+    display: none;
   }
   .pc-stamp {
     width: 15cqw;
@@ -2005,13 +2026,6 @@ a.jrow:hover {
   font-weight: 700;
   color: #c8102e;
   font-size: 1.05rem;
-  animation: shake 0.45s;
-}
-.spotted {
-  margin: 0;
-  font-weight: 600;
-  color: var(--violet);
-  font-size: 1rem;
   animation: shake 0.45s;
 }
 .count {
@@ -3119,11 +3133,6 @@ a.jrow:hover {
   margin-top: 18px;
   font-size: 0.92rem;
 }
-.g-item figcaption > span:not(.mono-label):not(.tag) {
-  flex: 1 1 0;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
 .g-end {
   flex: 0 0 240px;
   display: grid;
@@ -4114,161 +4123,3 @@ a.jrow:hover {
 .control-empty {
   color: var(--muted);
 }
-.control-note {
-  margin: -4px 0 12px;
-  max-width: 60ch;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-.control-row.is-spotted {
-  border-color: rgba(112, 37, 224, 0.35);
-}
-.control-badge.is-spotted {
-  color: var(--violet);
-  background: rgba(112, 37, 224, 0.1);
-}
-
-/* Ingresar: pantalla propia (no sección debajo del hero) */
-.login-screen {
-  min-height: 100svh;
-  padding-top: 96px;
-  padding-bottom: 48px;
-  max-width: 1200px;
-}
-.login-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 16px;
-  font-weight: 600;
-  color: var(--navy);
-  text-decoration: none;
-  border-radius: 10px;
-  padding: 8px 10px 8px 4px;
-}
-.login-back:hover { color: var(--violet); }
-.login-back:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
-.login-screen .gate-note { margin: 0 0 16px; }
-/* Sin puestos: el nombre puede ocupar dos líneas en vez de cortarse */
-.person-txt strong {
-  white-space: normal;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  line-height: 1.25;
-}
-
-/* Ingresar en desktop: todo entra en el alto de la ventana, sin scroll */
-@media (min-width: 861px) {
-  .login-screen {
-    min-height: 0;
-    padding-top: 76px;
-    padding-bottom: 16px;
-  }
-  .login-screen .login-back { margin-bottom: 6px; padding-top: 4px; padding-bottom: 4px; }
-  .login-screen .gate-note { margin: 0 0 8px; }
-  .login-screen .identify { padding: clamp(20px, 3.2vh, 32px) clamp(24px, 3vw, 40px); }
-  .login-screen .identify.is-who {
-    display: grid;
-    grid-template-columns: 1fr minmax(300px, 420px);
-    column-gap: 24px;
-    align-items: end;
-  }
-  .login-screen .identify.is-who > .eyebrow { grid-column: 1; margin-bottom: 4px; }
-  .login-screen .identify.is-who > .h2 { grid-column: 1; margin: 0; font-size: clamp(2rem, 4.4vh, 2.8rem); }
-  .login-screen .identify.is-who > .picker { display: contents; }
-  .login-screen .identify.is-who .picker-search { grid-column: 2; grid-row: 1 / span 2; align-self: end; min-height: 48px; }
-  .login-screen .identify.is-who .picker-list {
-    grid-column: 1 / -1;
-    margin-top: clamp(12px, 2vh, 20px);
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    max-height: none;
-    overflow: visible;
-  }
-  .login-screen .identify.is-who .person { min-height: 0; height: clamp(48px, 6.6vh, 60px); padding: 6px 10px; border-radius: 14px; }
-  .login-screen .identify.is-who .person .avatar { width: 32px; height: 32px; font-size: 0.72rem; flex: none; }
-  .login-screen .identify.is-who .person-txt strong { font-size: 0.92rem; }
-  .login-screen .identify.is-who > .field-error,
-  .login-screen .identify.is-who > .identify-actions { grid-column: 1 / -1; }
-  .login-screen .identify.is-who > .identify-actions { margin-top: clamp(12px, 2vh, 20px); }
-  .login-screen .identify.is-who .identify-actions .btn-lg { min-height: 48px; padding-top: 0; padding-bottom: 0; }
-}
-@media (min-width: 861px) and (max-height: 720px) {
-  .login-screen .identify.is-who .picker-list { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
-}
-
-/* Ingresar: aire entre "No soy…" y "Entrar" */
-.identify-actions { gap: 12px; }
-
-/* Ver una postal propia: la postal se achica para que el modal entre sin scroll */
-.dialog.viewer-mine {
-  width: min(720px, 100%);
-  padding: clamp(16px, 2.6vh, 32px) clamp(20px, 3vw, 36px);
-}
-.dialog.viewer-mine .postcard {
-  width: min(100%, 640px, max(240px, calc((100svh - 400px) * 1.5)));
-  margin-inline: auto;
-}
-.dialog.viewer-mine .dl-options { margin-top: 14px; }
-.dialog.viewer-mine .manage { margin-top: 12px; padding: 8px 12px; }
-.dialog.viewer-mine .dialog-actions { margin-top: 12px; }
-
-/* Pista del hero: aparece cuando el hover desarma la Q */
-.lego-hint {
-  position: absolute;
-  left: 50%;
-  bottom: 8%;
-  margin: 0;
-  padding: 0.6em 1.1em;
-  border-radius: 999px;
-  background: var(--white);
-  color: var(--violet);
-  box-shadow: var(--shadow-card);
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate(-50%, 8px);
-  transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
-}
-.lego-hero[data-mode='explode'] + .lego-hint {
-  opacity: 1;
-  transform: translate(-50%, 0);
-  transition-delay: 0.25s;
-}
-.lego-hint-touch {
-  display: none;
-}
-@media (hover: none) {
-  .lego-hint-mouse {
-    display: none;
-  }
-  .lego-hint-touch {
-    display: inline;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .lego-hint {
-    transition: none;
-  }
-}
-
-/* Seguimiento: "Escribe → Recibe", siempre en ese orden */
-.control-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); }
-.control-pair {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  flex: 1;
-}
-.control-person { display: grid; gap: 1px; min-width: 0; }
-.control-person small {
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.control-person strong { font-size: 0.95rem; line-height: 1.25; }
-.control-arrow { color: var(--violet); flex: none; }
