@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-28T19:55:18.491Z",
-  "group": "C",
+  "generatedAt": "2026-12-29T17:02:15.590Z",
+  "group": "A",
   "own": {
     "linkedin": {
-      "followers": 2878,
+      "followers": 2880,
       "employees": "11-50",
       "posts30d": 1,
-      "lastSynced": "2026-12-28T19:54:35.174Z",
+      "lastSynced": "2026-12-29T17:01:33.300Z",
       "syncStatus": "ok",
       "syncError": null
     },
@@ -30,7 +30,7 @@
       "gradEnd": "#6366f1",
       "size": "251-500",
       "stats": {
-        "followers": "75.8K",
+        "followers": "75.9K",
         "posts_mes": 18,
         "engagement": "3.2",
         "funding": "~$13M"
@@ -55,7 +55,7 @@
         "Brasil",
         "Series B"
       ],
-      "lastSynced": "2026-12-26T15:36:14.234Z",
+      "lastSynced": "2026-12-29T17:01:43.128Z",
       "syncStatus": "ok",
       "syncError": null,
       "posts": [
@@ -137,7 +137,7 @@
         "Argentina",
         "IA imagen"
       ],
-      "lastSynced": "2026-12-26T15:36:25.374Z",
+      "lastSynced": "2026-12-29T17:01:59.485Z",
       "syncStatus": "ok",
       "syncError": null,
       "posts": [
@@ -228,7 +228,7 @@
         "LATAM",
         "Auditoría"
       ],
-      "lastSynced": "2026-12-26T15:36:38.322Z",
+      "lastSynced": "2026-12-29T17:02:15.590Z",
       "syncStatus": "ok",
       "syncError": null,
       "posts": [
